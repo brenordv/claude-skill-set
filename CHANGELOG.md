@@ -1,5 +1,43 @@
 # Changelog
 
+## v21
+- `skills/rust/scripts/rust_quality_gate.py`: the file-size phase no longer counts braces inside
+  comments or string, raw string, byte, C string, and char literals when it looks for the
+  trailing `#[cfg(test)]` module. A test module holding a string like `"{ not json"` used to stop
+  the subtraction, so the whole file counted as production and a pre-existing file could fail the
+  1,500-line cap on its tests alone: rust-pad's `config.rs` read 2,500 lines against 902 of
+  production. The new `_code_only_text` blanks those tokens by the Rust Reference's lexical rules
+  (nested block comments, raw strings with any `#` run, escapes, lifetimes and labels left as
+  code) and keeps every line break, so line numbers don't move. The walk reads the `#[cfg(test)]`
+  and `mod` anchors from that text too: an anchor written inside a string no longer counts, and
+  one followed by a comment now does. A real brace imbalance or an unterminated literal still
+  leaves the count untouched. The scan is linear in the file's length, and text cut short by the
+  2 MB read cap can't crash it. A 2 MB file made only of comment or quote openers takes about
+  1.5 s; the merge-base copy, read without the cap, scales the same way.
+- The coverage phase's test-module scan (`strip_cfg_test_regions`) reads the same code-only text,
+  and the `mod` line it anchors on must now leave a brace open. In three shapes it used to drop
+  production code from the coverage denominator, so that code's uncovered lines went unreported: a
+  `"{"` in a test module balanced by a `"}"` in the production code after it; `#[cfg(test)]` and
+  `mod tests {` written inside a string or comment; `mod tests;` or `mod tests {}` followed by one
+  last multi-line item. A brace in a test string could also keep the whole module in the
+  denominator: rust-pad's `config.rs` counted all 1,083 of its added lines and now counts the 469
+  above its test module. A comment on the attribute line, between the attribute and `mod`, or
+  after the closing brace no longer stops the subtraction. This scan reads the file without the
+  2 MB cap, so its cost grows with the file: 20 MB of back-to-back empty strings took about 13 s
+  and 610 MB.
+- The rust gate's tests gained cases for each literal and comment form, lifetimes and labels,
+  unterminated and cut-short input, a test module faked inside a string, anchors followed by a
+  comment, a closing comment with no final newline, form feed and U+2028 inside a `//` comment,
+  and production lines at the cap. The size suite's
+  `test_unbalanced_brace_in_string_fails_open` pinned the old miscount; it is now
+  `test_unbalanced_brace_in_string_still_strips` and expects the subtraction. The coverage suite's
+  test of the same name is inverted the same way, and that suite gained cases for comment and char
+  braces, production code after a module holding a string brace, an anchor inside a string or
+  comment, comments around the anchor, unterminated literals, and `mod tests;` or `mod tests {}`
+  followed by production code.
+- Sources, each opened: the Rust Reference's Tokens, Comments, and Items pages, and the
+  `str.splitlines` entry in Python's Built-in Types page.
+
 ## v20
 - `brain/knowledge/testing.md` ⛔ Hard Rules gained rules 2 and 3, against an agent that deletes,
   skips, or loosens a failing test to get a green suite. Rule 2: a red test is diagnosed before it

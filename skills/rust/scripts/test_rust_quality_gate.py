@@ -298,9 +298,9 @@ class StripCfgTestRegionsTest(unittest.TestCase):
         )
         self.assertIsNone(strip_cfg_test_regions(content))
 
-    def test_unbalanced_brace_in_string_fails_open(self) -> None:
+    def test_unbalanced_brace_in_string_still_strips(self) -> None:
         content = 'fn prod() {}\n\n#[cfg(test)]\nmod tests {\n    fn t() { let s = "}"; }\n}\n'
-        self.assertIsNone(strip_cfg_test_regions(content))
+        self.assertEqual(strip_cfg_test_regions(content), 3)
 
     def test_balanced_braces_in_string_still_strips(self) -> None:
         content = 'fn prod() {}\n\n#[cfg(test)]\nmod tests {\n    fn t() { let s = "{}"; }\n}\n'
@@ -326,6 +326,64 @@ class StripCfgTestRegionsTest(unittest.TestCase):
     def test_unclosed_module_fails_open(self) -> None:
         content = "#[cfg(test)]\nmod tests {\n    fn t() {}\n"
         self.assertIsNone(strip_cfg_test_regions(content))
+
+    def test_brace_inside_a_literal_or_comment_does_not_count(self) -> None:
+        for body in ("// {", "fn u<'a>(x: &'a str) -> char { '}' }"):
+            with self.subTest(body=body):
+                content = _after_prod_in_test_fn(body)
+                self.assertEqual(strip_cfg_test_regions(content), 3)
+
+    def test_string_brace_then_production_code_fails_open(self) -> None:
+        content = textwrap.dedent(
+            """\
+            fn prod() {}
+
+            #[cfg(test)]
+            mod tests {
+                const OPEN: &str = "{";
+            }
+
+            pub fn label() -> &'static str {
+                "}"
+            }
+            """
+        )
+        self.assertIsNone(strip_cfg_test_regions(content))
+
+    def test_anchor_lines_inside_a_string_or_comment_are_not_anchors(self) -> None:
+        production = '\npub fn label() -> String {\n    "}".into()\n}\n'
+        for fake in (
+            'const DOC: &str = "\n#[cfg(test)]\nmod tests {\n";\n',
+            "/*\n#[cfg(test)]\nmod tests {\n*/\n",
+        ):
+            with self.subTest(fake=fake):
+                content = "fn prod() {}\n\n" + fake + production
+                self.assertIsNone(strip_cfg_test_regions(content))
+
+    def test_comments_around_the_anchor_still_strip(self) -> None:
+        for content in (
+            "fn prod() {}\n\n#[cfg(test)] // unit tests\nmod tests {\n}\n",
+            "fn prod() {}\n\n#[cfg(test)]\n/// Unit tests.\nmod tests {\n}\n",
+            "fn prod() {}\n\n#[cfg(test)]\nmod tests {\n}\n// end of tests\n",
+        ):
+            with self.subTest(content=content):
+                self.assertEqual(strip_cfg_test_regions(content), 3)
+
+    def test_unterminated_literal_or_comment_fails_open(self) -> None:
+        for body in ('let s = "abc;', "/* abc"):
+            with self.subTest(body=body):
+                content = _after_prod_in_test_fn(body)
+                self.assertIsNone(strip_cfg_test_regions(content))
+
+    def test_module_without_an_open_block_fails_open(self) -> None:
+        semicolon = "fn prod() {}\n\n#[cfg(test)]\nmod tests;\n\n"
+        for content in (
+            semicolon + 'pub fn open() -> String {\n    "{".into()\n}\n',
+            semicolon + "use std::fmt;\n\nimpl Foo {\n    fn run() {}\n}\n",
+            "fn prod() {}\n\n#[cfg(test)]\nmod tests {}\n\npub fn run() {\n    work();\n}\n",
+        ):
+            with self.subTest(content=content):
+                self.assertIsNone(strip_cfg_test_regions(content))
 
 
 class DropTestModuleLinesTest(unittest.TestCase):
@@ -548,6 +606,15 @@ class SizeVerdictTest(unittest.TestCase):
         self.assertNotEqual(self.verdict(3000, False, 1600), "FAIL")
 
 
+def _after_prod_in_test_fn(body: str) -> str:
+    """``fn prod() {}``, a blank line, ``#[cfg(test)]`` on line 3, then a test
+    module whose one function holds ``body``."""
+    return (
+        "fn prod() {}\n\n#[cfg(test)]\nmod tests {\n    fn t() {\n"
+        f"{body}\n    }}\n}}\n"
+    )
+
+
 class SizeTrailingTestStartTest(unittest.TestCase):
     """Trailing ``#[cfg(test)]`` run detection for the production-line count."""
 
@@ -632,9 +699,9 @@ class SizeTrailingTestStartTest(unittest.TestCase):
         content = 'fn prod() {}\n#[cfg(all(test, feature = "x"))]\nmod tests {\n}\n'
         self.assertIsNone(size_trailing_test_start(content))
 
-    def test_unbalanced_brace_in_string_fails_open(self) -> None:
+    def test_unbalanced_brace_in_string_still_strips(self) -> None:
         content = 'fn prod() {}\n\n#[cfg(test)]\nmod tests {\n    fn t() { let s = "}"; }\n}\n'
-        self.assertIsNone(size_trailing_test_start(content))
+        self.assertEqual(size_trailing_test_start(content), 3)
 
     def test_balanced_braces_in_string_still_strips(self) -> None:
         content = 'fn prod() {}\n\n#[cfg(test)]\nmod tests {\n    fn t() { let s = "{}"; }\n}\n'
@@ -647,6 +714,18 @@ class SizeTrailingTestStartTest(unittest.TestCase):
     def test_trailing_comment_after_close(self) -> None:
         content = "#[cfg(test)]\nmod tests {\n    fn t() {}\n}\n// eof\n"
         self.assertEqual(size_trailing_test_start(content), 1)
+
+    def test_trailing_comment_without_final_newline(self) -> None:
+        content = "#[cfg(test)]\nmod tests {\n    fn t() {}\n}\n// eof"
+        self.assertEqual(size_trailing_test_start(content), 1)
+
+    def test_anchor_lines_with_a_trailing_comment_are_anchors(self) -> None:
+        for content in (
+            "fn prod() {}\n\n#[cfg(test)] // unit tests\nmod tests {\n}\n",
+            "fn prod() {}\n\n#[cfg(test)]\nmod tests; // in tests.rs\n",
+        ):
+            with self.subTest(content=content):
+                self.assertEqual(size_trailing_test_start(content), 3)
 
     def test_crlf_line_endings(self) -> None:
         content = "fn prod() {}\r\n\r\n#[cfg(test)]\r\nmod tests {\r\n}\r\n"
@@ -665,6 +744,78 @@ class SizeTrailingTestStartTest(unittest.TestCase):
 
     def test_empty_file(self) -> None:
         self.assertIsNone(size_trailing_test_start(""))
+
+    def test_brace_inside_a_literal_or_comment_does_not_count(self) -> None:
+        for body in (
+            r'let s = "{ not json";',
+            r'let s = "\"{";',
+            r'let s = "\\"; let t = "{";',
+            r'let s = "https://x/{";',
+            r'let s = "src/**/*.rs {";',
+            r'let s = r#"{"a": 1"#;',
+            r'let s = r##"a "# {"##;',
+            r'let s = r"C:\"; let t = "{";',
+            'let s = r#"\n{\n"#;',
+            r'let s = b"{";',
+            r'let s = br"}";',
+            r'let s = c"{";',
+            r"let c = '{';",
+            r"let c = '\''; let d = '}';",
+            r"let c = '\\'; let d = '{';",
+            r"""let c = '"'; let s = "{";""",
+            r"""let c = b'"'; let s = "{";""",
+            r"let c = b'}';",
+            r"let c = '\u{7B}';",
+            "// {",
+            "// don't {",
+            "/// }\nfn helper() {}",
+            "/* { */",
+            "/* /* } */ { */",
+            "/*/ } */",
+            r'let r#type = "{";',
+        ):
+            with self.subTest(body=body):
+                content = _after_prod_in_test_fn(body)
+                self.assertEqual(size_trailing_test_start(content), 3)
+
+    def test_lifetimes_and_labels_stay_code(self) -> None:
+        for body in (
+            "fn f<'a>(s: &'a str) -> &'a str {\n    s\n}",
+            "fn g(f: &mut fmt::Formatter<'_>) -> fmt::Result {\n    Ok(())\n}",
+            'fn h() -> &\'static str {\n    "x"\n}',
+            "'outer: loop {\n    break 'outer;\n}",
+            "'a: loop {\n    break 'a;\n}",
+            "fn k<'r#a>(s: &'r#a str) -> &'r#a str {\n    s\n}",
+        ):
+            with self.subTest(body=body):
+                content = _after_prod_in_test_fn(body)
+                self.assertEqual(size_trailing_test_start(content), 3)
+
+    def test_unterminated_literal_or_comment_leaves_count_untouched(self) -> None:
+        for body in ('let s = "{;', 'let s = r#"{;', "/* {"):
+            with self.subTest(body=body):
+                content = _after_prod_in_test_fn(body)
+                self.assertIsNone(size_trailing_test_start(content))
+
+    def test_text_cut_short_after_an_opener_leaves_count_untouched(self) -> None:
+        for tail in ("'", "'\\", '"\\', "/", "r#", "b"):
+            with self.subTest(tail=tail):
+                content = (
+                    "fn prod() {}\n\n#[cfg(test)]\nmod tests {\n    fn t() {\n"
+                    f"        let x = {tail}"
+                )
+                self.assertIsNone(size_trailing_test_start(content))
+
+    def test_anchor_lines_inside_a_string_are_not_anchors(self) -> None:
+        content = (
+            "fn prod() {}\n"
+            'pub const FAKE: &str = "\n'
+            "#[cfg(test)]\n"
+            'mod tests "; pub fn big() -> u32 {\n'
+            "    1\n"
+            "}\n"
+        )
+        self.assertIsNone(size_trailing_test_start(content))
 
 
 class SizeCountedLinesTest(unittest.TestCase):
@@ -688,6 +839,20 @@ class SizeCountedLinesTest(unittest.TestCase):
     def test_no_tests_counts_all(self) -> None:
         content = "fn a() {}\nfn b() {}\n"
         self.assertEqual(_size_counted_lines(content), (2, 2))
+
+    def test_line_break_characters_inside_a_comment_keep_line_numbers(self) -> None:
+        for separator in ("\x0c", "\u2028"):
+            with self.subTest(separator=repr(separator)):
+                content = _after_prod_in_test_fn(f"        // a{separator}{{")
+                self.assertEqual(_size_counted_lines(content), (2, 9))
+
+    def test_production_lines_still_count_toward_the_cap(self) -> None:
+        content = (
+            "fn prod() {}\n" * 1500
+            + "#[cfg(test)]\nmod tests {\n    fn t() {\n"
+            + '        let s = "{";\n    }\n}\n'
+        )
+        self.assertEqual(_size_counted_lines(content), (1500, 1506))
 
 
 class CoveragePassesTest(unittest.TestCase):

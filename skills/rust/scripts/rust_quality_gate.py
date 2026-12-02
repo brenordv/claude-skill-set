@@ -57,6 +57,9 @@ _SIZE_MOD_RE = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+")
 _SIZE_MOD_SEMI_RE = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+\s*;\s*$")
 _ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 _C_ESCAPES = {"a": 7, "b": 8, "f": 12, "n": 10, "r": 13, "t": 9, "v": 11}
+_LITERAL_START_RE = re.compile(r'//|/\*|"|\'|(?<!\w)(?:r|br|cr)(#*)"')
+_BLOCK_COMMENT_MARKER_RE = re.compile(r"/\*|\*/")
+_NON_BREAK_RUN_RE = re.compile(r"[^\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029]+")
 
 
 # --------------------------------------------------------------------------
@@ -223,16 +226,21 @@ def strip_cfg_test_regions(content: str) -> int | None:
     """The 1-based line where a trailing ``#[cfg(test)]`` module begins (its
     ``#[cfg(test)]`` attribute), or None when no qualifying module is found.
 
-    Locates the last ``#[cfg(test)]`` attribute followed by a ``mod``
-    declaration, then requires a brace balance over attribute-to-EOF that first
-    returns to zero exactly at the file's last non-blank line. Any other shape
-    fails open (returns None) so in-file test code can only ever be dropped from
-    the coverage denominator, never production code. Because the strip range is
-    always attribute-to-EOF, a brace miscount from a brace inside a string, char
-    literal, or comment can only break the balance check and fail open.
+    Reads code-only lines (``_code_only_text``), so braces, attributes, and
+    ``mod`` lines inside comments and string or char literals never count, and
+    a comment line reads as blank. Locates the last ``#[cfg(test)]`` attribute
+    followed by a ``mod`` declaration. That ``mod`` line must leave a brace
+    open, and the brace balance over attribute-to-EOF must first return to zero
+    exactly at the file's last non-blank line. Any other shape fails open
+    (returns None): ``mod tests;``, a one-line ``mod tests {}``, an opening
+    brace on the line after ``mod``, code after the module, a real brace
+    imbalance, or a literal or comment left unterminated inside the module. On
+    rustfmt-formatted code the returned line is the test module's attribute
+    line, so no production line lies at or after it.
     """
-    lines = content.splitlines()
+    lines = _code_only_text(content).splitlines()
     attr_idx: int | None = None
+    mod_idx = 0
     for i, line in enumerate(lines):
         if line.strip() != "#[cfg(test)]":
             continue
@@ -245,6 +253,7 @@ def strip_cfg_test_regions(content: str) -> int | None:
             break
         if probe < len(lines) and _MOD_RE.match(lines[probe]):
             attr_idx = i
+            mod_idx = probe
     if attr_idx is None:
         return None
 
@@ -262,11 +271,13 @@ def strip_cfg_test_regions(content: str) -> int | None:
         depth += lines[k].count("{") - lines[k].count("}")
         if depth < 0:
             return None
+        if k == mod_idx and depth == 0:
+            return None
         if depth > 0:
             opened = True
         elif opened and depth == 0 and k < last_nonblank:
             return None
-    if not opened or depth != 0:
+    if depth != 0:
         return None
     return attr_idx + 1
 
@@ -402,23 +413,25 @@ def size_trailing_test_start(content: str) -> int | None:
     """1-based line where the trailing run of ``#[cfg(test)]`` modules begins,
     or None when the file does not end in a test module.
 
-    Walks backward from the last real line (blanks and ``//`` comments skipped)
+    Reads code-only lines (``_code_only_text``), so braces, attributes, and
+    ``mod`` lines inside comments and string or char literals never count, and
+    a comment line reads as blank. Walks backward from the last non-blank line
     through consecutive ``#[cfg(test)] mod`` blocks, so a file ending in one or
     more test modules yields the start of the earliest one in that trailing run:
     a stacked ``mod tests`` then ``mod proptests`` are all subtracted. Returns
     None when the file does not end in a test module: a mid-file test block, an
     attribute on a non-``mod`` item, ``#[cfg(all(test, ...))]`` / ``cfg_attr``
-    (deliberately not recognized), production code after the tests, or any brace
-    imbalance leaves the count untouched. Attribute and ``mod`` matching is on
-    whole trimmed lines, so a ``mod`` token inside a string is not an anchor.
-    Everything from the returned line to EOF is production-excluded, so a little
-    trailing production after the tests is leniently over-subtracted.
+    (deliberately not recognized), production code after the tests, a real
+    brace imbalance, or an unterminated literal leaves the count untouched.
+    Attribute and ``mod`` matching is on whole trimmed lines. Everything from
+    the returned line to EOF is production-excluded, so a little trailing
+    production after the tests is leniently over-subtracted.
     """
-    lines = content.splitlines()
+    lines = _code_only_text(content).splitlines()
     end: int | None = None
     for k in range(len(lines) - 1, -1, -1):
         stripped = lines[k].strip()
-        if stripped == "" or stripped.startswith("//"):
+        if stripped == "":
             continue
         end = k
         break
@@ -431,9 +444,7 @@ def size_trailing_test_start(content: str) -> int | None:
             break
         anchor = start
         probe = start - 1
-        while probe >= 0 and (
-            lines[probe].strip() == "" or lines[probe].strip().startswith("//")
-        ):
+        while probe >= 0 and lines[probe].strip() == "":
             probe -= 1
         end = probe
     return anchor + 1 if anchor is not None else None
@@ -442,10 +453,12 @@ def size_trailing_test_start(content: str) -> int | None:
 def _cfg_test_block_start(lines: list[str], end: int) -> int | None:
     """0-based start of a ``#[cfg(test)]`` module whose last line is ``end``.
 
-    Handles the brace form (``mod tests { ... }``) via backward brace balance
-    and the semicolon form (``mod tests;``). Returns None unless the block is
-    directly attributed with a whole-line ``#[cfg(test)]`` (other attributes and
-    doc comments between the attribute and ``mod`` are tolerated).
+    ``lines`` are code-only lines (``_code_only_text``), so a brace inside a
+    comment or literal never counts and a comment line is blank. Handles the
+    brace form (``mod tests { ... }``) via backward brace balance and the
+    semicolon form (``mod tests;``). Returns None unless the block is directly
+    attributed with a whole-line ``#[cfg(test)]`` (other attributes, blank
+    lines, and doc comments between the attribute and ``mod`` are tolerated).
     """
     if end < 0 or end >= len(lines):
         return None
@@ -483,11 +496,96 @@ def _cfg_test_block_start(lines: list[str], end: int) -> int | None:
             cfg_idx = probe
             probe -= 1
             continue
-        if stripped.startswith("#[") or stripped.startswith("//"):
+        if stripped.startswith("#["):
             probe -= 1
             continue
         break
     return cfg_idx
+
+
+def _code_only_text(content: str) -> str:
+    """``content`` with every comment and every string, raw string, byte, C, and
+    char literal blanked to spaces, so a brace or ``mod`` inside one is not code.
+
+    Characters ``str.splitlines`` breaks on are kept, so the result's
+    ``splitlines()`` has exactly the lines of ``content.splitlines()``. The scan
+    follows Rust's lexical rules: a ``//`` comment runs to the next line feed,
+    block comments nest, strings take backslash escapes and may span lines, a
+    raw string ends at a double quote followed by its opening run of ``#``, and
+    ``'a`` (a lifetime or label) stays code while ``'a'`` is a literal. An
+    unterminated literal or comment runs to the end of the text. Linear in the
+    length of ``content``.
+    """
+    pieces: list[str] = []
+    copied = 0
+    position = 0
+    while (opener := _LITERAL_START_RE.search(content, position)) is not None:
+        start = opener.start()
+        end = _literal_end(content, opener)
+        if end is None:
+            position = start + 1
+            continue
+        literal = content[start:end]
+        blanked = _NON_BREAK_RUN_RE.sub(lambda run: " " * len(run.group()), literal)
+        pieces.append(content[copied:start])
+        pieces.append(blanked)
+        copied = position = end
+    pieces.append(content[copied:])
+    return "".join(pieces)
+
+
+def _literal_end(content: str, opener: re.Match[str]) -> int | None:
+    """Offset just past the comment or literal that ``opener`` starts (the end
+    of ``content`` when it is unterminated), or None when the quote it matched
+    stays code: a lifetime or label, or an escaped char opener with no later
+    quote.
+    """
+    token = opener.group()
+    start = opener.start()
+    if token == "//":
+        line_feed = content.find("\n", start)
+        return len(content) if line_feed == -1 else line_feed
+    if token == "/*":
+        depth = 0
+        for marker in _BLOCK_COMMENT_MARKER_RE.finditer(content, start):
+            depth += 1 if marker.group() == "/*" else -1
+            if depth == 0:
+                return marker.end()
+        return len(content)
+    if token == '"':
+        return _string_end(content, opener.end())
+    if token == "'":
+        return _char_literal_end(content, start)
+    terminator = '"' + opener.group(1)
+    closing = content.find(terminator, opener.end())
+    return len(content) if closing == -1 else closing + len(terminator)
+
+
+def _string_end(content: str, position: int) -> int:
+    """Offset just past the closing quote of a string whose body starts at
+    ``position``, or the end of ``content`` when it is unterminated. A quote
+    preceded by an odd run of backslashes is escaped and does not close it.
+    """
+    while (quote := content.find('"', position)) != -1:
+        body = content[position:quote]
+        if (len(body) - len(body.rstrip("\\"))) % 2 == 0:
+            return quote + 1
+        position = quote + 1
+    return len(content)
+
+
+def _char_literal_end(content: str, start: int) -> int | None:
+    """Offset just past the char or byte literal whose opening quote is at
+    ``start``, or None when that quote opens a lifetime or label (``'a``,
+    ``'static``). An escaped literal ends at the next quote after the escaped
+    character; with no such quote the opener is left as code.
+    """
+    if content.startswith("\\", start + 1):
+        closing = content.find("'", start + 3)
+        return None if closing == -1 else closing + 1
+    if content.startswith("'", start + 2):
+        return start + 3
+    return None
 
 
 @dataclass
