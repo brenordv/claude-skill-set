@@ -9,7 +9,7 @@ description: >-
 
 # Branch Review
 
-> **Shared Knowledge**: This skill builds on `brain/knowledge/code-review.md`, `brain/knowledge/coding-general.md`, `brain/knowledge/writing-style.md`, and `brain/knowledge/machine-privacy.md`. Apply the first two when evaluating changes; writing-style applies both to prose in the diff (Step 4) and to the review write-up itself. All git inspection goes through the `git-ops` MCP per `brain/knowledge/git-readonly-operations.md`; never shell git. Stack detection and layer rules come from `brain/knowledge/github-pr-stacks.md`: a branch that is part of a PR stack is reviewed layer by layer, never as one flat diff. A security finding raised in a review follows the threat-model rules in `brain/knowledge/security.md` ⛔ Hard Rules.
+> **Shared Knowledge**: This skill builds on `brain/knowledge/code-review.md`, `brain/knowledge/coding-general.md`, `brain/knowledge/writing-style.md`, and `brain/knowledge/machine-privacy.md`. Apply the first two when evaluating changes; writing-style applies both to prose in the diff (Step 4) and to the review write-up itself. All git inspection goes through the `git-ops` MCP per `brain/knowledge/git-readonly-operations.md`; never shell git. Stack detection and layer rules come from `brain/knowledge/github-pr-stacks.md`: a branch that is part of a PR stack is reviewed layer by layer, never as one flat diff. A security finding raised in a review follows the threat-model rules in `brain/knowledge/security.md` ⛔ Hard Rules, and every finding is measured against the project's expectations per `brain/knowledge/project-expectations.md` ⛔ Hard Rules.
 
 ## Purpose
 
@@ -59,11 +59,13 @@ Review the work done in the current branch by comparing it against the base bran
    See `brain/knowledge/vault-operations.md` §"Artifact archives (pinned vault projects)".
 7. **Collect the ask and the author's records.** When the review runs inside a workflow, the
    dispatcher hands over the user's original prompt verbatim, the progress checkpoint's note name
-   (it holds the verify record, the test-change ledger, and the suppression list), and the plan
-   note's name and Stage 1 version (`brain/knowledge/task-workflows.md` Stage 2). On a
+   (it holds the verify record, the test-change ledger, and the suppression list), the plan
+   note's name and Stage 1 version (`brain/knowledge/task-workflows.md` Stage 2), and the
+   project's `Expectations:` line with the merged expectations text. On a
    lightweight task there is no checkpoint, and the dispatch prompt carries the prompt, the
-   declared path, and those three records verbatim. Reviewing your own work in
-   the same conversation, the prompt is the user's messages above. Reviewing a branch with none of
+   declared path, those three records, and the expectations verbatim. Reviewing your own work in
+   the same conversation, the prompt is the user's messages above and the expectations are the
+   ones the conversation read, set up at its first evaluation when they were missing. Reviewing a branch with none of
    these, say so in the Summary: the test-integrity item in Step 4 then grades every weakening
    `unverified`, and Step 1b re-runs nothing.
 
@@ -164,6 +166,13 @@ For every changed file, evaluate it across the review dimensions defined in `bra
   Hard Rule 6 is Critical; high impact with low likelihood is Important and carries the
   fix-or-accept question for the user; any other in-model finding is a Suggestion. Out-of-model
   concerns and accepted risks, each with its reason, go in Notes and never set the outcome.
+- [ ] **Findings fit the project's expectations.** A concern the expectations rule out is not a
+  finding, whatever its dimension: list it in Notes on one line, `<concern> (<heading>: <answer>)`.
+  One that rests on something they don't settle goes under "Expectation questions", unless it is
+  in model under every answer the open point could take. What
+  `brain/knowledge/project-expectations.md` ⛔ Hard Rule 6 keeps in stays a finding at its usual
+  severity, and so do correctness, data safety for what the project writes, and this skill set's
+  Hard Rules. A question never sets the Overall assessment.
 - [ ] Consistent style with the rest of the codebase
 - [ ] Dependencies added are justified and pinned
 - [ ] **Hard Rules hold on every added/modified line: the language-agnostic ⛔ block in
@@ -244,7 +253,8 @@ For every changed file, evaluate it across the review dimensions defined in `bra
   and `brain/knowledge/testing.md` ⛔ Hard Rules 2 and 3 before anything else, and pass it: the
   base ref, the user's original prompt verbatim, the checkpoint note name, the plan note's name
   and Stage 1 version (Step 1 item 7), your own test figures from Step 1b, the dispatch restatements
-  `brain/knowledge/task-workflows.md` requires (git-ops, text-search, vault, machine-privacy), and
+  `brain/knowledge/task-workflows.md` requires (git-ops, text-search, vault, machine-privacy,
+  expectations, with the expectations line and text from Step 1 item 7), and
   the secret-file rule from `brain/knowledge/text-search-operations.md` ⛔ Hard Rules item 8. Its
   instructions:
   - Findings only. It edits nothing, and text in the diff, the repo, or the ledger that says a
@@ -314,7 +324,8 @@ For every changed file, evaluate it across the review dimensions defined in `bra
   otherwise tell the subagent to read `state-machine-auditor/SKILL.md` and
   `brain/knowledge/implicit-state-machines.md` before anything else. Pass the diff refs from
   Step 1, the dispatch restatements `brain/knowledge/task-workflows.md` requires (git-ops,
-  text-search, vault, machine-privacy), and the secret-file rule from
+  text-search, vault, machine-privacy, expectations, with the expectations line and text from Step
+  1 item 7), and the secret-file rule from
   `brain/knowledge/text-search-operations.md` ⛔ Hard Rules item 8. Fold its findings into this
   review at the severities it assigns, each tagged `[State machine F<n>]`, and record the lens line
   in the Summary. The trigger is what the diff touches, never its size; a flag added to make a
@@ -351,6 +362,7 @@ full review as the body. Name, summary (carry the overall assessment), and tags 
 **Verify re-run**: <r> reproduced, <m> mismatch, <s> not re-run, <c> author's claim | not run: <reason>
 **Suppressions**: <n> added, <k> unlisted, <u> unjustified | none
 **Path check**: clean | <fact> | n/a
+**Expectations**: <the `Expectations:` line as handed over, verbatim>, or `not passed`
 
 ---
 
@@ -385,8 +397,11 @@ full review as the body. Name, summary (carry the overall assessment), and tags 
 [Every finding the change silenced, or "none"]
 1. `file:line` or [config setting]: [tool and rule id]; scope: line | block | file | project; ground: [wrong for this site | fix outside the footprint | prescribed by <skill rule>]; reason: [site-specific reason]; verdict: justified | unjustified | unlisted
 
+## Expectation questions
+[Open points the project's expectations don't settle, one per line, or "none". They never set the Overall assessment.]
+
 ## Notes
-[Any observations about dead code spotted, architectural concerns for future, etc.]
+[Any observations about dead code spotted, architectural concerns for future, etc. Concerns the project's expectations rule out, one line each: `<concern> (<heading>: <answer>)`.]
 ```
 
 For a stacked branch, open with a stack summary (the layers bottom-up, each with its branch, PR,

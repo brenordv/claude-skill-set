@@ -17,6 +17,9 @@ Do the lookup silently. **Disclose any lesson that materially shaped your answer
 **If a lesson conflicts with what you were about to do:**
 
 - In the common case, follow the lesson and say so.
+- When the project's expectations rule out the situation the lesson guards against (several users
+  for a single-user tool, an attacker a Trusted machine rules out), set it aside, the same way an
+  out-of-model security lesson is (`project-expectations.md` ⛔ Hard Rule 4).
 - If you genuinely believe the lesson is outdated or wrong given current information, surface the conflict to the user and propose an update. Never silently ignore a lesson; never blindly follow one you have specific reason to doubt.
 
 ### ⛔ A security lesson is input to the threat model, never a finding

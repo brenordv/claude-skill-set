@@ -173,6 +173,9 @@ flowchart TD
     end
     TRIAGE -->|"still blocked<br/>after cycle 3"| STOP1["stop: hand the user<br/>the decision point"]
     TRIAGE -->|"no"| EXEC
+    TRIAGE -->|"no, but open<br/>expectation questions"| PAUSE["pause: ask the user,<br/>record the answers"]
+    PAUSE -->|"an answer adds work"| ARCH
+    PAUSE -->|"no new work"| EXEC
 
     subgraph S2["Stage 2: execute and verify"]
         EXEC["language skill<br/>implements the plan"] --> GATE{"verify gate:<br/>format, build, tests,<br/>end-to-end check"}
@@ -199,7 +202,9 @@ through its own lens:
 
 Findings are consolidated, de-duplicated, and split into **blocking** (correctness, data, or
 design flaws, and security findings that fall inside the threat model and rate high enough) and
-**suggestions**. Blocking findings send the plan back to the architect for revision;
+**suggestions**. A concern the project's expectations rule out is listed once and dropped; one
+resting on something they don't answer becomes a question for the user (see "Project
+expectations" below). Blocking findings send the plan back to the architect for revision;
 only the lenses whose concerns the revision touched re-review, not the whole panel. Suggestions worth
 taking are folded in directly. When the `delivery-lead`'s push to cut collides with a lens asking to add,
 correctness, data-safety, and in-model security findings win; the delivery-lead's counter is to question whether the feature
@@ -221,7 +226,8 @@ and the trade-off at stake. No infinite plan-review ping-pong.
 
 **Autonomy.** The pipeline runs end to end without pausing for approval between stages or narrating
 each skill handoff. It comes back when the work is done (with a summary, the verify results, and the
-review outcome) or when a cap is hit.
+review outcome), when a cap is hit, or once after Stage 1 when the panel raised questions the
+project's expectations don't answer, so they're settled before any code is written.
 
 **Workflow fidelity.** Claude Code ships bundled skills whose names overlap these stages
 (`/code-review`, `/security-review`, `/simplify`, `/verify`). The workflow's Hard Rules bind every
@@ -287,6 +293,29 @@ The lessons project is the odd one out: it isn't tied to a workflow stage. Lesso
 correction, gotcha, or durable preference passes a two-part filter (still true in six months, and not
 something a competent practitioner does by default), and they're consulted before any plan is produced.
 
+### Project expectations
+
+Without context, a review judges every project against the same worst case, and a local text
+editor collects findings about other accounts planting files on its machine. So each project
+carries a short statement, confirmed by you, of what it is responsible for and where it runs. It lives outside the
+repo at `~/.claude/.rn-skillset/<folder name>/expectations.md`, and an optional
+`~/.claude/.rn-skillset/global-expectations.md` holds answers several projects share (a company's
+environment, say). It has five headings (Responsibility, Machine, Users and access, Permissions,
+Existing security) plus a dated log of later decisions. The folder name is the key, so every clone
+or fork of a project in a folder of the same name shares one file.
+
+Every conversation reads the file. The first evaluation that finds it missing (a plan, a review, a
+security assessment, or an answer that weighs a risk) stops to set it up with you: the agent drafts
+what it can from the repo, asks the trust questions blank, shows the result, and writes it only on
+your yes. There is no skip, since the answers decide which issues are worth raising.
+
+Reviews and plans then measure each concern against it. A concern the expectations rule out
+(another account on a machine you call trusted, several users in a single-user tool) is listed once
+and never raised. One they leave open becomes a question for you, recorded in the file once
+answered. Some things are raised whatever the file says: a change that weakens an existing control,
+code that takes the system outside its expectations, and a finding that blocks under the
+threat-model rules. Full rules in `skills/brain/knowledge/project-expectations.md`.
+
 ## Skill catalog
 
 | Skill                          | What it covers                                                                                                                                                          |
@@ -327,7 +356,8 @@ ten always-on files listed above, it covers general coding conventions, testing,
 heuristic checklist, GitHub PR stacks (detection, plus layer-by-layer review and PR-description
 rules), the shared MCP operations protocol (capability-gap tickets, dispatch restatements),
 scope discipline, implicit state machines (detection signals and a flaw catalog), game-dev
-coding, databases, DevOps operations, security, and how to author skill rules that stick. These
+coding, databases, DevOps operations, security, project expectations, and how to author skill rules
+that stick. These
 load on demand when a task touches their topic.
 
 Traps already hit live as lessons in the vault MCP (the pinned `lessons` project described above),
@@ -458,3 +488,8 @@ by updating the `.claude/settings.json` file:
   }    
 }
 ```
+
+Every conversation also reads the project's expectations file. If reading it asks you each time,
+add `"Read(~/.claude/.rn-skillset/**)"` to the same `allow` list. Don't add a write rule for that
+folder: the agent writes there only after showing you the text, and leaving writes off the list
+keeps them from being pre-approved.

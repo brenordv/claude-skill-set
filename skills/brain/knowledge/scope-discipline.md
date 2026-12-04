@@ -48,6 +48,10 @@ Effort spent on a problem the ask never raised, most often performance or scale.
 - Caching, pooling, or batching something called rarely.
 - Scale design (sharding, queues, horizontal anything) for load nobody projected.
 - Retry, backoff, or circuit-breaker machinery around a call not shown to fail.
+- Work for a use or environment the project's expectations exclude: several users in a
+  single-user tool, hardening against positions a Trusted machine rules out, special handling for
+  content they put on the user (`project-expectations.md`). A point they leave open is asked, not
+  built for.
 
 Premature optimization and premature resilience are one mistake in two hats: complexity added against a
 hypothetical.

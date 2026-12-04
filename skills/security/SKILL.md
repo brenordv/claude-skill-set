@@ -16,6 +16,9 @@ Read `brain/knowledge/security.md` ⛔ Hard Rules before the first finding; they
 of this skill. In short:
 
 - State the threat model before the first finding.
+- Start the model from the project's expectations (`brain/knowledge/project-expectations.md`). A
+  concern they rule out goes under "Out of model" as `<concern> (<heading>: <answer>)`; what they
+  never excuse stays in.
 - Give every finding its attacker, entry point, precondition, and asset, with a low, medium, or
   high rating for likelihood and for impact.
 - A concern whose precondition already grants the asset goes under "Out of model" and never blocks.
@@ -93,8 +96,8 @@ Analyze the user's request and determine which security domains are relevant. Lo
 ### Response Approach
 
 1. **State the threat model**: the system and where it runs, assets, entry points and trust
-   boundaries, attackers and what each already holds, what is out of model (use the repo's
-   documented model when it has one)
+   boundaries, attackers and what each already holds, what is out of model (start from the
+   project's expectations, and use the repo's documented model when it has one)
 2. **Identify threats inside the model**; STRIDE, OWASP Top 10, and MITRE ATT&CK are prompts
 3. **Analyze** using the relevant knowledge domain(s)
 4. **Rate** each finding for likelihood and impact (low, medium, high); a CVSS score or a scanner's
@@ -109,7 +112,7 @@ Analyze the user's request and determine which security domains are relevant. Lo
 
 Adapt output to the request type:
 
-- **Audit findings**: Threat model first; then per finding: attacker, entry point, precondition, asset, affected component, likelihood, impact, response, references (CWE/CVE/OWASP); then the out-of-model list
+- **Audit findings**: Threat model first; then per finding: attacker, entry point, precondition, asset, affected component, likelihood, impact, response, references (CWE/CVE/OWASP); then the out-of-model list; then the expectation questions
 - **Code fixes**: Show vulnerable code, explain the issue, provide secure replacement
 - **Compliance assessments**: Control checklist, gap analysis, implementation roadmap
 - **Security requirements**: User stories with acceptance criteria and test cases
