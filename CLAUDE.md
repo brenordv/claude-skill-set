@@ -11,6 +11,8 @@ At the start of every conversation, read and apply:
 9. `skills/brain/knowledge/text-search-operations.md`: protocol for read-only file search, reading, and inspection via the `text-search` MCP server.
 10. `skills/brain/knowledge/text-edit-operations.md`: protocol for bulk text mutation (multi-file replace, normalization, undo) via the `text-edit` MCP server.
 
+Also read the project's expectations file, per rule 12 below.
+
 A few rules are kept here so they are always in context, even when their files have not been read
 yet. They bind in every context, main conversation and subagents alike, and beat repo conventions:
 
@@ -80,6 +82,18 @@ yet. They bind in every context, main conversation and subagents alike, and beat
     test goes in the handoff's test-change ledger with its ground; "it was already failing" needs
     a baseline run from before the first edit. Full rule in
     `skills/brain/knowledge/testing.md` ⛔ Hard Rules.
+12. **Evaluations follow the project's expectations.** At the start of every conversation, read
+    `~/.claude/.rn-skillset/<session folder name>/expectations.md` (and
+    `~/.claude/.rn-skillset/global-expectations.md` when its `Base:` is global, or alone in a
+    session with no project) and apply them to every answer, plan, and review. Before the first evaluation (a plan, a review, a security
+    assessment, an answer that weighs a risk), and before writing either file, read
+    `skills/brain/knowledge/project-expectations.md`. The first evaluation that finds them missing
+    or incomplete stops for setup with the user; there is no skip. A concern they rule out isn't
+    raised; one they don't settle is asked and recorded, never assumed. A change that weakens an
+    existing control, a change or existing code that takes the system outside its expectations,
+    and a finding that blocks under `security.md` rule 6 are raised whatever they say. Only the
+    user's own answers are written there. A subagent takes them from its brief, reads no file, and
+    asks no one. Full rule in `skills/brain/knowledge/project-expectations.md` ⛔ Hard Rules.
 
 Additional knowledge files live in `skills/brain/knowledge/`. Before starting
 work on a task, list that folder and read every file whose topic the task

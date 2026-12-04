@@ -16,8 +16,11 @@
 > `brain/knowledge/text-search-operations.md` §"Dispatch restatement", the text-edit rule from
 > `brain/knowledge/text-edit-operations.md` §"Dispatch restatement" (for any subagent that may edit
 > files), the vault rule from `brain/knowledge/vault-operations.md` §"Dispatch restatement" (for any
-> subagent that may touch the vault), and the machine-privacy rule from
-> `brain/knowledge/machine-privacy.md` §"Dispatch restatement". Subagents don't inherit knowledge-file discipline on their own; the dispatcher carries
+> subagent that may touch the vault), the machine-privacy rule from
+> `brain/knowledge/machine-privacy.md` §"Dispatch restatement", and, for any subagent that plans
+> or reviews, the expectations rule from `brain/knowledge/project-expectations.md` §"Dispatch
+> restatement" with the project's `Expectations:` line and merged expectations text pasted under
+> it. Subagents don't inherit knowledge-file discipline on their own; the dispatcher carries
 > it to them. The token cost is accepted.
 
 ### ⛔ Hard Rules
@@ -48,7 +51,9 @@ runtime surfaces mid-session:
    reported as done, it is the worst failure this file governs.
 3. **Re-anchor before acting or claiming.** At every stage boundary, and after any context
    compaction, if you cannot state the current stage's steps from context, re-read this file and
-   the stage's skill file before proceeding. In a long session, assume eviction: re-reading is
+   the stage's skill file before proceeding. After a compaction, the main conversation also
+   re-reads the project's expectations files, since dispatch briefs carry their text verbatim; a
+   subagent works from its brief. In a long session, assume eviction: re-reading is
    cheap, drifting into a lookalike process is not. When this fires and a progress checkpoint
    exists (full-work tasks), append one line to it (`re-anchored at <stage> after compaction`) so
    the drift-risk window stays visible in the audit trail.
@@ -92,8 +97,8 @@ Pick the path by the task in front of you, before starting:
   as on every other (⛔ Hard Rules item 5). Neither is `branch-review`: see "The diff decides
   whether a review runs" below. Neither is the baseline: run each gate command the task will run
   once before the first edit, and put the baseline, the verify record, the test-change ledger
-  (or `Test changes: none`), and the suppression list (or `Suppressions: none`) in the handoff,
-  since this path has no checkpoint. A ledger entry
+  (or `Test changes: none`), the suppression list (or `Suppressions: none`), and any expectation
+  questions the review raised in the handoff, since this path has no checkpoint. A ledger entry
   whose disposition is `stale` or `defective` means the change touches behavior: escalate to
   full-work and carry the baseline and the entries already made into its checkpoint
   (`brain/knowledge/testing.md` ⛔ Hard Rules 2 and 3).
@@ -120,14 +125,16 @@ to run. Everything else gets the review, however small:
 
 "Can't tell" means review. On a lightweight task the review is dispatched as a subagent with the
 user's prompt, the declared path, the verify record (baseline rows included), the test-change
-ledger, and the suppression list written into the dispatch prompt, since there is no checkpoint
-to point at; blocking findings are
+ledger, the suppression list, and the `Expectations:` line with the merged expectations text
+written into the dispatch prompt, since there is no checkpoint to point at; blocking findings are
 fixed and re-reviewed as in Stage 2. When the review is skipped, the handoff lists the changed
 files so the skip can be checked at a glance.
 
 Whatever the choice, the final handoff names the path that ran (full-work, lightweight, planning-only,
 or none) and the skill and knowledge files read for it. The path goes in one line:
 `Path: <path>; review: ran | skipped, all changed files prose: <list> | not run: suite red | n/a; path check: clean | <fact> | n/a`.
+The project's `Expectations:` line (`brain/knowledge/project-expectations.md` §Visibility) goes
+beside it.
 A report with no plan note is legitimate only under a declared non-full-work path. One with no
 review note is legitimate only when that line shows a proven all-prose diff, the red exit of
 Stage 2, or a planning-only task, which has no diff (⛔ Hard Rules item 2). A report
@@ -137,9 +144,12 @@ of code written with no skill file named shows the Hard Rules item 5 gap in plai
 
 Run autonomously end to end. Do not pause for approval between stages, do not ask whether to proceed once
 the workflow has started, and do not narrate each skill handoff. Only return to the user when the workflow
-completes, when a loop cap is hit with unresolved issues (see issue handling below), when the
+completes, when Stage 1 leaves expectation questions (the pause in "Issue handling (Stage 1)"),
+when a loop cap is hit with unresolved issues (see issue handling below), when the
 suite can't go green without weakening a test (the red exit in Stage 2), or when the only way
-past a security rule's finding is to silence it (`coding-general.md` ⛔ Hard Rule 13).
+past a security rule's finding is to silence it (`coding-general.md` ⛔ Hard Rule 13). When the
+project's expectations are missing or incomplete, their setup runs at Stage 1 step 1, before the
+run turns autonomous (`project-expectations.md` ⛔ Hard Rule 2).
 
 #### Stage 1: Plan & review
 
@@ -181,7 +191,10 @@ past a security rule's finding is to silence it (`coding-general.md` ⛔ Hard Ru
    when it is inside the threat model and meets Hard Rule 6. A high-impact, low-likelihood finding
    starts no revision cycle; it is recorded with its fix-or-accept question and raised at handoff.
    The stated threat model, each out-of-model concern with its precondition, and each accepted risk
-   with its reason are recorded in the plan's notes.
+   with its reason are recorded in the plan's notes. A finding the project's expectations rule out
+   is dropped and listed once in that out-of-model list; one resting on something they don't
+   settle becomes an expectation question in the plan's notes (`project-expectations.md` ⛔ Hard
+   Rules 4 and 5).
 
    **Scope-vs-hardening tiebreak.** When the `delivery-lead`'s scope-trimming collides with an additive
    lens (security, observability, a language rule), correctness, data-safety, and in-model security
@@ -200,9 +213,12 @@ past a security rule's finding is to silence it (`coding-general.md` ⛔ Hard Ru
 - **Cap:** limit revision to 3 cycles. If blocking issues remain after the 3rd, stop and hand the user a
   real decision point: the specific unresolved disagreement, the revisions already tried, and the trade-off
   at stake.
+- **Expectation questions** → when the plan's notes carry any once the revision loop closes, the run
+  pauses for the user per `project-expectations.md` §"Pause after Stage 1". Planning-only doesn't
+  pause; it hands them over with the plan.
 
-On completion with no blocking issues, the finalized plan is saved to the vault (per the protocol above),
-and the workflow proceeds directly to Stage 2 without pausing.
+On completion with no blocking issues and no open expectation questions, the finalized plan is saved to
+the vault (per the protocol above), and the workflow proceeds directly to Stage 2 without pausing.
 
 #### Stage 2: Execute, verify & review
 
@@ -271,8 +287,9 @@ and the workflow proceeds directly to Stage 2 without pausing.
 
 3. `[skill: branch-review]`: review the work that was done. Hand it the user's original prompt
    verbatim, the declared path, the progress checkpoint's note name (it holds the verify record
-   with its baseline rows, the test-change ledger, and the suppression list), and the plan note's name with the
-   version recorded when Stage 1 finalized. The review re-runs the verify record's commands
+   with its baseline rows, the test-change ledger, and the suppression list), the plan note's name with the
+   version recorded when Stage 1 finalized, and the `Expectations:` line with the merged
+   expectations text. The review re-runs the verify record's commands
    itself and compares; it doesn't take the rows on trust.
 
 **Issue handling (Stage 2):**
@@ -283,14 +300,14 @@ and the workflow proceeds directly to Stage 2 without pausing.
   remaining issues with what was tried.
 
 On completion, the review is saved to the vault, and the workflow returns to the user with a summary of the
-work plus the compliance ledger: the `Path` line ("Choosing a workflow"), the
+work plus the compliance ledger: the `Path` and `Expectations:` lines ("Choosing a workflow"), the
 skill and knowledge files loaded for the work, the exact vault note names for the plan, the checkpoint,
 and the review, one Verify block (the review's `Verify re-run` line verbatim, then each command
 with its baseline and final result; where no review ran, the author's rows alone, which are then
 the author's word only), the test-change ledger copied from the checkpoint (or
 `Test changes: none`), the review's `Test integrity lens` line verbatim, the `Suppressions` line
 with its entries (or `Suppressions: none`), every test still red by
-name, and the review outcome. When the suite ended red and no review ran, the block opens with
+name, the expectation questions Stage 2 collected, and the review outcome. When the suite ended red and no review ran, the block opens with
 `Verify re-run: not run: review not run, suite red`. The ledger is what makes the report checkable: one `vault_get` on a
 named note confirms a stage ran (⛔ Hard Rules item 2).
 
@@ -303,13 +320,16 @@ gets a review, in the dispatch prompt.
 
 - **Create** right after the plan is archived: `vault_save` in `project: "implementation-plans"`,
   `parent`-linked to the plan note, name `<repo>--<scope>-progress--<YYYY-MM-DD>`, summary prefixed
-  `PROGRESS:`. Tags: `progress`, `handoff`, the repo, plus a concept tag.
+  `PROGRESS:`. Tags: `progress`, `handoff`, the repo, plus a concept tag. A run that pauses after
+  Stage 1 for expectation questions creates it before the pause. When a `PROGRESS:` checkpoint
+  already links to the plan note, update that note instead of creating another.
 - **Content**: DONE / IN FLIGHT / NEXT as a checklist, current branch, a one-line uncommitted-state
   summary, the plan note's version at Stage 1 finalization, a "Verify" section holding the verify
   record (`baseline` rows from Stage 2 step 1, `final` rows from the verify gate), a "Test
-  changes" section holding the test-change ledger (`testing.md` ⛔ Hard Rule 3), and a
-  "Suppressions" section (`coding-general.md` ⛔ Hard Rule 13), each `none` until it has an
-  entry. Repo-relative paths only, no machine-identifying details, secrets
+  changes" section holding the test-change ledger (`testing.md` ⛔ Hard Rule 3), a
+  "Suppressions" section (`coding-general.md` ⛔ Hard Rule 13), and an "Expectation questions"
+  section, each question written when it is collected (`project-expectations.md` ⛔ Hard Rule 5),
+  each `none` until it has an entry. Repo-relative paths only, no machine-identifying details, secrets
   redacted; never paste raw `git_status` or diff output (see `machine-privacy.md`).
 - **Update** with `vault_edit_section` (not full resaves): after each stage or phase completes, after
   the verify gate, after the review verdict, when the re-anchor rule fires (⛔ Hard Rules item 3), and
@@ -317,10 +337,14 @@ gets a review, in the dispatch prompt.
   build). A checkpoint written only after success is
   useless for the crash it was meant to survive.
 - **Close**: when the workflow returns to the user, flip the summary prefix to `DONE:` via
-  `vault_set_meta`.
+  `vault_set_meta`. The one exception is the pause after Stage 1 for expectation questions, which
+  keeps `PROGRESS:`.
 - **Resume**: at the start of any full-work task, and whenever the user says "continue" or "pick up",
   `vault_list` `project: "implementation-plans"` for a `PROGRESS:` note on this repo first, and resume
-  from it.
+  from it. The project's expectations are re-read from their files; the checkpoint never stands in
+  for them. A note paused after Stage 1 resumes when the user answers its questions or asks to
+  continue that task; otherwise ask whether to resume it or drop it, and flip a dropped note to
+  `DONE:`.
 
 ---
 
@@ -329,5 +353,6 @@ gets a review, in the dispatch prompt.
 Run **Stage 1** of the full-work workflow exactly as described above: the parallel review panel, principled
 domain routing, consolidation, and the severity-gated Stage 1 issue-handling loop. Do **not** run Stage 2.
 
-When Stage 1 completes, return the finalized plan to the user. Do not begin implementation unless the user
-explicitly approves and switches to the full-work workflow.
+When Stage 1 completes, return the finalized plan to the user, with any expectation questions its notes
+carry. Do not begin implementation unless the user explicitly approves and switches to the full-work
+workflow.

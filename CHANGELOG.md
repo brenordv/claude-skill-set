@@ -1,5 +1,55 @@
 # Changelog
 
+## v22
+- New `brain/knowledge/project-expectations.md`. Each project gets a statement, confirmed by the
+  user, of what it is responsible for and where it runs, saved outside the repo at
+  `~/.claude/.rn-skillset/<folder name>/expectations.md`, with an optional
+  `global-expectations.md` beside the project folders for answers several projects share. Five
+  headings (Responsibility, Machine, Users and access, Permissions, Existing security) and a dated
+  Decisions log. Every conversation reads it. The first evaluation (a plan, a review, a security
+  assessment, an answer that weighs a risk) that finds it missing or incomplete stops for setup
+  with the user, and setup has no skip. Setup drafts from the repo, but asks Machine, pre-approved
+  permissions, and trusted existing security blank; only the user's own answers are written,
+  after a shown yes. Responsibility is never inherited from the global. Subagents take the
+  expectations from their brief and never read or write the files.
+- Its Hard Rules: a concern the expectations rule out is listed once and never raised; a point
+  they leave open is asked and recorded, never assumed. Four things are raised whatever the file
+  says: a weakened control; a change or existing code that takes the system outside its
+  expectations, judged with the contradicted answer set aside; a finding that blocks under
+  `security.md` rule 6; and everything `security.md` keeps in model under any model. A boundary
+  counts as promised when holding it is the product's job; hardening against a position the
+  expectations rule out is a control, kept from being weakened but never a reason to bring that
+  position back. Every plan, review, and handoff carries an `Expectations:` line and cites answers
+  without copying the file.
+- `CLAUDE.md`: mirror rule 12, and a pointer to it under the startup list.
+- `security.md` ⛔ Hard Rules: rule 1 starts the model and its attackers from the expectations;
+  under a Trusted machine, positions on the machine are out of model while attackers who supply
+  only data and promised boundaries stay in. Rule 3 notes that a Trusted machine rules out another
+  local user and a service account, and rule 5 lets the expectations lower likelihood only by
+  ruling out a position. "What the model never excuses" holds under any expectations. The
+  security skill starts its model from them and lists expectation questions in its audit format.
+- `task-workflows.md`: the expectations restatement joins the dispatch protocol, and the
+  `Expectations:` line sits beside the `Path:` line. Setup runs at Stage 1 step 1, before the run
+  turns autonomous. Consolidation drops ruled-out findings and turns open points into questions.
+  Full-work pauses after Stage 1 when questions remain (the procedure is in
+  `project-expectations.md` §"Pause after Stage 1", with a `pause: open | revision owed | closed`
+  status on the plan note, and `closed` starting Stage 2). The checkpoint keeps `PROGRESS:` through
+  the pause, an existing checkpoint is reused rather than created twice, and resume asks before
+  picking up a paused note. The checkpoint gains an "Expectation questions" section. Resume, and
+  the main conversation's re-anchor after a compaction, re-read the expectations files. No
+  evaluation is dispatched before setup finishes.
+- `branch-review` checks that findings fit the expectations, carries the restatement into its
+  sub-lens dispatches, and gains an `**Expectations**:` Summary line and an "Expectation
+  questions" section. `scope-discipline.md` and `delivery-lead` treat work for a use the
+  expectations exclude as scope creep; `system-architect` reads them in Context Discovery;
+  `general-remembering-lessons.md` sets aside a lesson whose situation they rule out.
+- `evals/`: both case prompts carry expectations written for their fixture project, in the
+  dispatcher's form; `evals/README.md` adds the restatement to step 5 and the expectations to the
+  records a case hands over.
+- README: a "Project expectations" section, the Stage 1 pause in the pipeline diagram and the
+  autonomy note, and an optional `Read(~/.claude/.rn-skillset/**)` allow rule. The permission-rule
+  syntax is from https://code.claude.com/docs/en/permissions (opened 2026-12-03).
+
 ## v21
 - `skills/rust/scripts/rust_quality_gate.py`: the file-size phase no longer counts braces inside
   comments or string, raw string, byte, C string, and char literals when it looks for the

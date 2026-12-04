@@ -61,6 +61,12 @@ and scan for prior plans on this repo, feature, or problem shape; `vault_get` cl
 inform this one. Treat them as dated precedent to learn from, not current instructions; re-verify against
 the repo. See `brain/knowledge/vault-operations.md` §"Artifact archives (pinned vault projects)".
 
+**Then read the project's expectations** (from the brief, or the ones the conversation read; see
+`brain/knowledge/project-expectations.md`). They answer part of the dimensions below: Users and
+access gives the users behind Scale, Responsibility the Domain and any data duty it carries, and
+Machine, Permissions, and Existing security part of the Constraints. A point the design depends on
+that they leave open is asked, never assumed.
+
 The general understand-phase (clarifying requirements, constraints, and success criteria) comes from
 `general-problem-solving.md` and is not repeated here. On top of it, gather the dimensions that specifically
 drive architectural choices:

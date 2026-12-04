@@ -31,6 +31,8 @@ Apply the checklist in `brain/knowledge/scope-discipline.md` against the plan, c
 - Panel-inflation drift: the plan grew to satisfy another lens, not the ask.
 - Rebuild versus reuse: the plan builds what the repo or ecosystem already has.
 - Wrong process altitude: full-work weight on a trivial change, or the reverse.
+- Expectations drift: work for a use or environment the project's expectations (in your brief)
+  exclude; a point they leave open is a question, not work (`brain/knowledge/project-expectations.md`).
 
 `scope-discipline.md` carries the concrete tells and the fix for each. Work from it, not from memory.
 
@@ -71,6 +73,12 @@ IN SCOPE | TRIM RECOMMENDED | OVER-SCOPED
 
 ## Deferred by design (recorded, not built)
 1. [Extension point or future option deliberately left out, surfaced for the user to decide on]
+
+## Ruled out by expectations
+- [`<concern> (<heading>: <answer>)` for each part of the plan the project's expectations exclude, or "none"]
+
+## Expectation questions
+- [Each point the plan depends on that the expectations don't settle, or "none"]
 ```
 
 ## Severity

@@ -22,9 +22,16 @@ precondition holds in the model in front of you.
      privileges, access to the machine);
    - what is out of model, and why.
 
-   When the repo documents its threat model (a `SECURITY.md`, a threat-model document, an ADR), read
-   it, use it, and check it against the code in front of you. When it doesn't, write the model from
-   the code and the ask, and say that you wrote it.
+   The project's expectations (`project-expectations.md`) are the user's word on the system, where
+   it runs, and what it is responsible for: start the model, and its list of attackers, from them.
+   Under a Trusted machine, positions on the machine are out of model: another account, software
+   running as another principal, someone acting directly on the machine (swapping the app's files,
+   creating its folders first). Attackers who supply only data (rule 3) and promised boundaries
+   (rule 4) stay in; what such data contains is in model, while a swap or a race at its path needs
+   a position on the machine. When the repo documents its threat model (a `SECURITY.md`, a
+   threat-model document, an ADR), read it, use it, and check it against the code in front of you;
+   when it conflicts with the expectations, ask the user which holds. When neither exists, write
+   the model from the code and the ask, and say that you wrote it.
 2. **Every finding names its path**: the attacker (one from the model), the entry point, the
    precondition (what the attacker must already hold, or what must already be true), the asset
    harmed, and where in the code or plan it happens. State the precondition in the terms
@@ -49,7 +56,8 @@ precondition holds in the model in front of you.
    a tool result, a request from a browser on the same machine) holds no position, and code
    execution that such data causes is in model. The rule covers the same account on the same
    machine: another local user, a service account, and an application's own admin role are
-   separate positions. Read what a position grants from the platform's own documentation, and
+   separate positions. A Trusted machine in the project's expectations rules the first two out
+   (rule 1). Read what a position grants from the platform's own documentation, and
    don't carry the answer over from another platform. On macOS, "System Integrity Protection
    restricts the root user account"
    ([Apple](https://support.apple.com/en-us/102149)), and the system works to "help prevent apps
@@ -75,7 +83,8 @@ precondition holds in the model in front of you.
    ([NIST glossary, from SP 800-30 Rev. 1](https://csrc.nist.gov/glossary/term/risk)). Rate each
    low, medium, or high: "It is not necessary to be over-precise in this estimate"
    ([OWASP Risk Rating Methodology](https://community.owasp.org/OWASP_Risk_Rating_Methodology)).
-   Rate a chain of steps as one path, by its end result.
+   Rate a chain of steps as one path, by its end result. The project's expectations lower
+   likelihood only by ruling out a position.
    - Likelihood is high when an attacker in the model can do it with what they already hold. It is
      medium when the attack also needs a condition that holds some of the time (a user's click on
      something unusual, a non-default setting). It is low when the attack needs a condition that
@@ -118,7 +127,13 @@ entry point that exists; untrusted data that steers code or an agent running wit
 authority; a missing authorization check on an operation exposed to the attacker; a dependency with
 a known vulnerability on a path the attacker reaches. Standing Hard Rules elsewhere
 (`coding-general.md` ⛔ Hard Rule 11 on credentials, the secret-file rule in
-`text-search-operations.md`) hold under every model.
+`text-search-operations.md`) hold under every model. The project's expectations don't excuse these
+either. Whatever they say, a change that weakens a control, and a change or existing code that
+takes the system outside them, are reviewed with the contradicted answer set aside. A boundary that
+is the product's job (a denylist or confinement root around an actor it runs or serves, a sandbox,
+a tool built to open untrusted files, a service that separates privileges) counts as promised (rule 4) even when they say "none".
+Hardening against a position they rule out is a control: a change that weakens it is reviewed, but
+it doesn't bring that position back into the model (`project-expectations.md` ⛔ Hard Rule 6).
 
 **Size never gates this.** The model for a small change is three or four lines, and the trigger is
 the topic: any security review, finding, or proposed control. A full data-flow diagram is for a
