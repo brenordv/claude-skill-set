@@ -49,13 +49,17 @@ void FInventorySystemTest::GetTests(TArray<FString>& OutBeautifiedNames,
 
 bool FInventorySystemTest::RunTest(const FString& Parameters)
 {
+    FInventory Inventory(/* MaxStackSize */ 10);
+
     if (Parameters == TEXT("AddSingle"))
     {
-        // Test adding a single item
+        Inventory.AddItem(TEXT("Potion"), 1);
+        TestEqual(TEXT("One item should be stored"), Inventory.GetItemCount(TEXT("Potion")), 1);
     }
     else if (Parameters == TEXT("AddOverflow"))
     {
-        // Test adding beyond stack limit
+        Inventory.AddItem(TEXT("Potion"), 11);
+        TestEqual(TEXT("Stack should stop at its limit"), Inventory.GetItemCount(TEXT("Potion")), 10);
     }
     return true;
 }
@@ -143,11 +147,14 @@ Test with multiple PIE (Play In Editor) instances:
 Gauntlet enables running automation tests from the command line for CI/CD integration:
 
 ```bash
+# Run from Engine/Build/BatchFiles under the engine root. On Windows the script is RunUAT.bat.
+# -platform names the target platform: Linux here, Win64 for Windows.
+
 # Run all game tests
-RunUAT.bat RunUnreal -project=MyGame -test="Game.*" -platform=Win64
+./RunUAT.sh RunUnreal -project=MyGame -test="Game.*" -platform=Linux
 
 # Run specific test category
-RunUAT.bat Gauntlet -project=MyGame -testfilter="Game.Combat.*" -build=local
+./RunUAT.sh Gauntlet -project=MyGame -testfilter="Game.Combat.*" -build=local
 ```
 
 ## Performance Tests

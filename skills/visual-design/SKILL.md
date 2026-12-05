@@ -51,7 +51,7 @@ motion; a premium SaaS page reads design-tokens + page-design + motion.
 
 ## Decision priority stack
 
-Apply to every design decision, in order:
+Apply to every design decision, items 1 to 3 in order:
 
 1. Does it reduce cognitive load? Remove anything that adds complexity without value.
 2. Does it guide the user? Every element directs attention intentionally.
@@ -59,7 +59,8 @@ Apply to every design decision, in order:
 4. Does it perform? LCP within 2.5s, 60fps motion, no jank.
 5. Is it accessible? WCAG 2.1 AA minimum, keyboard navigable.
 
-A conflict resolves upward: accessibility and performance are floors, not trade-offs.
+When two of items 1 to 3 conflict, the earlier one wins. Performance and accessibility are
+floors, not trade-offs: a choice that fails either is out, however well it scores on 1 to 3.
 
 ## ⛔ Hard Rules
 

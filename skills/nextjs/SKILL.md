@@ -189,8 +189,10 @@ export default async function ProductPage({
 Use Suspense boundaries to stream slow data. Each boundary loads independently. Key the Suspense boundary on searchParams to reset on filter changes:
 
 ```tsx
-<Suspense key={JSON.stringify(params)} fallback={<Skeleton />}>
-  <ProductList filters={params} />
+const filters = await searchParams
+
+<Suspense key={JSON.stringify(filters)} fallback={<Skeleton />}>
+  <ProductList filters={filters} />
 </Suspense>
 ```
 
@@ -227,7 +229,8 @@ export async function addToCart(productId: string) {
     })
     revalidateTag('cart')
     return { success: true }
-  } catch {
+  } catch (error) {
+    console.error('addToCart failed', { productId, error })
     return { error: 'Failed to add item to cart' }
   }
 }
@@ -247,22 +250,34 @@ export async function addToCart(productId: string) {
 ```tsx
 'use client'
 
-import { useTransition } from 'react'
+import { useState, useTransition } from 'react'
 import { addToCart } from '@/app/actions/cart'
 
 export function AddToCartButton({ productId }: { productId: string }) {
   const [isPending, startTransition] = useTransition()
+  const [error, setError] = useState<string | null>(null)
+
+  const handleClick = () => {
+    startTransition(async () => {
+      const result = await addToCart(productId)
+      startTransition(() => {
+        setError('error' in result ? (result.error ?? null) : null)
+      })
+    })
+  }
 
   return (
-    <button
-      disabled={isPending}
-      onClick={() => startTransition(() => addToCart(productId))}
-    >
-      {isPending ? 'Adding...' : 'Add to Cart'}
-    </button>
+    <>
+      <button disabled={isPending} onClick={handleClick}>
+        {isPending ? 'Adding...' : 'Add to Cart'}
+      </button>
+      {error ? <p role="alert">{error}</p> : null}
+    </>
   )
 }
 ```
+
+An async function inside `startTransition` needs React 19, which Next.js 15 requires.
 
 ---
 
@@ -669,7 +684,8 @@ export async function createPost(data: FormData) {
     const post = await db.post.create({ data: parsed.data })
     revalidatePath('/posts')
     return { success: true, postId: post.id }
-  } catch {
+  } catch (error) {
+    console.error('createPost failed', { error })
     return { error: 'Failed to create post' }
   }
 }

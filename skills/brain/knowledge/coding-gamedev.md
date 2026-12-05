@@ -1,64 +1,56 @@
-# Game Development Coding Best Practices
+# Game development coding best practices
 
 These guidelines apply to all game development coding skills regardless of engine. They cover the intersection of code quality and game-specific concerns.
 
----
-
-## 1. Design Before Code
+## 1. Design before code
 
 - **Design the experience first**, then the systems, then the code.
 - Identify the core loop before building anything: `[Action] → [Challenge] → [Reward] → [Progression] → repeat`.
 - Every system must answer: "How does this make the game more enjoyable?"
 - Prototype the fun before polishing the graphics.
 
----
+## 2. Architecture principles
 
-## 2. Architecture Principles
-
-### Composition Over Inheritance
+### Composition over inheritance
 
 - Favor attaching behaviors (components/scripts/nodes) over deep class hierarchies.
 - Keep components small and focused on a single concern.
 - Game entities should be assemblies of behaviors, not monolithic classes.
 
-### Loose Coupling via Events
+### Loose coupling via events
 
 - Systems communicate through events/signals/message buses, not direct references.
 - Children emit signals; parents call children's methods (up via events, down via calls).
 - Global event buses for cross-system communication (e.g., `score_changed`, `player_died`).
 
-### Data-Driven Design
+### Data-driven design
 
 - Stats, levels, loot tables, dialogue, and tuning values live in data files (JSON, CSV, ScriptableObjects, Resources), not hard-coded in logic.
 - Separate data from behavior; designers iterate without recompiling.
 - Use resource/asset patterns provided by the engine for configuration.
 
-### Single Responsibility Per System
+### Single responsibility per system
 
 - Combat calculates damage; Health tracks HP; UI displays it.
 - Each system owns one concern and delegates the rest.
 - Avoid "god objects" that manage everything.
 
----
-
-## 3. State Machines
+## 3. State machines
 
 - Use state machines for player states, AI behavior, UI flow, and game phases.
 - States should be small, self-contained, and transitionable.
 - Hierarchical state machines for complex behaviors (e.g., Combat > Melee > Combo).
 - Each state handles: enter, update, exit, and input.
 
----
+## 4. Performance as a feature
 
-## 4. Performance as a Feature
-
-### Platform Awareness
+### Platform awareness
 
 - Plan for the target platform's constraints from day one.
 - Respect frame budgets: 16.6ms at 60 FPS, 8.3ms at 120 FPS.
 - Performance is a feature, not an afterthought.
 
-### Common Pitfalls to Avoid
+### Common pitfalls to avoid
 
 - Allocating memory every frame (causes GC spikes/stutters).
 - Expensive operations in per-frame callbacks (find by name, string operations).
@@ -67,7 +59,7 @@ These guidelines apply to all game development coding skills regardless of engin
 - No object pooling for frequently spawned/destroyed objects.
 - AI running every frame instead of on intervals.
 
-### Optimization Discipline
+### Optimization discipline
 
 - **Profile before optimizing**: Use the engine's built-in profiler.
 - **Disable processing when idle**: Turn off tick/update for inactive entities.
@@ -76,15 +68,11 @@ These guidelines apply to all game development coding skills regardless of engin
 - **Use LOD (Level of Detail)**: Reduce quality for distant objects.
 - **Batch similar operations**: Draw calls, physics queries, AI updates.
 
----
-
 ## 5. Testability
 
 - Core game logic (damage formulas, economy math, AI decisions) should be testable without rendering a frame.
 - Separate pure logic from engine/rendering concerns.
 - Use the engine's testing framework (GUT/GdUnit4 for Godot, Play Mode/Edit Mode for Unity, automation tests for Unreal).
-
----
 
 ## 6. Determinism
 
@@ -92,27 +80,21 @@ These guidelines apply to all game development coding skills regardless of engin
 - Seed your RNG; never rely on system time for game logic randomness.
 - Avoid frame-rate-dependent calculations; use delta time consistently.
 
----
-
-## 7. Multiplayer Considerations
+## 7. Multiplayer considerations
 
 - **Server is authority**: Never trust the client in competitive games.
 - **Validate inputs server-side**: Clients only suggest; the server decides.
 - **Design for latency**: Client prediction + server reconciliation.
 - **Minimize network traffic**: Replicate only what's necessary; use delta compression.
 
----
-
-## 8. Scope Discipline
+## 8. Scope discipline
 
 - A finished small game beats an abandoned large one.
 - Kill prototypes that don't work; sunk cost is the enemy.
 - Playtest early, playtest often; assumptions are wrong until validated.
 - Time-box prototypes (1-3 days). If it's not fun by then, pivot.
 
----
-
-## 9. Engine-Agnostic Best Practices
+## 9. Engine-agnostic best practices
 
 | Area | Do | Don't |
 |------|----|----|

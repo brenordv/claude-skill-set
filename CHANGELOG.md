@@ -1,5 +1,97 @@
 # Changelog
 
+## v24
+- Examples brought in line with the rule beside them, skill by skill. No sample was compiled or
+  run; each was read against the official page cited below.
+- `nextjs`: the two Server Action samples log the error they catch (the cart action with the
+  product id) before returning the generic message, and the add-to-cart button reads the
+  action's result and shows the error. The testing guide says which module is the mock boundary
+  and passes `params` as a promise. The Suspense sample keys on the resolved `searchParams`.
+  The LRU cache sample is typed.
+- `azure-sql-server`: the Bicep and Terraform samples create the server with Azure AD-only
+  authentication and public network access disabled, and the allow-all-Azure firewall rule is
+  gone. Microsoft's guidance allows private endpoints or firewall rules for known ranges; the
+  sample takes the stricter of the two, and the reference says what the other form needs. The
+  security checklist names both points. `ON DELETE` lists the four actions T-SQL has, three
+  samples list their columns instead of `SELECT *`, and the skill states the naming its samples
+  use (PascalCase, with object-type prefixes).
+- `azure-eventhub`: a connection string or Entra ID, either works in production; the skill no
+  longer says otherwise. The string comes from a Send-only or Listen-only policy, is read from
+  configuration, and is never logged. Three C# defects fixed: a `using` variable that was
+  reassigned, `DefaultConsumerGroup` where the field is `DefaultConsumerGroupName`, and two
+  locals named `batch` in one block.
+- `postgres`: one answer on UUID keys (`uuidv7()` on PostgreSQL 18 and later, `gen_random_uuid()`
+  where a key must not reveal its creation time, random UUIDv4 keys on large tables stay on the
+  avoid list), the foreign key sample states its `ON DELETE`, and the sample query lists its
+  columns.
+- `database.md`: identifier naming is one convention per database, the one the engine's skill
+  names. The line no longer asks for snake_case or for singular table names.
+- `azure-cosmos`: the TTL sample shows the container setting and the item as two objects.
+- `csharp`: the style guide points at the precedence list instead of claiming the top of it,
+  tests live in `tests/`, and the fake in the testing guide exposes a read-only list.
+- `unity`: inspector data in the samples is a `[SerializeField] private` field read through a
+  property, as the skill's own table says. The `Awaitable` waits pass `destroyCancellationToken`,
+  the comment about cancellation says what Unity's pages and source say, and the pool sample
+  calls the queue it defines.
+- `python` testing guide: the sample tests and fixtures carry type hints, and a comment inside a
+  test moved to the prose.
+- `reactjs`: the effect-cleanup sample listens for a key instead of fetching, and three inputs
+  have labels.
+- `angular`: the forms component is `OnPush`, injects what it uses, and its template reads
+  control state directly instead of calling component methods. Four component samples in the
+  skill gain `OnPush`.
+- `unreal-engine`: the parameterized test asserts in both branches, and the command lines use
+  Epic's `./RunUAT.sh` form with the Windows script named beside it.
+- `linux-shell-scripting`: all 24 script templates start with `set -euo pipefail`; nine lines
+  that strict mode would break are guarded. The database backup reads its password from the
+  client's option file.
+- `visual-design`: the first three principles are ranked, and performance and accessibility are
+  floors outside the ranking.
+- Knowledge files: 66 thematic breaks removed and 92 headings moved to sentence case, as
+  `writing-style.md` asks. Section numbers are unchanged.
+- Sources a shipped line rests on, each opened 2026-12-05:
+  https://nextjs.org/docs/app/api-reference/file-conventions/page,
+  https://nextjs.org/docs/app/guides/upgrading/version-15,
+  https://react.dev/reference/react/useTransition,
+  https://react.dev/reference/react/useEffect,
+  https://react.dev/reference/react-dom/components/input,
+  https://github.com/isaacs/node-lru-cache,
+  https://learn.microsoft.com/en-us/azure/azure-sql/database/secure-database,
+  https://learn.microsoft.com/en-us/azure/azure-sql/database/security-best-practice,
+  https://learn.microsoft.com/en-us/azure/azure-sql/database/firewall-configure,
+  https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-settings,
+  https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-azure-ad-only-authentication-create-server,
+  https://learn.microsoft.com/en-us/azure/templates/microsoft.sql/2023-05-01-preview/servers,
+  https://raw.githubusercontent.com/hashicorp/terraform-provider-azurerm/v5.16.0/website/docs/r/mssql_server.html.markdown,
+  https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-table-table-constraint-transact-sql,
+  https://www.postgresql.org/docs/18/functions-uuid.html,
+  https://www.postgresql.org/docs/16/ddl-constraints.html,
+  https://www.rfc-editor.org/rfc/rfc9562,
+  https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/using,
+  https://learn.microsoft.com/en-us/dotnet/api/azure.messaging.eventhubs.producer.eventdatabatch?view=azure-dotnet,
+  https://learn.microsoft.com/en-us/dotnet/api/azure.messaging.eventhubs.consumer.eventhubconsumerclient.defaultconsumergroupname?view=azure-dotnet,
+  https://learn.microsoft.com/en-us/azure/event-hubs/authorize-access-event-hubs,
+  https://learn.microsoft.com/en-us/azure/event-hubs/authorize-access-shared-access-signature,
+  https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-time-to-live,
+  https://docs.unity.com/en-us/engine/6000.3/manual/programming-environment/overview-of-dot-net-in-unity/csharp-compiler,
+  https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/awaitable/nextframeasync,
+  https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/awaitable/waitforsecondsasync,
+  https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/monobehaviour/destroycancellationtoken,
+  https://raw.githubusercontent.com/Unity-Technologies/UnityCsReference/master/Runtime/Export/Scripting/Awaitable.DelayedCall.cs,
+  https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html,
+  https://www.gnu.org/software/bash/manual/html_node/Shell-Parameter-Expansion.html,
+  https://www.gnu.org/software/grep/manual/html_node/Exit-Status.html,
+  https://dev.mysql.com/doc/refman/8.4/en/option-files.html,
+  https://dev.mysql.com/doc/refman/8.4/en/password-security-user.html,
+  https://dev.epicgames.com/documentation/en-us/unreal-engine/automation-spec-in-unreal-engine,
+  https://dev.epicgames.com/documentation/unreal-engine/unreal-automation-tool-overview-for-unreal-engine,
+  https://docs.pytest.org/en/stable/how-to/tmp_path.html,
+  https://pytest-mock.readthedocs.io/en/latest/remarks.html,
+  https://docs.python.org/3/library/typing.html,
+  https://raw.githubusercontent.com/angular/angular/16.2.x/aio/content/examples/form-validation/src/app/reactive/hero-form-reactive.component.html,
+  https://angular.dev/api/forms/AbstractControl,
+  https://angular.dev/best-practices/skipping-subtrees.
+
 ## v23
 - `hooks/block-secrets.*`, `hooks/guard-file-targets.*`: `secrets.*` and `credentials.*` now match
   any extension when the word starts a name or follows a non-word character, as the rule and the

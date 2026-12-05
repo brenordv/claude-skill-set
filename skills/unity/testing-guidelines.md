@@ -83,8 +83,8 @@ public IEnumerator WeaponData_AllWeapons_HavePositiveDamage()
     // Assert
     foreach (var weapon in handle.Result)
     {
-        Assert.IsTrue(weapon.damage > 0,
-            $"Weapon '{weapon.name}' has non-positive damage: {weapon.damage}");
+        Assert.IsTrue(weapon.Damage > 0,
+            $"Weapon '{weapon.name}' has non-positive damage: {weapon.Damage}");
     }
 
     Addressables.Release(handle);
@@ -97,13 +97,13 @@ public IEnumerator LevelConfig_ProgressionOrder_IsSequential()
     var handle = Addressables.LoadAssetsAsync<LevelConfig>("Levels", null);
     yield return handle;
 
-    var levels = handle.Result.OrderBy(l => l.levelIndex).ToArray();
+    var levels = handle.Result.OrderBy(l => l.LevelIndex).ToArray();
 
     // Assert
     for (var i = 0; i < levels.Length - 1; i++)
     {
-        Assert.IsTrue(levels[i].difficulty <= levels[i + 1].difficulty,
-            $"Level {levels[i].levelIndex} difficulty exceeds next level");
+        Assert.IsTrue(levels[i].Difficulty <= levels[i + 1].Difficulty,
+            $"Level {levels[i].LevelIndex} difficulty exceeds next level");
     }
 
     Addressables.Release(handle);

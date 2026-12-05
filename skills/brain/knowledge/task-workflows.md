@@ -356,8 +356,6 @@ gets a review, in the dispatch prompt.
   continue that task; otherwise ask whether to resume it or drop it, and flip a dropped note to
   `DONE:`.
 
----
-
 ### Planning-only workflow
 
 Run **Stage 1** of the full-work workflow exactly as described above: the parallel review panel, principled

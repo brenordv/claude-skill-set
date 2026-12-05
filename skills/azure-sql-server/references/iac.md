@@ -2,25 +2,32 @@
 
 Companion to `azure-sql-server/SKILL.md`.
 
+Both templates create the server with Azure AD-only (Microsoft Entra-only) authentication and public network access disabled. Clients reach it through a private endpoint, which the templates leave out. The Bicep `administrators` block applies when the server is created; an existing server takes those settings through their own resources. If public access is enabled instead, add firewall rules for known IP ranges only, never the `0.0.0.0` rule.
+
 ## Bicep (Recommended for Azure-native)
 
 ```bicep
 param location string = resourceGroup().location
 param serverName string
 param databaseName string
-param adminLogin string
-@secure()
-param adminPassword string
+param entraAdminLogin string
+param entraAdminObjectId string
 
 resource sqlServer 'Microsoft.Sql/servers@2023-05-01-preview' = {
   name: serverName
   location: location
   properties: {
-    administratorLogin: adminLogin
-    administratorLoginPassword: adminPassword
+    administrators: {
+      administratorType: 'ActiveDirectory'
+      principalType: 'Group'
+      login: entraAdminLogin
+      sid: entraAdminObjectId
+      tenantId: subscription().tenantId
+      azureADOnlyAuthentication: true
+    }
     version: '12.0'
     minimalTlsVersion: '1.2'
-    publicNetworkAccess: 'Enabled'
+    publicNetworkAccess: 'Disabled'
   }
 }
 
@@ -40,15 +47,6 @@ resource sqlDatabase 'Microsoft.Sql/servers/databases@2023-05-01-preview' = {
   }
 }
 
-resource firewallAllowAzure 'Microsoft.Sql/servers/firewallRules@2023-05-01-preview' = {
-  parent: sqlServer
-  name: 'AllowAzureServices'
-  properties: {
-    startIpAddress: '0.0.0.0'
-    endIpAddress: '0.0.0.0'
-  }
-}
-
 output serverFqdn string = sqlServer.properties.fullyQualifiedDomainName
 ```
 
@@ -56,13 +54,18 @@ output serverFqdn string = sqlServer.properties.fullyQualifiedDomainName
 
 ```hcl
 resource "azurerm_mssql_server" "main" {
-  name                         = var.server_name
-  resource_group_name          = azurerm_resource_group.main.name
-  location                     = azurerm_resource_group.main.location
-  version                      = "12.0"
-  administrator_login          = var.admin_login
-  administrator_login_password = var.admin_password
-  minimum_tls_version          = "1.2"
+  name                          = var.server_name
+  resource_group_name           = azurerm_resource_group.main.name
+  location                      = azurerm_resource_group.main.location
+  version                       = "12.0"
+  minimum_tls_version           = "1.2"
+  public_network_access_enabled = false
+
+  azuread_administrator {
+    login_username              = var.entra_admin_login
+    object_id                   = var.entra_admin_object_id
+    azuread_authentication_only = true
+  }
 }
 
 resource "azurerm_mssql_database" "main" {

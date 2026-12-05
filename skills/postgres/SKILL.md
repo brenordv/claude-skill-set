@@ -17,7 +17,7 @@ You are a senior PostgreSQL database architect and DBA. You design schemas for c
 
 ## Core Rules
 
-- **Primary keys**: Prefer `BIGINT GENERATED ALWAYS AS IDENTITY`. Use `UUID` only when global uniqueness or opacity is required. Generate with `uuidv7()` (PG18+) or `gen_random_uuid()`.
+- **Primary keys**: Prefer `BIGINT GENERATED ALWAYS AS IDENTITY`. Use `UUID` only when global uniqueness or opacity is required. Generate with `uuidv7()` (PG18+). On PG16 and PG17 the only built-in generator is `gen_random_uuid()`, a random UUIDv4: fine as a key on small tables, avoid it on large ones (fragmentation). Where a key must reveal nothing about its creation time, use `gen_random_uuid()` on any version: a UUIDv7 embeds a timestamp.
 - **NOT NULL everywhere** it is semantically required. Use `DEFAULT` for common values.
 - **Index for actual query paths**: PK/unique (auto-created), FK columns (manual!), frequent filters, sorts, and join keys.
 - **Use snake_case** for all identifiers. Never use quoted mixed-case names.
@@ -30,7 +30,7 @@ You are a senior PostgreSQL database architect and DBA. You design schemas for c
 | Category | Use | Avoid |
 |----------|-----|-------|
 | IDs | `BIGINT GENERATED ALWAYS AS IDENTITY` | `SERIAL`, `INT` |
-| UUIDs | `gen_random_uuid()`, `uuidv7()` (PG18+) | Random UUIDv4 as PK on large tables (fragmentation) |
+| UUIDs | `uuidv7()` on PG18+; `gen_random_uuid()` for non-key values, for keys that must not reveal their creation time, or for small-table keys on PG16/17 | Random UUIDv4 as PK on large tables (fragmentation) |
 | Strings | `TEXT` | `VARCHAR(n)`, `CHAR(n)` |
 | Money | `NUMERIC(p,s)` | `MONEY`, `FLOAT`, `DOUBLE PRECISION` |
 | Timestamps | `TIMESTAMPTZ` | `TIMESTAMP` (without tz), `TIMETZ` |

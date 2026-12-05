@@ -38,8 +38,8 @@ CREATE TABLE dbo.Products (
 ) WITH (SYSTEM_VERSIONING = ON (HISTORY_TABLE = dbo.ProductsHistory));
 
 -- Query historical data
-SELECT * FROM dbo.Products FOR SYSTEM_TIME AS OF '2025-06-15T00:00:00';
-SELECT * FROM dbo.Products FOR SYSTEM_TIME BETWEEN '2025-01-01' AND '2025-12-31';
+SELECT ProductId, Name, Price FROM dbo.Products FOR SYSTEM_TIME AS OF '2025-06-15T00:00:00';
+SELECT ProductId, Name, Price, ValidFrom, ValidTo FROM dbo.Products FOR SYSTEM_TIME BETWEEN '2025-01-01' AND '2025-12-31';
 ```
 
 ## JSON Support

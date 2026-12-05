@@ -3,6 +3,7 @@
 ## Network Connectivity Checker
 ```bash
 #!/bin/bash
+set -euo pipefail
 hosts=("8.8.8.8" "1.1.1.1" "google.com")
 
 echo "Network Connectivity Check"
@@ -20,6 +21,7 @@ done
 ## Website Uptime Checker
 ```bash
 #!/bin/bash
+set -euo pipefail
 websites=("https://google.com" "https://github.com")
 log_file="uptime_log.txt"
 

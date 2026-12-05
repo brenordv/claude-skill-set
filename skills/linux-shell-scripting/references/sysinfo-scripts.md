@@ -3,6 +3,7 @@
 ## System Info Collector
 ```bash
 #!/bin/bash
+set -euo pipefail
 output_file="system_info_$(hostname)_$(date +%Y%m%d).txt"
 
 {

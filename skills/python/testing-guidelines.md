@@ -6,6 +6,9 @@ Framework-specific testing patterns for Python applications. These complement th
 
 - **pytest** as the test framework (not unittest directly)
 
+The samples below leave their imports out. The typed ones need `Iterator` from
+`collections.abc`, `Path` from `pathlib`, and `MockerFixture` from `pytest_mock`.
+
 ## Test Layout
 
 Mirror the source package structure under a top-level `tests/` directory; never dump every test file flat at the `tests/` root. A test for `src/myapp/services/order.py` lives at `tests/services/test_order.py`, and you create the `services/` folder to hold it. This holds when you scaffold the suite yourself: a fresh, empty `tests/` is exactly where files pile up at the root by default, so build the mirrored folders as you add each file.
@@ -31,12 +34,12 @@ Use `@pytest.fixture` for test data and setup:
 
 ```python
 @pytest.fixture
-def sample_user():
+def sample_user() -> User:
     return User(name="Alice", email="alice@example.com", role="admin")
 
 
 @pytest.fixture
-def db_session(tmp_path):
+def db_session(tmp_path: Path) -> Iterator[Session]:
     engine = create_engine(f"sqlite:///{tmp_path}/test.db")
     Base.metadata.create_all(engine)
     session = Session(engine)
@@ -55,7 +58,9 @@ Use `@pytest.mark.parametrize` for data-driven testing:
     ("", ""),
     ("already-UPPER", "ALREADY-UPPER"),
 ])
-def test_to_uppercase_various_inputs_returns_uppercased(input_value, expected):
+def test_to_uppercase_various_inputs_returns_uppercased(
+    input_value: str, expected: str
+) -> None:
     assert to_uppercase(input_value) == expected
 ```
 
@@ -64,7 +69,7 @@ def test_to_uppercase_various_inputs_returns_uppercased(input_value, expected):
 Use `mocker` (pytest-mock) or `unittest.mock`:
 
 ```python
-def test_fetch_user_calls_api_with_correct_id(mocker):
+def test_fetch_user_calls_api_with_correct_id(mocker: MockerFixture) -> None:
     mock_get = mocker.patch("myapp.client.requests.get")
     mock_get.return_value.json.return_value = {"id": 1, "name": "Alice"}
 
@@ -94,7 +99,9 @@ class RecordingPublisher:
         self.published.append(message)
 
 
-def test_complete_order_save_fails_raises_and_publishes_nothing(sample_order: Order) -> None:
+def test_complete_order_save_fails_raises_and_publishes_nothing(
+    sample_order: Order
+) -> None:
     publisher = RecordingPublisher()
     service = OrderService(repository=FailingOrderRepository(), publisher=publisher)
 
@@ -106,12 +113,12 @@ def test_complete_order_save_fails_raises_and_publishes_nothing(sample_order: Or
 
 ## Integration Tests
 
-Mark integration tests for selective execution:
+Mark tests that run against a real (test) database as integration tests, for selective
+execution:
 
 ```python
 @pytest.mark.integration
-def test_database_migration_applies_cleanly(db_session):
-    # Test that runs against a real (test) database
+def test_database_migration_applies_cleanly(db_session: Session) -> None:
     result = db_session.execute(text("SELECT 1"))
     assert result.scalar() == 1
 ```
