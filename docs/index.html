@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>claude-skill-set: skills and guardrails for Claude Code</title>
+  <meta name="description" content="Skills, rules, and a review pipeline for Claude Code: tasks go from prompt to a verified, reviewed change. Optional hooks block secret reads and git commits.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%232997ff' stroke-width='3.5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Primary">
+      <a class="nav-brand" href="#top">claude-skill-set</a>
+      <ul class="nav-links" role="list">
+        <li><a href="#problems">Problems</a></li>
+        <li><a href="#workflow">Workflow</a></li>
+        <li><a href="#guardrails">Guardrails</a></li>
+        <li><a href="#memory">Memory</a></li>
+        <li><a href="#skills">Skills</a></li>
+      </ul>
+      <a class="btn btn-nav" href="https://github.com/brenordv/claude-skill-set">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero tone-dark" id="top" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">A skill set for Claude Code</p>
+          <h1 id="hero-title">
+            <span class="h1-line">Let the agent run.</span>
+            <span class="h1-line"><span class="gradient-text">Keep it in bounds.</span></span>
+          </h1>
+          <p class="lede">Skills, rules, and a review pipeline that take a task from prompt to a verified, reviewed change, and hand back a record you can check.</p>
+          <div class="cta-row">
+            <a class="btn btn-fill" href="https://github.com/brenordv/claude-skill-set">View on GitHub</a>
+            <a class="btn btn-glass" href="#workflow">How It Works</a>
+          </div>
+          <p class="trust">28 skills. 7 optional hooks, tested in CI on Linux, macOS, and Windows.</p>
+        </div>
+
+        <div class="hero-visual">
+          <div class="shapes" aria-hidden="true">
+            <span class="shape shape-disc"></span>
+            <span class="shape shape-square"></span>
+            <span class="shape shape-ring"></span>
+          </div>
+          <figure class="handoff">
+            <figcaption class="handoff-bar">
+              <span>handoff</span>
+              <span class="handoff-tag">example</span>
+            </figcaption>
+            <ol class="ledger" role="list">
+              <li><span class="k">Path:</span> full-work; review: ran; path check: n/a</li>
+              <li><span class="k">Expectations:</span> invoice-api, base none, confirmed 2026-11-30</li>
+              <li><span class="k">Plan:</span> invoice-api--retry-webhooks--2026-11-30</li>
+              <li><span class="k">Review:</span> invoice-api--retry-webhooks-review--2026-11-30</li>
+              <li><span class="k">Verify re-run:</span> 4 reproduced, 0 mismatch, 0 not re-run, 1 author's claim</li>
+              <li class="row"><span class="k">lint</span><span>baseline exit 0</span><span>final exit 0</span></li>
+              <li class="row"><span class="k">tests</span><span>baseline 212 passed</span><span>final 219 passed</span></li>
+              <li><span class="k">Test changes:</span> none</li>
+              <li><span class="k">Suppressions:</span> none</li>
+              <li><span class="k">Overall assessment:</span> <span class="ok">APPROVED</span></li>
+            </ol>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tone-light" id="problems" aria-labelledby="problems-title">
+      <div class="container">
+        <header class="section-head align-start" data-reveal>
+          <p class="eyebrow">The problem</p>
+          <h2 id="problems-title">What goes wrong when an agent works alone.</h2>
+        </header>
+
+        <ul class="bento" role="list">
+          <li class="card card-wide" data-reveal>
+            <p class="tag">Rule</p>
+            <h3>It said the tests pass. They never ran.</h3>
+            <p>The agent logs each check it runs with its exit code. The review re-runs the lint, build, and test commands and blocks on a mismatch.</p>
+            <div class="mini-verify" aria-hidden="true">
+              <span class="mv-head">check</span><span class="mv-head">agent</span><span class="mv-head">review</span><span class="mv-head"></span>
+              <span>lint</span><span>exit 0</span><span>exit 0</span><span class="mv-match">match</span>
+              <span>tests</span><span>219 passed</span><span>219 passed</span><span class="mv-match">match</span>
+            </div>
+          </li>
+          <li class="card" data-reveal>
+            <p class="tag">Rule</p>
+            <h3>It deleted the failing test.</h3>
+            <p>A red test is diagnosed before the agent touches it, and calling it stale needs a sentence you wrote. A reviewer that didn't write the code checks every test change.</p>
+          </li>
+          <li class="card" data-reveal>
+            <p class="tag">Rule</p>
+            <h3>I asked for a fix and got a refactor.</h3>
+            <p>Before any code, one reviewer checks the plan against your original prompt and argues for less.</p>
+          </li>
+          <li class="card" data-reveal>
+            <p class="tag tag-hook">Optional hook</p>
+            <h3>It read my .env.</h3>
+            <p>Optional hooks block shell commands and file reads that target secret-looking files.</p>
+          </li>
+          <li class="card" data-reveal>
+            <p class="tags"><span class="tag">Rule</span> <span class="tag tag-hook">Optional hook</span></p>
+            <h3>It committed to main.</h3>
+            <p>The agent reads git through a read-only tool and never stages or commits. An optional hook blocks commit, add, and stash.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section tone-white" id="workflow" aria-labelledby="workflow-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">Routing</p>
+          <h2 id="workflow-title">Every task gets a path.</h2>
+          <p class="sub">Size picks the path. The rules load on every path, and every code change gets a review.</p>
+        </header>
+
+        <figure class="diagram route" data-reveal>
+          <ol class="route-flow" role="list">
+            <li class="node node-start"><strong>A task comes in</strong></li>
+            <li class="node in"><strong>What is being asked?</strong></li>
+            <li class="route-paths in">
+              <ul class="paths" role="list">
+                <li class="node path-full">
+                  <strong>Full-work</strong>
+                  <span>A real change, built end to end.</span>
+                </li>
+                <li class="node path-light">
+                  <svg class="esc-arrow" viewBox="0 0 14 28" aria-hidden="true"><path d="M7 27V6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/><path d="M1.5 8.5L7 3l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <strong>Lightweight</strong>
+                  <span>A small, mechanical change. No plan panel, but the same rules, verify gate, and review.</span>
+                  <span class="escalate">Bigger than it looked? It moves to full-work.</span>
+                </li>
+                <li class="node path-plan">
+                  <strong>Planning-only</strong>
+                  <span>A plan or a design. No code.</span>
+                </li>
+              </ul>
+            </li>
+          </ol>
+          <figcaption class="visually-hidden">A task is classified before work starts: full-work, lightweight, or planning-only. A lightweight task that turns out bigger moves to full-work.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section tone-dark glow" id="pipeline" aria-labelledby="pipeline-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">The full-work pipeline</p>
+          <h2 id="pipeline-title">Plan. Panel. Build. Verify. Review.</h2>
+          <p class="sub">It runs end to end without stopping for approval between stages. It comes back when the work is done, when a loop hits its cap, or with a question only you can answer.</p>
+        </header>
+
+        <figure class="diagram pipeline" data-reveal>
+          <ol class="stages" role="list">
+            <li class="stage">
+              <h3 class="stage-label"><span class="stage-num">Stage 1</span> Plan and review</h3>
+              <div class="stage-body">
+                <div class="loop-wrap">
+                  <ol class="flow" role="list">
+                    <li class="node">
+                      <strong>Plan</strong>
+                      <span>system-architect drafts it</span>
+                    </li>
+                    <li class="node in">
+                      <strong>Review panel, in parallel</strong>
+                      <ul class="lenses" role="list">
+                        <li>language skill</li>
+                        <li>security</li>
+                        <li>observability</li>
+                        <li>delivery-lead</li>
+                        <li>domain skills</li>
+                      </ul>
+                    </li>
+                    <li class="node in">
+                      <strong>Blocking findings?</strong>
+                      <span>Yes: back to the plan</span>
+                    </li>
+                  </ol>
+                  <svg class="loop-head" viewBox="0 0 16 10" aria-hidden="true"><path d="M1.5 8.5L8 2l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <p class="loop-label">Revise, up to 3 cycles</p>
+                </div>
+                <div class="node exit in">
+                  <strong>Plan approved</strong>
+                  <span>Saved to the vault.</span>
+                  <span>Open questions? It pauses and asks you first.</span>
+                </div>
+              </div>
+            </li>
+            <li class="stage">
+              <h3 class="stage-label"><span class="stage-num">Stage 2</span> Build, verify, review</h3>
+              <div class="stage-body">
+                <div class="loop-wrap">
+                  <ol class="flow" role="list">
+                    <li class="node">
+                      <strong>Build</strong>
+                      <span>The language skill writes it</span>
+                    </li>
+                    <li class="node in">
+                      <strong>Verify gate</strong>
+                      <span>Format, build, tests, end to end. A test that can't pass without being weakened ends the run red.</span>
+                    </li>
+                    <li class="node in">
+                      <strong>Review</strong>
+                      <span>branch-review re-runs the gate and reviews the diff</span>
+                    </li>
+                  </ol>
+                  <svg class="loop-head" viewBox="0 0 16 10" aria-hidden="true"><path d="M1.5 8.5L8 2l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <p class="loop-label">Fix, up to 3 cycles</p>
+                </div>
+                <div class="node exit in">
+                  <strong>Handoff</strong>
+                  <span>Named records, verify results, and the review outcome.</span>
+                </div>
+              </div>
+            </li>
+          </ol>
+          <figcaption class="visually-hidden">Stage 1 sends the plan back to the architect while the panel finds blocking issues, up to 3 cycles. Stage 2 sends the work back to be fixed while the review finds blocking issues, up to 3 cycles. After the third cycle the run stops and hands you the decision.</figcaption>
+        </figure>
+
+        <p class="big-stat" data-reveal>
+          <span class="big-number gradient-text">3</span>
+          <span class="big-caption">revision cycles at most. Then it stops and hands you the decision.</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="section tone-light" id="guardrails" aria-labelledby="guardrails-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">Guardrails</p>
+          <h2 id="guardrails-title">Rules steer. Hooks enforce.</h2>
+          <p class="sub">Rules live in the context, and a long session can push them out. Four optional hooks check shell commands and file reads before they run. Three more warn or trim output after.</p>
+        </header>
+
+        <figure class="diagram guard" data-reveal>
+          <table class="guard-table">
+            <caption class="visually-hidden">Which of the seven guardrail hooks run, by what the agent is about to do</caption>
+            <thead>
+              <tr>
+                <th scope="col">The agent is about to</th>
+                <th scope="col">Before it runs</th>
+                <th scope="col">The tool runs</th>
+                <th scope="col">After it runs</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Run a shell command</th>
+                <td>
+                  <span class="cell-label">Before it runs</span>
+                  <ul class="hooks" role="list">
+                    <li><strong>Routes file probing to the MCP tools</strong><code>route-to-text-tools</code></li>
+                    <li><strong>Blocks secret files</strong><code>block-secrets</code></li>
+                    <li><strong>Blocks commit, add, and stash</strong><code>block-vcs-writes</code></li>
+                  </ul>
+                </td>
+                <td class="runs"><span class="cell-label">The tool runs</span><span class="tool">Shell</span></td>
+                <td>
+                  <span class="cell-label">After it runs</span>
+                  <ul class="hooks" role="list">
+                    <li><strong>Trims test-runner noise</strong><code>compact-test-output</code></li>
+                  </ul>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Read, Grep, or Glob a file</th>
+                <td>
+                  <span class="cell-label">Before it runs</span>
+                  <ul class="hooks" role="list">
+                    <li><strong>Blocks secret files</strong><code>guard-file-targets</code></li>
+                  </ul>
+                </td>
+                <td class="runs"><span class="cell-label">The tool runs</span><span class="tool">File tool</span></td>
+                <td class="none"><span class="cell-label">After it runs</span>No hook</td>
+              </tr>
+              <tr>
+                <th scope="row">Write or Edit a file</th>
+                <td class="none"><span class="cell-label">Before it runs</span>No hook</td>
+                <td class="runs"><span class="cell-label">The tool runs</span><span class="tool">Write or Edit</span></td>
+                <td>
+                  <span class="cell-label">After it runs</span>
+                  <ul class="hooks" role="list">
+                    <li><strong>Warns on an oversized new file</strong><code>warn-file-size</code></li>
+                    <li><strong>Warns on banned writing tells</strong><code>warn-writing-tells</code></li>
+                  </ul>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Use any other tool</th>
+                <td class="none"><span class="cell-label">Before it runs</span>No guardrail hook</td>
+                <td class="runs"><span class="cell-label">The tool runs</span><span class="tool">As usual</span></td>
+                <td class="none"><span class="cell-label">After it runs</span>No guardrail hook</td>
+              </tr>
+            </tbody>
+          </table>
+          <figcaption class="fine">Each hook ships for PowerShell and POSIX shells. Hooks match known command patterns and fail open: if one breaks, the call goes through. For hard isolation, run the agent in a container.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section tone-dark glow glow-alt" id="memory" aria-labelledby="memory-title">
+      <div class="container">
+        <h2 class="visually-hidden" id="memory-title">Memory and project expectations</h2>
+        <div class="duo">
+          <article class="card card-dark" data-reveal>
+            <p class="eyebrow">Memory</p>
+            <h3>It checks past work first.</h3>
+            <p>Plans, reviews, PR descriptions, and lessons are archived in a vault. Close matches are read before the next similar task. Full-work tasks keep a checkpoint, so a crashed run resumes from it.</p>
+            <figure class="diagram mem">
+              <div class="loop-wrap">
+                <ol class="flow" role="list">
+                  <li class="node"><strong>Read close matches</strong></li>
+                  <li class="node in"><strong>Do the work</strong></li>
+                  <li class="node in"><strong>Archive the result</strong></li>
+                </ol>
+                <svg class="loop-head" viewBox="0 0 16 10" aria-hidden="true"><path d="M1.5 8.5L8 2l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <p class="loop-label">Next similar task</p>
+              </div>
+              <figcaption class="visually-hidden">Read close matches from the vault, do the work, archive the result, and the next similar task starts from that archive.</figcaption>
+            </figure>
+          </article>
+          <article class="card card-dark" data-reveal>
+            <p class="eyebrow">Expectations</p>
+            <h3>Reviews sized to your project.</h3>
+            <p>One short file you confirm says what the project is for and where it runs. A concern it rules out is listed once and dropped. A change that weakens a control is raised whatever the file says.</p>
+            <div class="file-mock" aria-hidden="true">
+              <p class="file-name">expectations.md</p>
+              <ul role="list">
+                <li>## Responsibility</li>
+                <li>## Machine</li>
+                <li>## Users and access</li>
+                <li>## Permissions</li>
+                <li>## Existing security</li>
+                <li>## Decisions</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tone-white" id="skills" aria-labelledby="skills-title">
+      <div class="container">
+        <header class="section-head align-start" data-reveal>
+          <p class="eyebrow">Skills</p>
+          <h2 id="skills-title">28 skills, loaded when the task needs them.</h2>
+        </header>
+
+        <ul class="skill-list" role="list">
+          <li class="skill-row" data-reveal>
+            <span class="skill-count">3</span>
+            <h3>Languages</h3>
+            <p class="skill-names">csharp, python, rust</p>
+          </li>
+          <li class="skill-row" data-reveal>
+            <span class="skill-count">3</span>
+            <h3>Frontend</h3>
+            <p class="skill-names">angular, reactjs, nextjs</p>
+          </li>
+          <li class="skill-row" data-reveal>
+            <span class="skill-count">4</span>
+            <h3>Game development</h3>
+            <p class="skill-names">game-developer, godot, unity, unreal-engine</p>
+          </li>
+          <li class="skill-row" data-reveal>
+            <span class="skill-count">5</span>
+            <h3>Data</h3>
+            <p class="skill-names">postgres, azure-sql-server, azure-cosmos, nosql-database, azure-eventhub</p>
+          </li>
+          <li class="skill-row" data-reveal>
+            <span class="skill-count">4</span>
+            <h3>Operations</h3>
+            <p class="skill-names">linux-shell-scripting, linux-troubleshooting, windows-powershell-scripting, observability-engineer</p>
+          </li>
+          <li class="skill-row" data-reveal>
+            <span class="skill-count">7</span>
+            <h3>Planning and review</h3>
+            <p class="skill-names">system-architect, security, branch-review, delivery-lead, state-machine-auditor, pr-description, ticket-description</p>
+          </li>
+          <li class="skill-row" data-reveal>
+            <span class="skill-count">2</span>
+            <h3>Design and product</h3>
+            <p class="skill-names">visual-design, startup-founder</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section tone-dark glow" id="start" aria-labelledby="start-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">Get started</p>
+          <h2 id="start-title">Let the agent install it.</h2>
+        </header>
+
+        <ol class="steps" role="list">
+          <li class="step" data-reveal>
+            <span class="step-n" aria-hidden="true">1</span>
+            <p>Clone the repo.</p>
+          </li>
+          <li class="step" data-reveal>
+            <span class="step-n" aria-hidden="true">2</span>
+            <p>Open Claude Code in the clone and say:</p>
+            <code class="cmd">follow install-reference.md</code>
+          </li>
+          <li class="step" data-reveal>
+            <span class="step-n" aria-hidden="true">3</span>
+            <p>It asks which parts you want, shows each settings change before writing it, then installs and verifies them.</p>
+          </li>
+        </ol>
+
+        <div class="start-foot" data-reveal>
+          <p class="fine">Needs Claude Code and git. Optional MCP servers from mcp-toolset back the vault, read-only git, and file tools. Without one, the features that use it degrade. The vault archives need the File Vault server.</p>
+          <div class="cta-row">
+            <a class="btn btn-fill" href="https://github.com/brenordv/claude-skill-set">View on GitHub</a>
+            <a class="btn btn-glass" href="https://brenordv.github.io/mcp-toolset/">See mcp-toolset</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer tone-light">
+    <div class="container footer-grid">
+      <p class="footer-brand">claude-skill-set</p>
+      <ul class="footer-links" role="list">
+        <li><a href="https://github.com/brenordv/claude-skill-set">Repository</a></li>
+        <li><a href="https://github.com/brenordv/claude-skill-set/blob/master/README.md">README</a></li>
+        <li><a href="https://brenordv.github.io/mcp-toolset/">mcp-toolset</a></li>
+        <li><a href="https://github.com/brenordv">brenordv on GitHub</a></li>
+      </ul>
+      <p class="footer-note">Independent project. Part of the <a href="https://raccoon.ninja" target="_blank">Raccoon Ninja</a> group.</p>
+    </div>
+  </footer>
+</body>
+</html>
