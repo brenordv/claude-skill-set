@@ -3,6 +3,7 @@
 ## Directory Synchronization
 ```bash
 #!/bin/bash
+set -euo pipefail
 source_dir="/path/to/source"
 destination_dir="/path/to/destination"
 
@@ -14,6 +15,7 @@ echo "Directories synchronized successfully."
 ## Data Cleanup Script
 ```bash
 #!/bin/bash
+set -euo pipefail
 directory="${1:-/tmp}"
 days="${2:-7}"
 
@@ -27,13 +29,14 @@ echo "Cleanup completed."
 ## Folder Size Checker
 ```bash
 #!/bin/bash
+set -euo pipefail
 folder_path="${1:-.}"
 
 echo "Folder Size Analysis: $folder_path"
 echo "===================================="
 
 # Display sizes of subdirectories sorted by size
-du -sh "$folder_path"/* 2>/dev/null | sort -rh | head -20
+du -sh "$folder_path"/* 2>/dev/null | sort -rh | head -20 || true
 echo ""
 echo "Total size:"
 du -sh "$folder_path"

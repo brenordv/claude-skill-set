@@ -34,17 +34,17 @@ EVENTHUB_FULLY_QUALIFIED_NAMESPACE=<namespace>.servicebus.windows.net
 EVENTHUB_NAME=<event-hub-name>
 BLOB_STORAGE_CONNECTION_STRING=<storage-connection-string>  # Checkpointing
 BLOB_CONTAINER_NAME=checkpoints
-# Alternative (not recommended for production):
+# Alternative to Entra ID for the Event Hubs clients:
 EVENTHUB_CONNECTION_STRING=Endpoint=sb://<namespace>.servicebus.windows.net/;SharedAccessKeyName=...
 ```
 
 ## Authentication
 
-Always use `DefaultAzureCredential` (or equivalent) in production. Connection strings are acceptable only for local development.
+Either works in production: a connection string (shared access key), or Microsoft Entra ID through `DefaultAzureCredential` (or equivalent) with the RBAC roles below. A connection string is a secret. For Event Hubs, take it from a Send-only or Listen-only shared access policy, never the root policy (`RootManageSharedAccessKey`). Read any connection string from configuration (an environment variable, a configuration provider, or a secret store), never from a literal in code or a committed settings file, and never log it.
 
 Per-language client authentication: see `references/csharp.md`, `references/java.md`, `references/python.md`, `references/typescript.md`, `references/rust.md`.
 
-**Required RBAC Roles**:
+**RBAC roles (Entra ID authentication)**:
 - Sending: `Azure Event Hubs Data Sender`
 - Receiving: `Azure Event Hubs Data Receiver`
 - Both: `Azure Event Hubs Data Owner`
@@ -69,19 +69,32 @@ Always use batch APIs. They respect the 1 MB message size limit automatically. T
 
 ```csharp
 await using var producer = new EventHubProducerClient(ns, hub, new DefaultAzureCredential());
-using EventDataBatch batch = await producer.CreateBatchAsync();
-
-foreach (var item in items)
+var batch = await producer.CreateBatchAsync();
+try
 {
-    if (!batch.TryAdd(new EventData(BinaryData.FromString(JsonSerializer.Serialize(item)))))
+    foreach (var item in items)
+    {
+        if (!batch.TryAdd(new EventData(BinaryData.FromString(JsonSerializer.Serialize(item)))))
+        {
+            await producer.SendAsync(batch);
+            batch.Dispose();
+            batch = await producer.CreateBatchAsync();
+            if (!batch.TryAdd(new EventData(BinaryData.FromString(JsonSerializer.Serialize(item)))))
+            {
+                throw new InvalidOperationException("Single event exceeds max batch size");
+            }
+        }
+    }
+
+    if (batch.Count > 0)
     {
         await producer.SendAsync(batch);
-        batch = await producer.CreateBatchAsync();
-        if (!batch.TryAdd(new EventData(BinaryData.FromString(JsonSerializer.Serialize(item)))))
-            throw new Exception("Single event exceeds max batch size");
     }
 }
-if (batch.Count > 0) await producer.SendAsync(batch);
+finally
+{
+    batch.Dispose();
+}
 ```
 
 Java, Python, TypeScript, and Rust batch-send variants: see `references/java.md`, `references/python.md`, `references/typescript.md`, `references/rust.md`.
@@ -94,10 +107,10 @@ For high-volume fire-and-forget with automatic background batching: see `referen
 
 ```csharp
 // By partition key (recommended -- preserves ordering for a logical group)
-var batch = await producer.CreateBatchAsync(new CreateBatchOptions { PartitionKey = "customer-123" });
+var keyedBatch = await producer.CreateBatchAsync(new CreateBatchOptions { PartitionKey = "customer-123" });
 
 // By partition ID (use sparingly -- bypasses load balancing)
-var batch = await producer.CreateBatchAsync(new CreateBatchOptions { PartitionId = "0" });
+var pinnedBatch = await producer.CreateBatchAsync(new CreateBatchOptions { PartitionId = "0" });
 ```
 
 Pattern is identical across languages: pass `partition_key` / `partitionKey` / `setPartitionKey()` on batch options.
@@ -112,7 +125,7 @@ var blobClient = new BlobContainerClient(storageConnStr, containerName);
 await blobClient.CreateIfNotExistsAsync();
 
 var processor = new EventProcessorClient(blobClient,
-    EventHubConsumerClient.DefaultConsumerGroup, ns, hub, new DefaultAzureCredential());
+    EventHubConsumerClient.DefaultConsumerGroupName, ns, hub, new DefaultAzureCredential());
 using var stopProcessing = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
 processor.ProcessEventAsync += async args =>
@@ -242,4 +255,4 @@ Bicep and Terraform provisioning examples: see `references/iac.md`.
 | Checkpointing before processing | Data loss on failure | Checkpoint after successful processing |
 | Hardcoding partition IDs in consumers | Breaks when partitions change, no load balancing | Let the processor manage partition assignment |
 | Ignoring error handlers | Silent failures, stuck consumers | Always register error handlers and log/alert |
-| Using connection strings in production | Security risk, no rotation, no audit trail | Use Managed Identity with RBAC |
+| Hardcoding a connection string or key in code | It ends up in source control and in every clone | Read it from configuration (environment variable, configuration provider, secret store) |

@@ -3,6 +3,7 @@
 ## Password Generator
 ```bash
 #!/bin/bash
+set -euo pipefail
 length=${1:-16}
 
 # Generate a random password
@@ -13,7 +14,8 @@ echo "Generated password: $password"
 ## File Encryption Script
 ```bash
 #!/bin/bash
-file="$1"
+set -euo pipefail
+file="${1:-}"
 action="${2:-encrypt}"
 
 if [ -z "$file" ]; then

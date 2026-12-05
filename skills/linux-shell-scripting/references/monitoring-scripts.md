@@ -3,6 +3,7 @@
 ## CPU Usage Monitor
 ```bash
 #!/bin/bash
+set -euo pipefail
 threshold=90
 
 # Monitor CPU usage and trigger alert if threshold exceeded
@@ -17,6 +18,7 @@ fi
 ## Disk Space Monitor
 ```bash
 #!/bin/bash
+set -euo pipefail
 threshold=90
 partition="/dev/sda1"
 
@@ -31,6 +33,7 @@ fi
 ## System Health Check
 ```bash
 #!/bin/bash
+set -euo pipefail
 output_file="system_health_check.txt"
 
 # Perform system health check and save results to a file
@@ -51,7 +54,7 @@ output_file="system_health_check.txt"
     df -h
     echo ""
     echo "Top Processes:"
-    ps aux --sort=-%cpu | head -10
+    ps aux --sort=-%cpu | head -10 || [ "$?" -eq 141 ]
 } > "$output_file"
 
 echo "System health check saved to $output_file"

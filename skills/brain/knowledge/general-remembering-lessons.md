@@ -1,4 +1,4 @@
-# Cross-Project Lessons (vault)
+# Cross-project lessons (vault)
 
 A persistent, cross-project knowledge base lives in the `vault` MCP server under the **pinned namespace `project: "lessons"`**.
 Always pass `project: "lessons"` explicitly on every lesson read and write; never let it default to the working-directory namespace, or lessons get siloed per-project and defeat the purpose.

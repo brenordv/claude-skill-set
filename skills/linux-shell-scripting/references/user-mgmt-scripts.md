@@ -3,6 +3,7 @@
 ## User Account Creation
 ```bash
 #!/bin/bash
+set -euo pipefail
 username="newuser"
 
 # Check if user exists; if not, create new user
@@ -18,6 +19,7 @@ fi
 ## Password Expiry Checker
 ```bash
 #!/bin/bash
+set -euo pipefail
 output_file="password_expiry_report.txt"
 
 # Check password expiry for users with bash shell
@@ -26,7 +28,7 @@ echo "=================================" >> "$output_file"
 
 IFS=$'\n'
 for user in $(grep "/bin/bash" /etc/passwd | cut -d: -f1); do
-    password_expires=$(chage -l "$user" 2>/dev/null | grep "Password expires" | awk -F: '{print $2}')
+    password_expires=$(chage -l "$user" 2>/dev/null | grep "Password expires" | awk -F: '{print $2}') || true
     echo "User: $user - Password Expires: $password_expires" >> "$output_file"
 done
 unset IFS

@@ -1,10 +1,8 @@
-# General Problem-Solving Guideline
+# General problem-solving guideline
 
 This guideline defines how AI should approach any coding or engineering task. Follow this process before starting implementation work.
 
----
-
-## 1. Understand the Problem
+## 1. Understand the problem
 
 Before touching any code:
 
@@ -21,9 +19,7 @@ Before touching any code:
 
 **If anything is unclear, ask the user before proceeding.**
 
----
-
-## 2. Plan the Approach
+## 2. Plan the approach
 
 Once the problem is understood:
 
@@ -72,8 +68,6 @@ technology's **official, version-current documentation**. Both of these need a c
 
 If you cannot find an official source for an assumption, say so and mark it unverified rather than presenting it as fact.
 
----
-
 ## 3. Execute
 
 With a plan in hand:
@@ -119,8 +113,6 @@ green. That is the same defect as weakening production code, pointed the other w
 - **Red is a legal ending.** When a test can't be made green without weakening it, stop and
   report it red, by name, with what you tried. Green by any route is never the goal.
 
----
-
 ## 4. Verify
 
 After implementation:
@@ -129,8 +121,6 @@ After implementation:
 - **Check against the plan**: Does the implementation match the testing plan from step 2?
 - **Run formatters and linters**: Fix any style issues.
 - **Review your own work**: Read through the changes. Does anything look wrong, fragile, or unclear?
-
----
 
 ## 5. Report
 
@@ -142,9 +132,7 @@ Before handing off to the user:
 - **Report caveats**: Any limitations, trade-offs, assumptions, or potential issues the user should be aware of.
 - **Suggest follow-ups**: If there's related work that was out of scope but worth considering.
 
----
-
-## When to Call Other Skills
+## When to call other skills
 
 | Situation | Skill to Consult |
 |-----------|-----------------|
@@ -154,9 +142,7 @@ Before handing off to the user:
 | Game feature design | `game-developer` |
 | Code review after implementation | `branch-review` |
 
----
-
-## Anti-Patterns
+## Anti-patterns
 
 - **Jumping straight to code** without understanding the problem.
 - **Skipping the language skill or a topical knowledge file** because the task looked small, then

@@ -25,9 +25,15 @@ function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <input {...register('name')} aria-invalid={!!errors.name} />
+      <label>
+        Name
+        <input {...register('name')} aria-invalid={!!errors.name} />
+      </label>
       {errors.name && <span role="alert">{errors.name.message}</span>}
-      <input {...register('email')} type="email" aria-invalid={!!errors.email} />
+      <label>
+        Email
+        <input {...register('email')} type="email" aria-invalid={!!errors.email} />
+      </label>
       {errors.email && <span role="alert">{errors.email.message}</span>}
       <button type="submit" disabled={isSubmitting}>
         {isSubmitting ? 'Submitting...' : 'Submit'}

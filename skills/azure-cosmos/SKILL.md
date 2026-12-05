@@ -234,12 +234,16 @@ Process real-time changes to documents (creates and updates, not deletes by defa
 
 Auto-expire documents to save storage and RU costs:
 
+Container setting (part of the container definition), the default in seconds:
+
 ```json
-{
-  "defaultTtl": 86400,
-  "id": "session-1",
-  "ttl": 3600
-}
+{ "defaultTtl": 86400 }
+```
+
+Item in that container, with its own override:
+
+```json
+{ "id": "session-1", "ttl": 3600 }
 ```
 - Container-level `defaultTtl`: -1 (enabled, no default), or seconds
 - Item-level `ttl`: overrides container default; -1 means never expire
