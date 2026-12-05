@@ -132,7 +132,8 @@ limit, not a server gap: surface it to the user rather than filing a ticket.
   since-deleted file is recreated. A journal row that no longer confines under the base, is now
   denylisted, or names an ignore file is skipped as a security measure. Retention defaults to 50
   batches / 48 hours: the journal is a session-scale safety net, not version control, and it never
-  substitutes for the user's own git review (standing rule: never stage, never commit).
+  substitutes for the user's own git review (git writes are the user's by default,
+  `coding-general.md` §9).
 - Denylisted files are dropped from the selection, walked or named explicitly in `paths`, and are
   not reported at all: neither changed nor refused. A file you named that is missing from the
   per-file results was dropped this way. The write gate still refuses, as `denied`, any denylisted

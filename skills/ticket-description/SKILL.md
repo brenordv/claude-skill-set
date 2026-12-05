@@ -37,7 +37,7 @@ If it's ambiguous which applies, ask one question to settle it before proceeding
 **Mode A:**
 1. **Stack check first.** Run `gh stack view --json` per `brain/knowledge/github-pr-stacks.md`. Exit 2,
    or `gh`/the stack extension missing, means no stack; any other outcome follows that file's detection
-   table. Never run any `gh stack` command other than `view`.
+   table. This skill runs no `gh stack` command other than `view`.
 2. `git_diff` with `fromRef` = base branch, `toRef` = `HEAD`; `git_log` with `ref: "<base>..HEAD"`.
    On a stacked branch, the ticket describes the feature the whole stack delivers, so diff and log from
    the trunk to the top layer (`fromRef: "<trunk>...<top-layer-branch>"`) instead; produce a per-layer

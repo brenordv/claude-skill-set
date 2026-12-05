@@ -25,7 +25,7 @@ public class PlayerController : MonoBehaviour
 public class BulletSpawner : MonoBehaviour
 {
     // BAD: allocates every frame
-    void Update()
+    private void Update()
     {
         var enemies = FindObjectsOfType<Enemy>(); // GC nightmare
         var msg = $"Enemies: {enemies.Length}";    // string alloc
@@ -36,7 +36,7 @@ public class BulletSpawner : MonoBehaviour
     private readonly List<Enemy> _enemyCache = new(64);
     private readonly StringBuilder _sb = new(128);
 
-    void Update()
+    private void Update()
     {
         // Use cached collections, clear instead of reallocate
         _enemyCache.Clear();
@@ -66,10 +66,10 @@ if (other.CompareTag("Player")) { } // Fast: no GC
 // RULE 5: Use NonAlloc physics queries
 private readonly RaycastHit[] _hitBuffer = new RaycastHit[16];
 
-void CheckHits()
+private void CheckHits()
 {
-    int count = Physics.RaycastNonAlloc(transform.position, transform.forward, _hitBuffer, 100f);
-    for (int i = 0; i < count; i++)
+    var count = Physics.RaycastNonAlloc(transform.position, transform.forward, _hitBuffer, 100f);
+    for (var i = 0; i < count; i++)
     {
         ProcessHit(_hitBuffer[i]);
     }
@@ -78,23 +78,27 @@ void CheckHits()
 
 ## Event Channels (ScriptableObject)
 
-One event-channel class per payload type: drag-and-drop in the inspector, no hard references. Below is the void (no-payload) channel; **repeat the same class per payload type** (e.g. `IntEventSO` with `Raise(int value)` and `System.Action<int>` listeners, `FloatEventSO`, etc.).
+One event-channel class per payload type: drag-and-drop in the inspector, no hard references. Below is the void (no-payload) channel; **repeat the same class per payload type** (e.g. `IntEventSO` with `Raise(int value)` and `Action<int>` listeners, `FloatEventSO`, etc.).
 
 ```csharp
+using System;
+
 // Event channel: drag-and-drop in inspector, no hard references
 [CreateAssetMenu(menuName = "Events/Void Event")]
 public class VoidEventSO : ScriptableObject
 {
-    private readonly List<System.Action> _listeners = new();
+    private readonly List<Action> _listeners = new();
 
     public void Raise()
     {
-        for (int i = _listeners.Count - 1; i >= 0; i--)
+        for (var i = _listeners.Count - 1; i >= 0; i--)
+        {
             _listeners[i]?.Invoke();
+        }
     }
 
-    public void Register(System.Action listener) => _listeners.Add(listener);
-    public void Unregister(System.Action listener) => _listeners.Remove(listener);
+    public void Register(Action listener) => _listeners.Add(listener);
+    public void Unregister(Action listener) => _listeners.Remove(listener);
 }
 ```
 
@@ -131,8 +135,10 @@ public class ObjectPool : MonoBehaviour
 
     private void Awake()
     {
-        for (int i = 0; i < _initialSize; i++)
+        for (var i = 0; i < _initialSize; i++)
+        {
             AddToPool(CreateInstance());
+        }
     }
 
     public GameObject Get(Vector3 position, Quaternion rotation)
@@ -180,7 +186,7 @@ public class HealthBarController : MonoBehaviour
 
     public void UpdateHealth(int current, int max)
     {
-        float pct = (float)current / max * 100f;
+        var pct = (float)current / max * 100f;
         _healthBar.value = pct;
         _healthLabel.text = $"{current}/{max}";
     }
@@ -246,7 +252,7 @@ public class PlayerInput : MonoBehaviour
 
     private void Update()
     {
-        Vector2 move = _input.Player.Move.ReadValue<Vector2>();
+        var move = _input.Player.Move.ReadValue<Vector2>();
         _controller.Move(new Vector3(move.x, 0, move.y) * _speed * Time.deltaTime);
     }
 

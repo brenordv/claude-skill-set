@@ -54,7 +54,8 @@ These guidelines apply to code review processes regardless of language or projec
 
 - Is the code easy to understand and modify?
 - Does it follow project conventions?
-- Are dependencies justified and minimal?
+- Are dependencies justified and minimal? Is each one the diff adds or upgrades at the latest
+  compatible stable version, or is the reason stated?
 - Is there unnecessary complexity?
 - Does the diff re-implement logic that already exists elsewhere in the repo? See
   `coding-general.md` ⛔ Hard Rules and `review-heuristics.md` §Maintainability.
@@ -75,9 +76,14 @@ These guidelines apply to code review processes regardless of language or projec
 
 | Outcome | Criteria |
 |---------|----------|
-| **Approved** | All critical checks pass, code is production-ready |
-| **Changes Requested** | Specific, actionable issues that must be addressed |
-| **Rejected** | Fundamental design problems requiring rethink |
+| **APPROVED** | No Critical or Important finding stands; Suggestions may remain |
+| **CONCERNS** | No Critical finding stands, and at least one Important one does |
+| **CHANGES REQUESTED** | At least one Critical finding stands; a design flaw that needs a rethink is one |
+
+Inside a workflow, a Critical finding always starts a fix cycle, and an Important one does when
+its fix is a change to the diff or to the author's records. An Important finding that is a notice
+or a question for the user starts none: it goes to the handoff, and the review may end at
+CONCERNS (`task-workflows.md` Stage 2). Suggestions are optional.
 
 ---
 

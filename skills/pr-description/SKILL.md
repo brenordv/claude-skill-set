@@ -33,9 +33,9 @@ below. No preamble, no closing remarks.**
    covers one layer, so diff and log against the branch directly below that layer
    (`fromRef: "<branch-below>...<layer-branch>"`, three-dot), never against main/master. Default to
    the layer the current branch is on; write descriptions for other layers only when the user asks,
-   each from its own layer diff. Never describe changes that live in a lower layer, and never run any
-   `gh stack` command other than `view` (that file's ⛔ Hard Rules; submitting the stack is the
-   user's job).
+   each from its own layer diff. Never describe changes that live in a lower layer, and run no
+   `gh stack` command other than `view` unless the user asked for stack writes in their own message
+   (that file's ⛔ Hard Rule 1).
 2. `git_diff` with `fromRef` = base branch and `toRef` = `HEAD` (or `statOnly` first to see the shape).
    On a stacked branch, substitute the layer refs from step 1.
 3. `git_log` with `ref: "<base>..HEAD"` for the commit narrative (layer refs on a stacked branch).

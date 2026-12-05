@@ -553,7 +553,7 @@ export class ButtonComponent {}
 Test component behavior through the rendered template, not class internals. Test loading, error, and empty states explicitly for every async component.
 
 - Unit: Jasmine + Karma or Jest.
-- E2E (preferred for new projects): Playwright, or Cypress. Use `data-testid` attributes for stable selectors. Test critical user flows: navigation, form submission, error states.
+- E2E (preferred for new projects): Playwright, or Cypress. Select elements the way the tool's own docs say: in Playwright by role, label, or text, with a test id only where none of those can find the element; in Cypress by `data-*` attributes (see `testing-guidelines.md`). Test critical user flows: navigation, form submission, error states.
 
 See `testing-guidelines.md` for TestBed setup, signal-input testing (`componentRef.setInput`), HttpClient mocking, and full e2e examples.
 

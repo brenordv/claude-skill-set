@@ -170,11 +170,19 @@ green". The decision is between writing the missing test and reporting the gap t
 lowering `--cov-threshold` or adding an `--exclude` to pass is a weakening move that needs a
 ledger entry and a ground (`brain/knowledge/testing.md` ⛔ Hard Rule 3).
 
-The two halves run at different times. While iterating and at handoff, run only the coverage half
-(`--skip-mutants`). The mutation half is opt-in and refuses a dirty tree, and a commit is the
-user's action alone: never commit, stage, or stash to satisfy the gate. Once the coverage half
-passes, ask the user whether they want the mutation phase and, if so, to commit the changes
-themselves; only then run the gate without `--skip-mutants`.
+The two halves run at different times. While iterating, after each fix, and at handoff, run only
+the coverage half (`--skip-mutants`). The mutation half is the last step of a medium or large
+change, never part of each round: offer it once, in the final handoff of a full-work task
+(`brain/knowledge/task-workflows.md`, "Choosing a workflow") after the review has come back clean,
+and don't raise it on a lightweight change unless the user asks. Clean means APPROVED, or CONCERNS
+resting only on findings marked for the user. The handoff carries one line beside its Verify
+block, `mutation: not run: <reason>` (for the offer, `offered, waiting for the user`); a run after
+the user's yes replaces that line with the gate's own result. It runs only on the user's yes and
+on committed work, and the gate refuses a dirty tree. The commit follows
+`brain/knowledge/coding-general.md` §9: it is the user's unless they granted it, and it is never
+made just to satisfy the gate. Then run the gate without `--skip-mutants`. A surviving mutant is
+fixed with a test or a code change, which is a new diff: the verify gate and the review run on it
+again.
 
 One layout note: the gate's own unit tests sit next to it in `scripts/`, not in a mirrored
 `tests/` tree (Hard Rule 4). That is deliberate: skill folders are self-contained distribution
@@ -192,8 +200,11 @@ pip install pytest-cov cosmic-ray         # plain venv, activated
 ```
 
 Version floors: pytest-cov >= 4.0 and coverage.py >= 6.3 (where lcov output arrived), and
-Python >= 3.9 for Cosmic Ray. Cosmic Ray's Windows support is unverified; on Windows expect to
-run it under WSL or verify locally first.
+Python >= 3.9 for Cosmic Ray. On Windows the mutation phase is unconfirmed: Cosmic Ray's package
+metadata declares it OS independent ([PyPI](https://pypi.org/project/cosmic-ray/)) and its docs
+name no platform limit, but this gate has not been confirmed working there. Run the mutation phase
+under WSL, or skip it with `--skip-mutants` and put `mutation: not run: unconfirmed on Windows` in
+the handoff.
 
 ### Running the gate
 
@@ -240,12 +251,13 @@ paths separate.
 ### Runtime and caveats
 
 - Mutation testing runs the test suite once per mutant: minutes, not seconds, even scoped to the
-  diff. Iterate with `--skip-mutants`; the full gate waits for the user's opt-in and commit.
+  diff. Iterate with `--skip-mutants`; the full gate waits for the user's yes and committed work.
 - The gate refuses to start the mutation phase on a dirty tree (exit 78): Cosmic Ray mutates
   source on disk during exec, so an interrupted run leaves a mutant indistinguishable from your
   uncommitted work. The clean tree comes from the user committing (the workflow above), or run
-  `--skip-mutants`. After any interrupted mutation run, inspect `git diff` before trusting the
-  working tree.
+  `--skip-mutants`. After any interrupted mutation run, check the working tree with the git-ops
+  `git_status` and `git_diff` tools before trusting it
+  (`brain/knowledge/git-readonly-operations.md`).
 - Mutation scope is the resolved merge-base commit, passed to Cosmic Ray's git filter; the
   filter's own diff accepts any committish (verified against cosmic-ray 8.7.0 source), so upstream
   drift on the base branch cannot pull unrelated lines into scope.
@@ -255,8 +267,6 @@ paths separate.
 - Cosmic Ray only mutates files under `--module-path`, and its rate arithmetic scores an
   all-skipped session as zero survival. The gate refuses up front when none of the changed
   in-scope files lie under the module path (a false pass otherwise) and warns when only some do.
-  This step does not work on Windows due to Cosmic Ray's lack of support on Windows. So we should 
-  always skip this step when running on a Windows machine. 
 - A changed `.py` file with no coverage record at all counts as fully uncovered rather than being
   dropped from the ratio: that shape usually means the suite never imports the module, or the
   coverage sources do not include it. 
