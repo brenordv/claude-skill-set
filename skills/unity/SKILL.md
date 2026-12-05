@@ -133,7 +133,7 @@ public float GetSpeedMultiplier(PlayerState state) => state switch
 };
 
 // Span<T> for zero-alloc string/array work in tools & editor code
-ReadOnlySpan<char> extension = filePath.AsSpan()[filePath.LastIndexOf('.')..];
+var extension = filePath.AsSpan()[filePath.LastIndexOf('.')..];
 ```
 
 With no discard arm, a new `PlayerState` member raises CS8509 here. By default Unity compiles with
@@ -180,7 +180,7 @@ public class SceneLoader : MonoBehaviour
     }
 
     // Awaitable.WaitForSecondsAsync replaces WaitForSeconds coroutines
-    public async Awaitable FlashDamage()
+    public async Awaitable FlashDamageAsync()
     {
         _spriteRenderer.color = Color.red;
         await Awaitable.WaitForSecondsAsync(0.1f);
@@ -336,7 +336,7 @@ private void FixedUpdate()
 // Use Physics.OverlapSphereNonAlloc for queries
 private readonly Collider[] _overlapBuffer = new Collider[32];
 
-int count = Physics.OverlapSphereNonAlloc(
+var count = Physics.OverlapSphereNonAlloc(
     transform.position, _radius, _overlapBuffer, _enemyLayerMask);
 
 // Rigidbody best practices:
@@ -377,7 +377,7 @@ public partial struct MovementSystem : ISystem
     [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
-        float dt = SystemAPI.Time.DeltaTime;
+        var dt = SystemAPI.Time.DeltaTime;
 
         foreach (var (transform, velocity, speed) in
             SystemAPI.Query<RefRW<LocalTransform>, RefRO<Velocity>, RefRO<MoveSpeed>>())
@@ -415,9 +415,11 @@ using Unity.Netcode;
 
 public class NetworkedPlayer : NetworkBehaviour
 {
+    private const int MaxHealth = 100;
+
     // Synced variable: server-authoritative
     private NetworkVariable<int> _health = new(
-        100,
+        MaxHealth,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server);
 
@@ -426,7 +428,9 @@ public class NetworkedPlayer : NetworkBehaviour
         _health.OnValueChanged += OnHealthChanged;
 
         if (IsOwner)
+        {
             EnableInput();
+        }
     }
 
     // Client calls this, server executes
@@ -446,7 +450,7 @@ public class NetworkedPlayer : NetworkBehaviour
 
     private void OnHealthChanged(int previous, int current)
     {
-        _healthBar.UpdateHealth(current, 100);
+        _healthBar.UpdateHealth(current, MaxHealth);
     }
 }
 ```
@@ -465,7 +469,7 @@ public class AssetLoader : MonoBehaviour
 
     private AsyncOperationHandle<GameObject> _handle;
 
-    public async Awaitable<GameObject> LoadAndInstantiate(Vector3 position)
+    public async Awaitable<GameObject> LoadAndInstantiateAsync(Vector3 position)
     {
         _handle = Addressables.InstantiateAsync(_enemyPrefabRef, position, Quaternion.identity);
         await _handle.Task;
@@ -475,7 +479,9 @@ public class AssetLoader : MonoBehaviour
     private void OnDestroy()
     {
         if (_handle.IsValid())
+        {
             Addressables.Release(_handle);
+        }
     }
 }
 ```

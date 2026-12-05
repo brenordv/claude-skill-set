@@ -244,7 +244,7 @@ When multiple test cases share the same logic but differ in input/output:
 - **Integration tests** verify components work together (database queries, API calls).
 - **E2E tests** verify critical user journeys through the full stack.
 - **Use realistic data**: But anonymized/synthetic, never production data.
-- **Stable selectors**: Use semantic locators (role, label) over implementation details (CSS class, test ID).
+- **Stable selectors**: follow the test framework's official locator guidance, which the framework skill names. Where it has none, use semantic locators (role, label) over implementation details (CSS class, DOM structure).
 - **Test the happy path and critical error paths**: Don't E2E-test every edge case.
 
 ---

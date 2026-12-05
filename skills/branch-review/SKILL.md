@@ -43,11 +43,11 @@ Review the work done in the current branch by comparing it against the base bran
    steps. Any other outcome follows the detection table in that file.
 2. Identify the base branch (`main` or `master`) via `git_branch_list`
 3. `git_log` with `ref: "<base>..HEAD"` to understand the commit narrative
-4. `git_diff` for the change set: pass `fromRef: "<oldest-sha-from-step-2>^"` (the fork point as a
+4. `git_diff` for the change set: pass `fromRef: "<oldest-sha-from-item-3>^"` (the fork point as a
    revision expression) and `toRef: "HEAD"`, with `statOnly: true` first to see all changed files. If
    the branch contains merges from the base (fork point ambiguous), use `fromRef: "<base>"` instead and
    disclose in the review that base drift may appear in the diff. When the work under review is
-   uncommitted (the usual case inside a workflow, where the author never commits), the change set
+   uncommitted (the usual case inside a workflow, where the author has usually not committed), the change set
    for every step is that `fromRef` with no `toRef`, which reads through to the working tree,
    plus `git_status` for untracked and deleted files. With no commits ahead of the base, the
    `fromRef` is `HEAD`. A review that stops at `HEAD` reviews
@@ -63,9 +63,12 @@ Review the work done in the current branch by comparing it against the base bran
    note's name and Stage 1 version (`brain/knowledge/task-workflows.md` Stage 2), and the
    project's `Expectations:` line with the merged expectations text. On a
    lightweight task there is no checkpoint, and the dispatch prompt carries the prompt, the
-   declared path, those three records, and the expectations verbatim. Reviewing your own work in
-   the same conversation, the prompt is the user's messages above and the expectations are the
-   ones the conversation read, set up at its first evaluation when they were missing. Reviewing a branch with none of
+   declared path, those three records, and the expectations verbatim. Inside a workflow the
+   reviewer is a subagent that wrote none of the diff (`brain/knowledge/task-workflows.md` Stage 2
+   step 3). Reviewing your own work in the same conversation happens only when the user asks for a
+   review outside a workflow, or when the runtime can't spawn a subagent; say which in the Summary.
+   The prompt is then the user's messages above and the expectations are the ones the conversation
+   read, set up at its first evaluation when they were missing. Reviewing a branch with none of
    these, say so in the Summary: the test-integrity item in Step 4 then grades every weakening
    `unverified`, and Step 1b re-runs nothing.
 
@@ -76,8 +79,9 @@ and `git_log` with `ref: "<branch-below>..<layer-branch>"`. Step 2 (language det
 Step 5 (feedback) then run once per layer, bottom-up, since upper layers depend on lower ones.
 Findings and the assessment verdict are per layer (each layer is its own PR and merges on its own);
 a finding about code a lower layer introduced belongs to that lower layer. Item 6 (prior reviews)
-still runs once for the whole stack. Never run any `gh stack` command other than `view`, and never
-create or restructure a stack (`github-pr-stacks.md` ⛔ Hard Rules).
+still runs once for the whole stack. A review runs no `gh stack` command other than `view` and
+never creates or restructures a stack; stack writes are a separate act the user asks for
+(`github-pr-stacks.md` ⛔ Hard Rules).
 
 ### Step 1b: Re-run the Verify Gate
 
@@ -142,7 +146,7 @@ Based on file extensions in the diff, apply the corresponding skill's standards:
 | `.cs` that Unity compiles (the file sits under `Assets/` or `Packages/` of its nearest enclosing Unity root, the closest directory above the file that holds `Assets/`, `Packages/manifest.json`, and `ProjectSettings/`, which in a mono-repo can sit below the repo root; or the nearest `package.json` above the file has a `unity` field) | unity, plus csharp with the Unity overrides its Hard Rules preamble names: rules 2, 4, 5, and 19 adjusted, §1 to §3 and `style-guidelines.md` giving way to unity, every other rule and section binding |
 | `.cs` (anything else) | csharp |
 | `.py` | python |
-| `.rs` | rust / rust-general |
+| `.rs` | rust |
 | `.gd` | godot |
 | `.cpp`, `.h` (with UE macros) | unreal-engine |
 | `.sql` | postgres / azure-sql-server |
@@ -174,7 +178,10 @@ For every changed file, evaluate it across the review dimensions defined in `bra
   severity, and so do correctness, data safety for what the project writes, and this skill set's
   Hard Rules. A question never sets the Overall assessment.
 - [ ] Consistent style with the rest of the codebase
-- [ ] Dependencies added are justified and pinned
+- [ ] Dependencies added are justified and pinned. Each one the diff adds or upgrades is at the
+  latest stable version compatible with the project, or the handoff says why not
+  (`brain/knowledge/coding-general.md` §1). With neither, raise a Suggestion that carries the
+  question; a valid reason closes it. Dependencies the diff doesn't touch are outside the review.
 - [ ] **Hard Rules hold on every added/modified line: the language-agnostic ⛔ block in
   `brain/knowledge/coding-general.md` (no re-implemented logic without an acknowledged reason, no
   deprecated/obsolete APIs) plus the routed language skill's. Open that skill and walk its ⛔ Hard Rules
@@ -320,7 +327,8 @@ For every changed file, evaluate it across the review dimensions defined in `bra
   - touches a handler, job, or webhook that advances a persisted status (S8);
   - touches retry counters, attempt ids, leases, locks, or processed-id sets (S9).
 
-  Dispatch it as a subagent. Invoke the skill through the Skill tool where the runtime allows;
+  Dispatch it as a subagent; a reviewer that is itself a dispatched subagent and wrote none of the
+  code runs the lens inline. Invoke the skill through the Skill tool where the runtime allows;
   otherwise tell the subagent to read `state-machine-auditor/SKILL.md` and
   `brain/knowledge/implicit-state-machines.md` before anything else. Pass the diff refs from
   Step 1, the dispatch restatements `brain/knowledge/task-workflows.md` requires (git-ops,
@@ -412,7 +420,15 @@ branch and PR.
 
 ## Severity Classification
 
-Classify findings by severity and map to the overall outcome (Approved / Changes Requested / Rejected) per `brain/knowledge/code-review.md` §3 (Review Outcomes) and §4 (Feedback Structure): Critical (must fix before merge), Important (should fix), Suggestion (optional).
+Classify each finding as Critical (must fix before merge), Important (should fix), or Suggestion
+(optional), in the structure of `brain/knowledge/code-review.md` §4, and set the overall assessment
+by its §3: CHANGES REQUESTED while a Critical finding stands, CONCERNS while an Important one stands
+and no Critical does, APPROVED otherwise. Inside a workflow, a Critical finding always starts a fix
+cycle, and an Important one does when its fix is a change to the diff or to the author's records
+(`brain/knowledge/task-workflows.md` Stage 2). Mark an Important finding no diff change can close as
+`for the user`: a privacy hit on an unchanged line, a path-check hit, a justified weakening of a
+security-control test, an `unverified` test change, a security fix-or-accept question. Those start
+no cycle and go to the handoff.
 
 ---
 

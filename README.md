@@ -55,7 +55,8 @@ As a high level, here are some examples:
 - Credentials live in the client's configuration. A static key is a default header set where the
   client is built, never a method parameter or a query string. And when a request gives a reason
   ("for security"), the reason decides which way of doing the step counts as done.
-- Git stays human. The agent inspects freely (through a read-only MCP) but never stages or commits.
+- Git writes are the user's by default. The agent inspects freely through a read-only MCP, and
+  stages, commits, or pushes only when the user asks or a workflow they started calls for it.
 - Version numbers move only at release time. A project that has never shipped keeps its initial
   version no matter how much lands, so the first release goes out as 1.0.0, not an accumulated
   1.4.9 that no consumer ever saw.
@@ -389,8 +390,8 @@ command:
   `secrets.*`, `*.key`, and the like), `tee` and redirection in either direction included.
 - **guard-file-targets** hard-blocks native `Glob`/`Grep`/`Read` calls that target a secret-looking
   file, so a secret can't be located or read by stepping around the shell hooks.
-- **block-vcs-writes** hard-blocks the git writes the user owns (`commit`, `add`, `stash`) and every
-  `gh stack` subcommand except `view`, enforcing the hands-off-git rule and the PR-stack Hard Rules.
+- **block-vcs-writes** hard-blocks the plain `git commit`, `add`, and `stash` forms and every
+  `gh stack` subcommand except `view`, for a user who wants those blocked whoever asks.
 - **warn-file-size** is a `PostToolUse` hook: after a `Write`/`Edit` lands a newly created
   `.py`/`.cs`/`.rs` file at or over its language's "worth reviewing" line tier, it tells the model to
   split new code into a new module, the same policy the quality gates enforce at handoff. It never

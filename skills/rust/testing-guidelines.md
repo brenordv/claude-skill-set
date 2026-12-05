@@ -160,13 +160,17 @@ Do **not** add tests purely for coverage numbers. Every test should validate mea
 
 ## Running Tests
 
-Before handoff, always run:
+While iterating, scope the run to the crate you are changing. This run is for your own feedback
+and is never the verify record's tests row:
 
 ```bash
-cargo test -p <tool-name>
+cargo test -p <crate>
 ```
 
-For workspace-wide checks:
+Before handoff, run the full suite, unscoped, with the command the baseline used
+(`brain/knowledge/task-workflows.md` Stage 2). That is `cargo test`, or `cargo test --workspace`
+where the root manifest is also a package and plain `cargo test` would select only that root crate
+([cargo test, package selection](https://doc.rust-lang.org/cargo/commands/cargo-test.html)):
 
 ```bash
 cargo test --workspace
@@ -220,11 +224,18 @@ green". The decision is between writing the missing test and reporting the gap t
 lowering `--cov-threshold` or adding an `--exclude` to pass is a weakening move that needs a
 ledger entry and a ground (`brain/knowledge/testing.md` ⛔ Hard Rule 3).
 
-The two halves run at different times. While iterating and at handoff, run only the coverage half
-(`--skip-mutants`). The mutation half is opt-in, and a commit is the user's action alone: never
-commit, stage, or stash to satisfy the gate. Once the coverage half passes, ask the user whether
-they want the mutation phase and, if so, to commit the changes themselves; only then run the gate
-without `--skip-mutants`.
+The two halves run at different times. While iterating, after each fix, and at handoff, run only
+the coverage half (`--skip-mutants`). The mutation half is the last step of a medium or large
+change, never part of each round: offer it once, in the final handoff of a full-work task
+(`brain/knowledge/task-workflows.md`, "Choosing a workflow") after the review has come back clean,
+and don't raise it on a lightweight change unless the user asks. Clean means APPROVED, or CONCERNS
+resting only on findings marked for the user. The handoff carries one line beside its Verify
+block, `mutation: not run: <reason>` (for the offer, `offered, waiting for the user`); a run after
+the user's yes replaces that line with the gate's own result. It runs only on the user's yes and
+on committed work. The commit follows `brain/knowledge/coding-general.md` §9: it is the user's
+unless they granted it, and it is never made just to satisfy the gate. Then run the gate without
+`--skip-mutants`. A surviving mutant is fixed with a test or a code change, which is a new diff:
+the verify gate and the review run on it again.
 
 ### Install
 
@@ -279,7 +290,7 @@ paths separate.
 ### Runtime and caveats
 
 - Mutation testing runs a build plus a test run per mutant: minutes, not seconds, even scoped to
-  the diff. Iterate with `--skip-mutants`; the full gate waits for the user's opt-in and commit.
+  the diff. Iterate with `--skip-mutants`; the full gate waits for the user's yes and committed work.
 - cargo-mutants enforces a per-mutant timeout. The coverage phase has no equivalent, so a
   deadlocked test suite hangs the coverage run.
 - A diff touching only test code produces zero mutants; the script reports that as informational.
