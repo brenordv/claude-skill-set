@@ -12,7 +12,7 @@ description: >-
 > **Shared Knowledge**: This skill builds on `brain/knowledge/general-problem-solving.md`, `brain/knowledge/coding-general.md`, `brain/knowledge/coding-gamedev.md`, and `brain/knowledge/testing.md`. Always apply those principles alongside the engine-specific guidance below.
 > **Language-Specific Testing**: See `testing-guidelines.md` in this skill folder for framework-specific testing patterns.
 
-Build high-performance, maintainable games in Unity 6.3 using modern C# patterns, data-oriented design, and engine best practices.
+Build high-performance, maintainable games in Unity 6.x using modern C# patterns, data-oriented design, and engine best practices.
 
 ## When to Use This Skill
 

@@ -74,25 +74,29 @@ Content/
 
 ### Naming Conventions (Epic Standard)
 
-| Asset Type       | Prefix  | Example                 |
-| ---------------- | ------- | ----------------------- |
-| Blueprint        | `BP_`   | `BP_PlayerCharacter`    |
-| Widget Blueprint | `WBP_`  | `WBP_HealthBar`         |
-| Material         | `M_`    | `M_RockBase`            |
-| Material Inst.   | `MI_`   | `MI_RockMoss`           |
-| Texture          | `T_`    | `T_Rock_D` (diffuse)    |
-| Static Mesh      | `SM_`   | `SM_Wall_01`            |
-| Skeletal Mesh    | `SK_`   | `SK_Character`          |
-| Animation        | `A_`    | `A_Walk`                |
-| Anim Montage     | `AM_`   | `AM_Attack_01`          |
-| Niagara System   | `NS_`   | `NS_Explosion`          |
-| Sound Cue        | `SC_`   | `SC_Footstep`           |
-| MetaSound        | `MS_`   | `MS_WeaponFire`         |
-| Data Table       | `DT_`   | `DT_WeaponStats`        |
-| Data Asset        | `DA_`  | `DA_LevelConfig`        |
-| Enum             | `E`     | `EWeaponType`           |
-| Interface        | `I`     | `IDamageable`           |
-| Widget           | `W`     | `WHealthBar`            |
+| Asset Type          | Prefix  | Example                 |
+| ------------------- | ------- | ----------------------- |
+| Blueprint           | `BP_`   | `BP_PlayerCharacter`    |
+| Widget Blueprint    | `WBP_`  | `WBP_HealthBar`         |
+| Blueprint Interface | `BI_`   | `BI_Damageable`         |
+| Material            | `M_`    | `M_RockBase`            |
+| Material Inst.      | `MI_`   | `MI_RockMoss`           |
+| Texture             | `T_`    | `T_Rock_D` (diffuse)    |
+| Static Mesh         | `SM_`   | `SM_Wall_01`            |
+| Skeletal Mesh       | `SK_`   | `SK_Character`          |
+| Animation Sequence  | `AS_`   | `AS_Walk`               |
+| Anim Montage        | `AM_`   | `AM_Attack_01`          |
+| Niagara System      | `FXS_`  | `FXS_Explosion`         |
+| Data Table          | `DT_`   | `DT_WeaponStats`        |
+| Enum                | `E_`    | `E_WeaponType`          |
+| Data Asset          | `DA_`   | `DA_LevelConfig`        |
+
+Prefixes are from Epic's
+[recommended asset naming conventions](https://dev.epicgames.com/documentation/en-us/unreal-engine/recommended-asset-naming-conventions-in-unreal-engine-projects),
+except `DA_`, which is this skill's own: Epic's table has no Data Asset row. C++ types follow
+Epic's
+[coding standard](https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine)
+instead: `E` for enums (`EWeaponType`), `I` for abstract interfaces (`IDamageable`).
 
 ### C++ Module Structure
 

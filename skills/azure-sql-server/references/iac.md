@@ -2,7 +2,7 @@
 
 Companion to `azure-sql-server/SKILL.md`.
 
-Both templates create the server with Microsoft Entra-only authentication and public network access disabled. Clients reach it through a private endpoint, which the templates leave out. The Bicep `administrators` block applies when the server is created; an existing server takes those settings through their own resources. If public access is enabled instead, add firewall rules for known IP ranges only, never the `0.0.0.0` rule.
+Both templates create the server with Microsoft Entra-only authentication and public network access disabled. Clients reach it through a private endpoint, which the templates leave out. The Bicep `administrators` block sets the admin on create and on update, but its `azureADOnlyAuthentication` flag applies only when the server is created; an existing server takes that setting through a `Microsoft.Sql/servers/azureADOnlyAuthentications` resource. If public access is enabled instead, add firewall rules for known IP ranges only, never the `0.0.0.0` rule.
 
 ## Bicep (Recommended for Azure-native)
 
@@ -13,7 +13,7 @@ param databaseName string
 param entraAdminLogin string
 param entraAdminObjectId string
 
-resource sqlServer 'Microsoft.Sql/servers@2023-05-01-preview' = {
+resource sqlServer 'Microsoft.Sql/servers@2025-01-01' = {
   name: serverName
   location: location
   properties: {
@@ -31,7 +31,7 @@ resource sqlServer 'Microsoft.Sql/servers@2023-05-01-preview' = {
   }
 }
 
-resource sqlDatabase 'Microsoft.Sql/servers/databases@2023-05-01-preview' = {
+resource sqlDatabase 'Microsoft.Sql/servers/databases@2025-01-01' = {
   parent: sqlServer
   name: databaseName
   location: location

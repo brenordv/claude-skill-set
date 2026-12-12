@@ -148,13 +148,15 @@ Gauntlet enables running automation tests from the command line for CI/CD integr
 
 ```bash
 # Run from Engine/Build/BatchFiles under the engine root. On Windows the script is RunUAT.bat.
-# -platform names the target platform: Linux here, Win64 for Windows.
 
-# Run all game tests
-./RunUAT.sh RunUnreal -project=MyGame -test="Game.*" -platform=Linux
+# Run a test in the editor
+./RunUAT.sh RunUnreal -test=UE.EditorAutomation -runtest=Game.Combat.DamageCalculation -project=<path to uproject> -build=editor
 
-# Run specific test category
-./RunUAT.sh Gauntlet -project=MyGame -testfilter="Game.Combat.*" -build=local
+# Run it in a packaged game
+./RunUAT.sh RunUnreal -test=UE.TargetAutomation -runtest=Game.Combat.DamageCalculation -project=<path to uproject> -build=<path to packaged game>
+
+# Run it on a target device
+./RunUAT.sh RunUnreal -test=UE.TargetAutomation -runtest=Game.Combat.DamageCalculation -project=<path to uproject> -build=<path to packaged game> -platform=<platform> -device=<ip>:<platform>
 ```
 
 ## Performance Tests
@@ -170,15 +172,16 @@ they look like this, on a line the diff adds or changes:
 - Automation Spec: an `x` prefix on `It`, `Describe`, `BeforeEach`, or `AfterEach`. `xIt`
   disables the spec, and `xDescribe` disables everything inside it.
 - A `RunTest` that returns `true` early, or a parameter branch emptied in a complex test.
-- A narrower `-test` or `-testfilter` on the Gauntlet command than the baseline's.
+- A narrower `-runtest` on the Gauntlet command than the baseline's, or a different `-test` node.
 
-This list is short. Of the engine's own switches, only the spec prefixes are confirmed from
-Epic's documentation; the other two bullets describe the test code and the commands shown in
-this file. A test
+This list is short. Of the engine's own switches, the spec prefixes and the Gauntlet options are
+from Epic's documentation; the middle bullet describes the test code shown in this file. A test
 flag, config entry, or expected-error call that keeps a test from running or failing is the same
 move under the generic catalog. Each is a ledger entry with a disposition and a ground, or it
 doesn't happen. Reference:
-[Automation Spec](https://dev.epicgames.com/documentation/en-us/unreal-engine/automation-spec-in-unreal-engine).
+[Automation Spec](https://dev.epicgames.com/documentation/en-us/unreal-engine/automation-spec-in-unreal-engine)
+and
+[Running Gauntlet tests](https://dev.epicgames.com/documentation/en-us/unreal-engine/running-gauntlet-tests-in-unreal-engine).
 
 ## Key Principles
 

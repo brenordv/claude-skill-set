@@ -16,12 +16,14 @@ You are an expert Azure Event Hubs developer. You help build high-throughput eve
 ## Core Concepts
 
 - **Namespace**: DNS-scoped container (`<name>.servicebus.windows.net`) hosting one or more Event Hubs. Throughput units (Standard) or processing units (Premium/Dedicated) control capacity.
-- **Event Hub**: A partitioned, append-only log. Each hub has 1-32 partitions (Standard) or up to 2000 (Dedicated).
-- **Partition**: Ordered, immutable sequence of events. Events are retained for 1-90 days. Each partition is consumed independently.
-- **Consumer Group**: A view of the entire Event Hub. Each group tracks its own offsets. Maximum 5 per hub (Standard) or 20 (Premium). Default: `$Default`.
+- **Event Hub**: A partitioned, append-only log. Each hub has up to 32 partitions (Basic, Standard), 100 (Premium), or 1,024 (Dedicated).
+- **Partition**: Ordered, immutable sequence of events. Events are retained for up to 1 day (Basic), 7 days (Standard), or 90 days (Premium, Dedicated). Each partition is consumed independently.
+- **Consumer Group**: A view of the entire Event Hub. Each group tracks its own offsets. Maximum 1 per hub (Basic), 20 (Standard), 100 (Premium), or 1,000 (Dedicated). Default: `$Default`.
 - **AMQP 1.0**: The wire protocol. SDKs abstract this; understand it for debugging connection/link errors and credit-based flow control.
 - **Checkpointing**: Storing the last successfully processed offset per partition per consumer group. Backed by Azure Blob Storage.
 - **Partition Key**: Hash-based routing. Events with the same key always go to the same partition, guaranteeing ordering for that key.
+
+Per-tier limits: [Event Hubs quotas and limits](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-quotas).
 
 ## Installation
 
@@ -48,6 +50,7 @@ Per-language client authentication: see `references/csharp.md`, `references/java
 - Sending: `Azure Event Hubs Data Sender`
 - Receiving: `Azure Event Hubs Data Receiver`
 - Both: `Azure Event Hubs Data Owner`
+- Checkpointing to Blob Storage: `Storage Blob Data Contributor`, scoped to the checkpoint container
 
 ## Client Types
 
@@ -65,7 +68,7 @@ Per-language client authentication: see `references/csharp.md`, `references/java
 
 ### Batch Send (All Languages)
 
-Always use batch APIs. They respect the 1 MB message size limit automatically. The try-add / send-when-full / re-add pattern is identical across languages; canonical C# example:
+Always use batch APIs. They respect the tier's publication size limit automatically (256 KB Basic, 1 MB Standard and Premium, 20 MB Dedicated). The try-add / send-when-full / re-add pattern is identical across languages; canonical C# example:
 
 ```csharp
 await using var producer = new EventHubProducerClient(ns, hub, new DefaultAzureCredential());
