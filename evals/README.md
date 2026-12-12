@@ -6,7 +6,8 @@ round that changes a rule, to learn whether an earlier rule still holds.
 
 They are run on demand by an agent inside a normal session, with the user's real setup loaded
 (`CLAUDE.md`, hooks, MCP servers). Each run spends tokens, so they are not part of CI. CI only
-checks that the fixtures are intact and that the runner's own tests pass.
+checks that the fixtures are intact and that the runner's own tests, lint, format check, and type
+check pass, on Ubuntu and Windows.
 
 ## What is here
 

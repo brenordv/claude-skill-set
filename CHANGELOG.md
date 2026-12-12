@@ -1,5 +1,64 @@
 # Changelog
 
+## v25
+- Stale references and doc drift. No sample was compiled or run; each changed fact was read
+  against the repo file it describes or the official page cited below.
+- `os-doctor-operations.md` says where it applies: in a session that has the Windows-only
+  `os-doctor` server. Where the server was never installed, the agent diagnoses with the
+  operating system's own commands, under the same file-probing and secret-file rules.
+- `startup-founder` and `visual-design`: each provenance line pointed at a record that does not
+  exist (an `ATTRIBUTION.md`, credits in this changelog). The pointers are gone; the provenance
+  sentences stay.
+- `install-reference.md`: the example release tag is `release/v24`, the current release;
+  `release/v17` predates the `release/v23` the file requires for the skill-stats hook.
+- CI wording: the workflow runs on pull requests and on pushes to `master`, and four docs say
+  so. `README.md` and `evals/README.md` list what CI checks for the eval runner (fixtures,
+  tests, lint, format, types, on Ubuntu and Windows).
+- `hooks/README.md`: `warn-file-size` warns at or over the tier, as the scripts do; three
+  `PostToolUse` hooks, not two; the harness line covers all seven hooks; a note about one
+  machine's earlier setup is removed.
+- `angular`: Vitest is named as the runner `ng test` starts in projects the CLI creates from
+  v21, beside Jasmine + Karma and Jest for projects that already use them; the `@defer` trigger
+  rows say "load"; `withXsrfConfiguration` takes its options object; a pointer to a migration
+  skill that does not exist is removed.
+- `postgres`: `now()` is not a volatile default (`clock_timestamp()` is the example); PgBouncer
+  transaction mode supports protocol-level prepared statements from 1.21 when
+  `max_prepared_statements` is above 0; `schema.prisma`.
+- `azure-sql-server`: Microsoft Entra names in place of "Azure AD". Property, connection-string,
+  and Terraform names that contain `azureAD`, `azuread`, or `Active Directory` are unchanged,
+  and the description keeps "Azure AD" beside the new name.
+- `godot`: enum names are PascalCase and members UPPER_SNAKE_CASE, as the style guide says;
+  `find_child` and GUT's `wait_physics_frames` replace their older names.
+- `observability-engineer`: trace context propagates where an instrumentation library carries
+  it, not only over HTTP; OpenTracing, an archived project, is no longer listed as a standard;
+  the skill balances reliability against feature velocity through the error budget.
+- `windows-powershell-scripting`: `ConvertTo-Json` flattens objects deeper than `-Depth`;
+  PowerShell 7.1 and later warn, and the skill says not to rely on the warning.
+- Sources a shipped line rests on, each opened 2026-12-05 or 2026-12-11:
+  https://github.com/brenordv/mcp-toolset/releases,
+  https://angular.dev/guide/templates/defer,
+  https://angular.dev/guide/incremental-hydration,
+  https://angular.dev/guide/testing,
+  https://angular.dev/guide/testing/karma,
+  https://v21.angular.dev/guide/testing,
+  https://v20.angular.dev/guide/testing,
+  https://angular.dev/api/common/http/withXsrfConfiguration,
+  https://www.postgresql.org/docs/current/xfunc-volatility.html,
+  https://www.postgresql.org/docs/current/functions-datetime.html,
+  https://www.postgresql.org/docs/current/sql-altertable.html,
+  https://www.pgbouncer.org/config.html,
+  https://www.pgbouncer.org/changelog.html,
+  https://www.prisma.io/docs/orm/prisma-schema/overview,
+  https://learn.microsoft.com/en-us/entra/fundamentals/new-name,
+  https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html,
+  https://docs.godotengine.org/en/stable/classes/class_node.html,
+  https://gut.readthedocs.io/en/latest/class_ref/class_guttest.html,
+  https://github.com/bitwes/Gut/blob/main/CHANGES.md,
+  https://opentelemetry.io/docs/concepts/context-propagation/,
+  https://opentelemetry.io/docs/specs/semconv/messaging/messaging-spans/,
+  https://opentracing.io/,
+  https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/convertto-json?view=powershell-7.5.
+
 ## v24
 - Examples brought in line with the rule beside them, skill by skill. No sample was compiled or
   run; each was read against the official page cited below.

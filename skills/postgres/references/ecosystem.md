@@ -13,7 +13,7 @@ Companion to `postgres/SKILL.md`.
 
 ### Prisma (TypeScript)
 
-- Schema-first approach with `prisma.schema`.
+- Schema-first approach with `schema.prisma`.
 - Use two connection strings for pooled environments: `DATABASE_URL` (pooled) and `DIRECT_URL` (direct for migrations).
 - `prisma migrate deploy` for production, `prisma migrate dev` for development.
 

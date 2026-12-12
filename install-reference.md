@@ -96,7 +96,7 @@ these names (`git-ops`, `vault`, and so on), so register them verbatim.
 ### Release path (default)
 
 mcp-toolset publishes self-contained single-file executables per platform, from tags prefixed
-`release/` (at the time of writing shaped like `release/v17`: a single number, not X.Y.Z). Resolve
+`release/` (at the time of writing shaped like `release/v24`: a single number, not X.Y.Z). Resolve
 "latest" to the concrete tag first and record it; the manifest stores the tag, not the word
 latest. Download with `gh release download` against the pinned slug into a temp directory, extract
 the per-platform archive there, then move each server's binary into `<install-root>/<server>/` as
@@ -270,13 +270,13 @@ durable. It must never contain secrets or env values (rule 4).
   "mcpServers": {
     "vault": {
       "source": "release",
-      "releaseTag": "release/v17",
+      "releaseTag": "release/v24",
       "installPath": "<install-root>/vault",
       "repoPath": null
     },
     "skill-stats": {
       "source": "release",
-      "releaseTag": "release/v17",
+      "releaseTag": "release/v24",
       "installPath": "<install-root>/skill-stats",
       "hookPath": "<install-root>/skill-stats/skill-stats-cli",
       "repoPath": null

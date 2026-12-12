@@ -2,7 +2,7 @@
 
 Companion to `azure-sql-server/SKILL.md`.
 
-Both templates create the server with Azure AD-only (Microsoft Entra-only) authentication and public network access disabled. Clients reach it through a private endpoint, which the templates leave out. The Bicep `administrators` block applies when the server is created; an existing server takes those settings through their own resources. If public access is enabled instead, add firewall rules for known IP ranges only, never the `0.0.0.0` rule.
+Both templates create the server with Microsoft Entra-only authentication and public network access disabled. Clients reach it through a private endpoint, which the templates leave out. The Bicep `administrators` block applies when the server is created; an existing server takes those settings through their own resources. If public access is enabled instead, add firewall rules for known IP ranges only, never the `0.0.0.0` rule.
 
 ## Bicep (Recommended for Azure-native)
 

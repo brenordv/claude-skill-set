@@ -14,7 +14,7 @@ existed, a routing table referenced a long-renamed review skill, and the README 
 always-on files while listing ten. None of it was caught, because nothing checked. Each lint check
 below corresponds to a class of bug found that day. Knowledge rules and agent skills can't be the
 enforcement layer for their own repo (a rule outside the context window checks nothing), so this
-runs as a script, and CI runs it on every push and pull request (`.github/workflows/repo-lint.yml`).
+runs as a script, and CI runs it on every pull request and on pushes to `master` (`.github/workflows/repo-lint.yml`).
 CI runs **both implementations**, the `.sh` on ubuntu and the `.ps1` on Windows PowerShell 5.1:
 they are kept in sync by hand, so an OS quirk or a drifted edit surfaces as one job failing while
 the other passes, instead of silently diverging.
