@@ -26,9 +26,9 @@ echo "All repositories updated."
 #!/bin/bash
 set -euo pipefail
 remote_server="${1:-user@remote-server}"
-remote_script="${2:-/path/to/remote/script.sh}"
+local_script="${2:-/path/to/local/script.sh}"
 
-# Execute a script on a remote server via SSH
-ssh "$remote_server" "bash -s" < "$remote_script"
+# Run a local script on a remote server via SSH
+ssh "$remote_server" "bash -s" < "$local_script"
 echo "Remote script executed on $remote_server"
 ```

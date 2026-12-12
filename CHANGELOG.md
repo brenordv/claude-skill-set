@@ -1,5 +1,67 @@
 # Changelog
 
+## v26
+- The one-line facts and sample rewrites held back from v25. No sample was compiled or deployed;
+  each changed fact was read against the repo file it describes or the official page cited below.
+  Four of the five edited shell templates were also run in a local bash, two of them against
+  stubbed commands (`dpkg-query`, `sudo`, `ssh`). The PowerShell template was not run.
+- `nextjs`: the cached `fetch` sample passes `{ cache: 'force-cache' }`, the default on Next.js 14
+  and an opt-in from 15; the Core Web Vitals table says INP, not "FID/INP".
+- `reactjs`: the hooks table is headed "Hooks new or changed in React 19", since two of its rows
+  are React 18 hooks; the `role="alert"` sample no longer sets `aria-live="polite"` against the
+  role's own assertive value.
+- `angular` testing guide: the form sample asserts with `toBe(false)` and `toBe(true)`, which
+  Jasmine, Jest, and Vitest all have.
+- `azure-sql-server`: `SqlPackage`, the tool's name on every platform.
+- `azure-eventhub`: the Terraform `azurerm_eventhub` sample takes `namespace_id`. The provider
+  deprecated `namespace_name` and `resource_group_name` there in 4.12.0 and removed them in 5.0.
+- `azure-cosmos`: "Entra ID/RBAC" where two lines said "AAD/RBAC"; periodic backup keeps the
+  latest two copies by default, not eight.
+- `csharp/.editorconfig`: three comment fixes (the RCS1163 block was labelled RCS1047; two typos).
+  No setting changes.
+- `unity`: a comment named a `Health.OnDepleted` event the reference `Health` class does not have.
+- `unreal-engine`: `UAttributeSet` in the GAS diagram; Blueprint nativization, which UE5 does not
+  have, is no longer advised; the Motion Matching row describes it as query-based pose selection
+  in the Pose Search plugin; one testing heading says "an Automation Test" over a sample that is
+  one.
+- `linux-shell-scripting`: the package template checks the named package's own status
+  (`dpkg-query -W -f='${db:Status-Abbrev}'`) in place of a prefix match over the package list;
+  the CPU monitor measures non-idle time between two `/proc/stat` samples, where it read user
+  time only; the backup template builds its file name once; the remote-execution template calls
+  its input `local_script`, which it is; one comment says what its `grep` matches.
+- `observability-engineer`: "Datadog".
+- `windows-powershell-scripting`: the script template's `Write-Error` passes
+  `-ErrorAction Continue`, so the `exit 1` after it is reached under
+  `$ErrorActionPreference = 'Stop'`.
+- Sources a shipped line rests on, each opened 2026-12-11:
+  https://nextjs.org/docs/app/guides/upgrading/version-15,
+  https://nextjs.org/docs/14/app/api-reference/functions/fetch,
+  https://web.dev/articles/vitals,
+  https://react.dev/blog/2022/03/29/react-v18,
+  https://react.dev/blog/2024/12/05/react-19,
+  https://www.w3.org/TR/wai-aria-1.2/,
+  https://jasmine.github.io/api/edge/matchers.html,
+  https://jestjs.io/docs/expect,
+  https://vitest.dev/api/expect,
+  https://learn.microsoft.com/en-us/sql/tools/sqlpackage/sqlpackage,
+  https://raw.githubusercontent.com/hashicorp/terraform-provider-azurerm/v5.16.0/website/docs/r/eventhub.html.markdown,
+  https://raw.githubusercontent.com/hashicorp/terraform-provider-azurerm/main/website/docs/guides/5.0-upgrade-guide.html.markdown,
+  https://raw.githubusercontent.com/hashicorp/terraform-provider-azurerm/main/CHANGELOG-v4.md,
+  https://learn.microsoft.com/en-us/entra/fundamentals/new-name,
+  https://learn.microsoft.com/en-us/azure/cosmos-db/periodic-backup-restore-introduction,
+  https://josefpihrt.github.io/docs/roslynator/analyzers/RCS1163/,
+  https://dev.epicgames.com/documentation/en-us/unreal-engine/gameplay-attributes-and-attribute-sets-for-the-gameplay-ability-system-in-unreal-engine,
+  https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-migration-guide,
+  https://dev.epicgames.com/documentation/en-us/unreal-engine/motion-matching-in-unreal-engine,
+  https://www.gnu.org/software/bash/manual/html_node/Invoking-Bash.html,
+  https://man7.org/linux/man-pages/man1/dpkg-query.1.html,
+  https://man7.org/linux/man-pages/man5/proc_stat.5.html,
+  https://man7.org/linux/man-pages/man1/top.1.html,
+  https://docs.datadoghq.com/getting_started/,
+  https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_preference_variables?view=powershell-5.1,
+  https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_commonparameters?view=powershell-5.1,
+  https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/write-error?view=powershell-7.5.
+
 ## v25
 - Stale references and doc drift. No sample was compiled or run; each changed fact was read
   against the repo file it describes or the official page cited below.

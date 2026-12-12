@@ -124,7 +124,7 @@ try {
     exit 0
 }
 catch {
-    Write-Error "Failed: $_"
+    Write-Error "Failed: $_" -ErrorAction Continue
     exit 1
 }
 ```

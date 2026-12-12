@@ -104,8 +104,8 @@ See `references/routing.md` for parallel-routes and intercepting-routes (modal p
 ### Fetch in Server Components
 
 ```tsx
-// Static (cached at build time -- default)
-const data = await fetch(url)
+// Static (cached; the default in Next.js 14, opt in from 15)
+const data = await fetch(url, { cache: 'force-cache' })
 
 // ISR (revalidate after N seconds)
 const data = await fetch(url, { next: { revalidate: 3600 } })
@@ -544,7 +544,7 @@ type ActionResult = { success: true } | { error: string }
 | Metric | Target | Key Levers |
 |--------|--------|------------|
 | LCP | < 2.5s | Image priority, streaming, font optimization |
-| FID/INP | < 200ms | Code splitting, transitions, minimal client JS |
+| INP | < 200ms | Code splitting, transitions, minimal client JS |
 | CLS | < 0.1 | Image dimensions, font `display: swap`, skeleton layouts |
 
 ---

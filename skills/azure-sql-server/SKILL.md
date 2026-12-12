@@ -356,7 +356,7 @@ See `references/dmv-queries.md` for ready-to-run diagnostic queries: top resourc
 |---|---|---|
 | Azure Database Migration Service (DMS) | Large-scale, minimal downtime | Online and offline modes |
 | Data Migration Assistant (DMA) | Assessment + small migrations | Identifies compatibility issues |
-| DACPAC/BACPAC | Schema + data export/import | `SqlPackage.exe` CLI |
+| DACPAC/BACPAC | Schema + data export/import | `SqlPackage` CLI |
 | SSMS Import/Export | Ad-hoc data movement | Not for schema migrations |
 | EF Core Migrations | Code-first .NET apps | Version-controlled schema changes |
 | Flyway / Liquibase | SQL-first migrations | Cross-platform support |

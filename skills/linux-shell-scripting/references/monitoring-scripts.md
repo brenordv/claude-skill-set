@@ -6,8 +6,16 @@
 set -euo pipefail
 threshold=90
 
-# Monitor CPU usage and trigger alert if threshold exceeded
-cpu_usage=$(top -bn1 | grep "Cpu(s)" | awk '{print $2}' | cut -d. -f1)
+# Monitor CPU usage and trigger alert if threshold exceeded.
+# Usage is the non-idle share of CPU time between two /proc/stat samples one second apart.
+read -r _ user nice system idle iowait irq softirq steal _ < /proc/stat
+busy_1=$((user + nice + system + irq + softirq + steal))
+total_1=$((busy_1 + idle + iowait))
+sleep 1
+read -r _ user nice system idle iowait irq softirq steal _ < /proc/stat
+busy_2=$((user + nice + system + irq + softirq + steal))
+total_2=$((busy_2 + idle + iowait))
+cpu_usage=$((100 * (busy_2 - busy_1) / (total_2 - total_1)))
 
 if [ "$cpu_usage" -gt "$threshold" ]; then
     echo "ALERT: High CPU usage detected: $cpu_usage%"

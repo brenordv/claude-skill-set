@@ -81,7 +81,7 @@ export default UserCard;
 
 ## 2. React 19+ Features
 
-### New Hooks
+### Hooks new or changed in React 19
 
 | Hook | Purpose |
 |------|---------|
@@ -521,7 +521,7 @@ Tabs.Panel = Panel;
 
 ```typescript
 // Announce dynamic content
-<div role="alert" aria-live="polite">{errorMessage}</div>
+<div role="alert">{errorMessage}</div>
 
 // Accessible modal
 <div role="dialog" aria-modal="true" aria-labelledby="dialog-title">

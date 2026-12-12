@@ -208,7 +208,7 @@ public class DamageReceiver : MonoBehaviour
     {
         _health.Subtract(evt.Damage);
         // Does NOT handle: death, VFX, sound; those are separate components
-        // listening to Health.OnDepleted event
+        // listening to the event channels Health raises
     }
 }
 
