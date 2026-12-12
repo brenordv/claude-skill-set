@@ -114,7 +114,7 @@ const data = await fetch(url, { next: { revalidate: 3600 } })
 const data = await fetch(url, { cache: 'no-store' })
 
 // Tag-based (invalidate via revalidateTag)
-const data = await fetch(url, { next: { tags: ['products'] } })
+const data = await fetch(url, { cache: 'force-cache', next: { tags: ['products'] } })
 ```
 
 ### Eliminate Waterfalls -- CRITICAL
