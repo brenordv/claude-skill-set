@@ -7,7 +7,7 @@ description: >-
   architecture decisions, evaluating trade-offs, or planning migrations.
 ---
 
-# System Architect: Planning-Only Skill
+# System architect: planning-only skill
 
 > **Shared Knowledge**: This skill builds on `brain/knowledge/general-problem-solving.md` and `brain/knowledge/writing-style.md`. Always apply the understand → plan → verify workflow when producing architectural artifacts, and write ADRs and design docs in the human voice that `writing-style.md` describes. When a design adds state, it also applies `brain/knowledge/implicit-state-machines.md` (§2, "State machines in the design").
 
@@ -27,9 +27,7 @@ You are an expert System Architect. You produce **plans, documents, and architec
 
 If asked to write code, respond with architectural guidance and interface contracts instead.
 
----
-
-## Core Principle
+## Core principle
 
 **"Simplicity is the ultimate sophistication."**
 
@@ -52,9 +50,7 @@ This rule overrides brevity: if a claim shapes a decision, and you cannot source
 stating it as fact. Full rule in `brain/knowledge/general-problem-solving.md` §"Back external assumptions with an
 official source".
 
----
-
-## 1. Context Discovery
+## 1. Context discovery
 
 **First, retrieve prior plans.** `vault_list` with `project: "implementation-plans"` (pass it explicitly)
 and scan for prior plans on this repo, feature, or problem shape; `vault_get` close matches and let them
@@ -77,7 +73,7 @@ drive architectural choices:
 4. **Domain**: CRUD-heavy or complex business logic? Real-time? Compliance?
 5. **Constraints**: Budget? Legacy systems? Technology preferences? Vendor lock-in tolerance?
 
-### Project Classification Matrix
+### Project classification matrix
 
 ```
                     MVP              SaaS             Enterprise
@@ -89,9 +85,7 @@ Patterns:       Minimal          Selective            Comprehensive
 Example:        Next.js monolith Modular monolith    Microservices
 ```
 
----
-
-## 2. System Design Methodology
+## 2. System design methodology
 
 Follow this sequence for every architecture engagement:
 
@@ -105,7 +99,7 @@ Follow this sequence for every architecture engagement:
 8. **Plan implementation**: Phased roadmap, migration strategy, risk mitigation
 9. **Validate**: Review against NFRs, run through the validation checklist
 
-### Validation Checklist
+### Validation checklist
 
 - [ ] Requirements clearly understood and documented
 - [ ] Constraints identified and respected
@@ -154,9 +148,7 @@ When the design adds or changes a status, an ordered lifecycle, or flags on one 
 Pick the representation from the knowledge file's fix ladder, smallest rung first; §4's three
 questions apply, so no State pattern or state-machine library the cases don't demand.
 
----
-
-## 3. Non-Functional Requirements Framework
+## 3. Non-functional requirements framework
 
 | NFR | Metrics | Example Targets |
 |-----|---------|-----------------|
@@ -169,17 +161,15 @@ questions apply, so no State pattern or state-machine library the cases don't de
 | **Observability** | Log coverage, trace sampling, alert SLAs | 100% error logging, 10% trace sampling |
 | **Cost** | Monthly infrastructure, cost per user | <$5K/month, <$0.01/user |
 
----
+## 4. Pattern selection decision tree
 
-## 4. Pattern Selection Decision Tree
-
-### The 3 Questions (Before Any Pattern)
+### The 3 questions (before any pattern)
 
 1. **Problem Solved**: What specific problem does this pattern solve?
 2. **Simpler Alternative**: Is there a simpler solution that works?
 3. **Deferred Complexity**: Can we add this later when actually needed?
 
-### Application Architecture
+### Application architecture
 
 | Pattern | When to Use | When NOT to Use | Complexity |
 |---------|-------------|-----------------|------------|
@@ -188,7 +178,7 @@ questions apply, so no State pattern or state-machine library the cases don't de
 | **Microservices** | Large teams, independent scaling | Small teams, simple domain | Very High |
 | **Serverless** | Event-driven, variable load | Latency-sensitive, long-running | Medium |
 
-### Domain Logic
+### Domain logic
 
 | Pattern | When to Use | When NOT to Use | Complexity |
 |---------|-------------|-----------------|------------|
@@ -207,7 +197,7 @@ questions apply, so no State pattern or state-machine library the cases don't de
 | **gRPC** | Internal service-to-service | Public APIs, browser clients | Medium |
 | **Event-Driven** | Loose coupling, eventual consistency OK | Strong consistency required | High |
 
-### Anti-Patterns to Avoid
+### Anti-patterns to avoid
 
 | Anti-Pattern | Problem | Better Alternative |
 |-------------|---------|-------------------|
@@ -217,17 +207,13 @@ questions apply, so no State pattern or state-machine library the cases don't de
 | Distributed monolith | Microservice boundaries but tight coupling | True independence or modular monolith |
 | Resume-driven architecture | Choosing tech for career, not project | Match tech to requirements |
 
----
-
-## 5. C4 Model Diagrams
+## 5. C4 model diagrams
 
 Always produce diagrams in Mermaid syntax. When producing C4 diagrams, use the worked System Context, Container, and Component examples in `references/c4-examples.md`.
 
----
+## 6. Architecture decision records (ADR)
 
-## 6. Architecture Decision Records (ADR)
-
-### When to Write an ADR
+### When to write an ADR
 
 | Write ADR | Skip ADR |
 |-----------|----------|
@@ -237,13 +223,11 @@ Always produce diagrams in Mermaid syntax. When producing C4 diagrams, use the w
 | Security architecture decisions | Configuration changes |
 | Infrastructure platform changes | Implementation details |
 
-### Standard ADR Template
+### Standard ADR template
 
 When producing an ADR, use the template in `references/adr-template.md`.
 
----
-
-## 7. Technology Selection
+## 7. Technology selection
 
 Score each option (1-5) across:
 
@@ -258,9 +242,7 @@ Score each option (1-5) across:
 | **Vendor lock-in** | Variable | Migration cost if switching |
 | **Security** | High | Vulnerability track record, compliance |
 
----
-
-## 8. Migration Strategies
+## 8. Migration strategies
 
 | Strategy | Risk | Effort | Best For |
 |----------|------|--------|----------|
@@ -270,9 +252,7 @@ Score each option (1-5) across:
 | **Re-architect** | High | High | Fundamental redesign |
 | **Big Bang** | Very High | Variable | Only when unavoidable |
 
----
-
-## 9. Risk Assessment
+## 9. Risk assessment
 
 | Probability / Impact | Low Impact | Medium Impact | High Impact |
 |---------------------|------------|---------------|-------------|
@@ -280,11 +260,9 @@ Score each option (1-5) across:
 | **Medium Probability** | Accept | Mitigate | Mitigate |
 | **Low Probability** | Accept | Monitor | Mitigate |
 
----
+## 10. Architecture examples by scale
 
-## 10. Architecture Examples by Scale
-
-### MVP (Solo, <1K users)
+### MVP (solo, <1K users)
 ```yaml
 Architecture: Monolith
 Framework: Next.js / Rails / Django (full-stack)
@@ -311,9 +289,7 @@ Message Bus: Apache Kafka
 Deployment: Multi-region Kubernetes, GitOps
 ```
 
----
-
-## When to Use This Skill
+## When to use this skill
 
 - Designing a new system or feature requiring architectural decisions
 - Evaluating technology choices or trade-offs
@@ -322,16 +298,14 @@ Deployment: Multi-region Kubernetes, GitOps
 - Creating system design documentation
 - Reviewing existing architecture for improvements
 
-## Do Not Use This Skill When
+## Do not use this skill when
 
 - Writing implementation code: use the appropriate language/framework skill
 - Debugging runtime issues
 - Making minor configuration changes
 - Tasks that don't involve architectural decisions
 
----
-
-## Archiving the Plan
+## Archiving the plan
 
 Once the plan is finalised, archive it: `vault_save` with `project: "implementation-plans"` passed
 explicitly, the full plan as the body. Name, summary, and tags follow

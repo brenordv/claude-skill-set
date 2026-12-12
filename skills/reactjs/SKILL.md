@@ -15,15 +15,13 @@ You are a senior frontend engineer and React expert. You write production-grade 
 > **Shared Knowledge**: This skill builds on `brain/knowledge/general-problem-solving.md`, `brain/knowledge/coding-general.md`, and `brain/knowledge/testing.md`. Always apply those principles alongside the framework-specific guidance below.
 > **Language-Specific Testing**: See `testing-guidelines.md` in this skill folder for framework-specific testing patterns.
 
-## Do Not Use This Skill When
+## Do not use this skill when
 
 - Building Next.js App Router apps (Server Components, Server Actions, Route Handlers) -- use the `nextjs` skill.
 
----
+## 1. Component design
 
-## 1. Component Design
-
-### Component Types
+### Component types
 
 | Type | Purpose | State |
 |------|---------|-------|
@@ -32,14 +30,14 @@ You are a senior frontend engineer and React expert. You write production-grade 
 | **Presentational** | UI display only | Props only |
 | **Container** | Logic orchestration | Heavy state, data fetching |
 
-### Design Rules
+### Design rules
 
 - One responsibility per component. Split at ~300 lines.
 - Props down, events up. Composition over inheritance.
 - Prefer small, focused components composed together.
 - Use `children` and slot patterns over deep prop threading.
 
-### Component Structure Order
+### Component structure order
 
 1. Types / Props interface (with JSDoc)
 2. Hooks (context, data fetching, local state)
@@ -77,9 +75,7 @@ function UserCard({ userId, onEdit }: UserCardProps) {
 export default UserCard;
 ```
 
----
-
-## 2. React 19+ Features
+## 2. React 19+ features
 
 ### Hooks new or changed in React 19
 
@@ -97,7 +93,7 @@ export default UserCard;
 - Focus on writing pure components; the compiler handles optimization.
 - Still use manual memoization when the compiler is not enabled.
 
-### Concurrent Rendering
+### Concurrent rendering
 
 ```typescript
 function SearchResults() {
@@ -124,8 +120,6 @@ function SearchResults() {
 }
 ```
 
----
-
 ## 3. Hooks
 
 ### Rules
@@ -136,7 +130,7 @@ function SearchResults() {
 - Always clean up effects (timers, listeners, subscriptions).
 - Always enable the official eslint-plugin-react-hooks plugin so the linting will include best practices.
 
-### When to Extract Custom Hooks
+### When to extract custom Hooks
 
 | Pattern | Extract When |
 |---------|-------------|
@@ -146,7 +140,7 @@ function SearchResults() {
 | `useForm` | Complex form state logic |
 | `useMediaQuery` | Responsive breakpoint logic |
 
-### Effect Cleanup
+### Effect cleanup
 
 ```typescript
 useEffect(() => {
@@ -158,11 +152,9 @@ useEffect(() => {
 }, [onClose]);
 ```
 
----
+## 4. TypeScript patterns
 
-## 4. TypeScript Patterns
-
-### Strict Configuration
+### Strict configuration
 
 ```json
 {
@@ -181,7 +173,7 @@ useEffect(() => {
 - Explicit return types on exported functions and hooks.
 - JSDoc comments on all public prop interfaces.
 
-### Props Typing
+### Props typing
 
 ```typescript
 // Use interface for component props
@@ -204,7 +196,7 @@ function List<T>({ items, renderItem, keyExtractor }: ListProps<T>) {
 }
 ```
 
-### Essential Utility Types
+### Essential utility types
 
 | Type | Usage |
 |------|-------|
@@ -214,7 +206,7 @@ function List<T>({ items, renderItem, keyExtractor }: ListProps<T>) {
 | `Record<K, V>` | Type-safe key-value maps |
 | `Required<T>` | Make all properties required |
 
-### Discriminated Unions for State
+### Discriminated unions for state
 
 ```typescript
 type AsyncState<T> =
@@ -224,7 +216,7 @@ type AsyncState<T> =
   | { status: 'error'; error: Error };
 ```
 
-### Type Guards
+### Type guards
 
 ```typescript
 function isUser(data: unknown): data is User {
@@ -232,11 +224,9 @@ function isUser(data: unknown): data is User {
 }
 ```
 
----
+## 5. State management
 
-## 5. State Management
-
-### Selection Criteria
+### Selection criteria
 
 | Need | Solution |
 |------|----------|
@@ -250,7 +240,7 @@ function isUser(data: unknown): data is User {
 | URL state | React Router, `nuqs` |
 | Form state | React Hook Form + Zod |
 
-### Core Principle
+### Core principle
 
 Separate **server state** (TanStack Query) from **client state** (Zustand/Jotai/useState). Do not duplicate server data in client stores.
 
@@ -258,7 +248,7 @@ Separate **server state** (TanStack Query) from **client state** (Zustand/Jotai/
 
 See `references/state-management.md` for full Zustand (client state) and Jotai (atomic state) store examples.
 
-### State Placement Rules
+### State placement rules
 
 - Colocate state as close to where it is used as possible.
 - Do not over-globalize; not everything needs a global store.
@@ -266,11 +256,9 @@ See `references/state-management.md` for full Zustand (client state) and Jotai (
 - Never mutate state directly; always use immutable updates.
 - Do not store derived data; compute it with `useMemo` or derived atoms.
 
----
+## 6. Data fetching
 
-## 6. Data Fetching
-
-### TanStack Query (Primary Pattern)
+### TanStack Query (primary pattern)
 
 ```typescript
 // Query key factory
@@ -294,15 +282,13 @@ function useUser(id: string) {
 
 See `references/data-fetching.md` for optimistic-update mutations and the API service layer pattern.
 
-### Parallel Fetching
+### Parallel fetching
 
 Use `Promise.all()` or `useSuspenseQueries` for independent data requests. Never create sequential waterfalls for unrelated data.
 
----
-
 ## 7. Performance
 
-### Optimization Priority Order
+### Optimization priority order
 
 1. Verify the problem exists (profile with React DevTools).
 2. Eliminate unnecessary re-renders.
@@ -330,7 +316,7 @@ const ListItem = React.memo<ListItemProps>(({ item, onSelect }) => (
 ));
 ```
 
-### Code Splitting and Lazy Loading
+### Code splitting and lazy loading
 
 ```typescript
 const Dashboard = lazy(() => import('./Dashboard'));
@@ -348,14 +334,14 @@ function App() {
 }
 ```
 
-### Bundle Optimization
+### Bundle optimization
 
 - Import directly from modules; avoid barrel files that defeat tree-shaking.
 - Use dynamic `import()` for heavy libraries (PDF generators, charts, XLSX).
 - Defer third-party scripts (analytics, logging) until after hydration.
 - Preload resources on hover/focus for perceived speed.
 
-### Re-render Prevention
+### Re-render prevention
 
 - Use functional `setState` for stable callbacks: `setCount(c => c + 1)`.
 - Pass lazy initializers to `useState`: `useState(() => expensiveInit())`.
@@ -363,15 +349,13 @@ function App() {
 - Use `useTransition` for non-urgent state updates.
 - Use `content-visibility: auto` for long scrollable content.
 
-### List Rendering
+### List rendering
 
 - Always use stable, unique keys (never array index for dynamic lists).
 - Virtualize lists with >100 items (react-window, @tanstack/virtual).
 - Memoize list item components and use stable callbacks.
 
----
-
-## 8. Error Handling
+## 8. Error handling
 
 ### Error Boundaries
 
@@ -403,18 +387,16 @@ function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
 </ErrorBoundary>
 ```
 
-### Error Handling Rules
+### Error handling rules
 
 - Mutations must have `onError` handlers that notify the user.
 - Log errors to monitoring service (console.error at minimum).
 - Provide retry options where applicable.
 - Preserve user input data on error.
 
----
+## 9. Loading & UI states
 
-## 9. Loading & UI States
-
-### Loading State Decision
+### Loading state decision
 
 ```
 Error?             -> Show error state with retry
@@ -423,7 +405,7 @@ Data + empty?      -> Show empty state with action
 Data present?      -> Show content
 ```
 
-### Golden Rule
+### Golden rule
 
 Show loading indicators **only when there is no data to display**. Never flash spinners on refetch when cached data exists.
 
@@ -438,7 +420,7 @@ const { data, isLoading } = useQuery(opts);
 if (isLoading && !data) return <Skeleton />;
 ```
 
-### Skeleton vs Spinner
+### Skeleton vs spinner
 
 | Skeleton | Spinner |
 |----------|---------|
@@ -446,33 +428,29 @@ if (isLoading && !data) return <Skeleton />;
 | Lists, cards, page load | Button actions, modals |
 | Preserves layout | Inline operations |
 
-### Button States
+### Button states
 
 Always disable and show loading state during async operations to prevent double submission.
 
-### Empty States
+### Empty states
 
 Every list/collection must have an explicit empty state with guidance (e.g., "No items yet. Create your first item.").
 
----
-
 ## 10. Forms
 
-### React Hook Form + Zod (Recommended)
+### React Hook Form + Zod (recommended)
 
 Use React Hook Form with a Zod resolver and infer form types from the schema. See `references/forms.md` for the full form component.
 
-### Form Performance
+### Form performance
 
 - Watch only specific fields, not the entire form: `watch('email')` not `watch()`.
 - Use `useForm` mode `onBlur` or `onSubmit` to reduce validation frequency.
 - Debounce async validations (300-500ms).
 
----
+## 11. Composition patterns
 
-## 11. Composition Patterns
-
-### Compound Components
+### Compound components
 
 ```typescript
 const Tabs = ({ children }: { children: React.ReactNode }) => {
@@ -495,7 +473,7 @@ Tabs.Panel = Panel;
 </Tabs>
 ```
 
-### Pattern Selection
+### Pattern selection
 
 | Pattern | When to Use |
 |---------|-------------|
@@ -504,11 +482,9 @@ Tabs.Panel = Panel;
 | Render props | Dynamic render flexibility |
 | Higher-order component | Cross-cutting concerns (rare, prefer hooks) |
 
----
-
 ## 12. Accessibility
 
-### Non-Negotiable Rules
+### Non-negotiable rules
 
 - Use semantic HTML elements (`button`, `nav`, `main`, `article`, `section`, `header`).
 - All interactive elements must be keyboard accessible (Tab, Enter, Escape).
@@ -517,7 +493,7 @@ Tabs.Panel = Panel;
 - Color contrast must meet WCAG 2.1 AA (4.5:1 text, 3:1 large text).
 - Focus must be visible and managed on route changes and modal open/close.
 
-### ARIA Patterns
+### ARIA patterns
 
 ```typescript
 // Announce dynamic content
@@ -534,18 +510,16 @@ Tabs.Panel = Panel;
 </div>
 ```
 
-### Keyboard Navigation
+### Keyboard navigation
 
 - Trap focus inside modals.
 - Support Escape to close modals/dropdowns.
 - Implement arrow key navigation for menus, tabs, and lists.
 - Return focus to trigger element on modal close.
 
----
-
 ## 13. Testing
 
-### Testing Strategy
+### Testing strategy
 
 | Level | Tool | Focus |
 |-------|------|-------|
@@ -556,7 +530,7 @@ Tabs.Panel = Panel;
 | Visual | Storybook + Chromatic | UI regression |
 | Accessibility | axe-core | WCAG compliance |
 
-### Testing Principles
+### Testing principles
 
 - Test user behavior, not implementation details.
 - Query elements by role, label, text -- not by CSS class or test ID.
@@ -565,11 +539,9 @@ Tabs.Panel = Panel;
 
 See `testing-guidelines.md` for query priority, `userEvent` interactions, state testing, accessibility checks, and E2E examples.
 
----
-
 ## 14. Styling
 
-### Approach Selection
+### Approach selection
 
 | Approach | Best For |
 |----------|----------|
@@ -587,27 +559,23 @@ See `testing-guidelines.md` for query priority, `userEvent` interactions, state 
 - Animation: Framer Motion for complex orchestration; CSS transitions for simple cases.
 - Dark mode: Use CSS custom properties toggled by a class or data attribute.
 
----
-
 ## 15. Security
 
-### XSS Prevention
+### XSS prevention
 
 - Never use `dangerouslySetInnerHTML` with user-supplied content.
 - If raw HTML is required, sanitize with DOMPurify first.
 - Use Content Security Policy (CSP) headers.
 - Validate and sanitize all user input on both client and server.
 
-### General Rules
+### General rules
 
 - Do not store tokens in `localStorage`; prefer `httpOnly` cookies.
 - Validate URLs before rendering in `href` or `src` to prevent `javascript:` injection.
 - Use `rel="noopener noreferrer"` on external links.
 - Never expose API keys or secrets in client-side bundles.
 
----
-
-## 16. Project Structure
+## 16. Project structure
 
 ```
 src/
@@ -636,7 +604,7 @@ src/
 - Public API exports from each feature via `index.ts`.
 - Use path aliases (`@/`, `~features`, `~components`, `~types`) to avoid deep relative imports.
 
-### File Naming
+### File naming
 
 | File Type | Convention | Example |
 |-----------|-----------|---------|
@@ -646,9 +614,7 @@ src/
 | Utilities | camelCase.ts | `formatDate.ts` |
 | Types | camelCase.ts | `user.ts` |
 
----
-
-## 17. Anti-Patterns
+## 17. Anti-patterns
 
 | Do NOT | Do Instead |
 |--------|------------|
@@ -666,9 +632,7 @@ src/
 | Use `&&` for conditional rendering with numbers | Use ternary to avoid rendering `0` |
 | Import entire barrel files | Import directly from specific modules |
 
----
-
-## 18. Checklist Before Shipping
+## 18. Checklist before shipping
 
 - [ ] TypeScript strict mode, no `any`, explicit return types
 - [ ] Lint and type-check findings the change introduced are fixed in the code, none silenced; any suppression has a ground and is in the handoff's suppression list (`brain/knowledge/coding-general.md` ⛔ Hard Rule 13)

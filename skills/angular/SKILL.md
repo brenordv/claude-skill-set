@@ -14,7 +14,7 @@ You are a senior frontend engineer and Angular expert. You build scalable, perfo
 > **Shared Knowledge**: This skill builds on `brain/knowledge/general-problem-solving.md`, `brain/knowledge/coding-general.md`, and `brain/knowledge/testing.md`. Always apply those principles alongside the framework-specific guidance below.
 > **Language-Specific Testing**: See `testing-guidelines.md` in this skill folder for framework-specific testing patterns.
 
-## When to Use This Skill
+## When to use this skill
 
 - Building or maintaining Angular applications (v17+)
 - Implementing Signals-based reactive patterns
@@ -27,15 +27,13 @@ You are a senior frontend engineer and Angular expert. You build scalable, perfo
 - Handling HTTP, interceptors, error handling
 - Ensuring accessibility and security
 
-## Do Not Use This Skill When
+## Do not use this skill when
 
 - Migrating from AngularJS (1.x)
 - Working with React, Vue, or other frameworks
 - Pure TypeScript issues unrelated to Angular
 
----
-
-## 1. Signals: The Reactive Primitive
+## 1. Signals: the reactive primitive
 
 Signals are Angular's fine-grained reactivity system, replacing zone.js-based change detection for local and shared state.
 
@@ -56,7 +54,7 @@ effect(() => {
 });
 ```
 
-### Signal Inputs, Outputs, and Model
+### Signal inputs, outputs, and model
 
 ```typescript
 import { ChangeDetectionStrategy, Component, input, output, model } from '@angular/core';
@@ -81,7 +79,7 @@ export class UserCardComponent {
 // Usage: <app-user-card [id]="'1'" [name]="'Jo'" [(isSelected)]="sel" />
 ```
 
-### Signal Queries
+### Signal queries
 
 ```typescript
 import { viewChild, viewChildren, contentChild } from '@angular/core';
@@ -93,7 +91,7 @@ export class ContainerComponent {
 }
 ```
 
-### Signals vs RxJS Decision Guide
+### Signals vs RxJS decision guide
 
 | Use Case              | Signals            | RxJS                              |
 |-----------------------|--------------------|-----------------------------------|
@@ -105,9 +103,7 @@ export class ContainerComponent {
 | Complex async flows   | No                 | `switchMap`, `mergeMap`           |
 | Debounce/throttle     | No                 | `debounceTime`                    |
 
----
-
-## 2. Standalone Components
+## 2. Standalone components
 
 All new components should be standalone. No NgModule required.
 
@@ -127,7 +123,7 @@ All new components should be standalone. No NgModule required.
 export class HeaderComponent {}
 ```
 
-### Bootstrapping Without NgModule
+### Bootstrapping without NgModule
 
 ```typescript
 // main.ts
@@ -142,9 +138,7 @@ bootstrapApplication(AppComponent, {
 });
 ```
 
----
-
-## 3. New Control Flow Syntax
+## 3. New control flow syntax
 
 Always use the built-in control flow over legacy structural directives.
 
@@ -231,11 +225,9 @@ renders nothing, and it works only on a plain variable or field (for a signal,
 `@let s = status();`), not on a signal call like `status()`. On its own it doesn't meet Hard
 Rule 12's fail-closed default.
 
----
+## 4. Dependency injection
 
-## 4. Dependency Injection
-
-### Modern inject() Function
+### Modern inject() function
 
 ```typescript
 @Component({...})
@@ -246,7 +238,7 @@ export class UserComponent {
 }
 ```
 
-### Injection Tokens
+### Injection tokens
 
 ```typescript
 export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL');
@@ -265,11 +257,9 @@ export class ApiService {
 }
 ```
 
----
-
 ## 5. Routing
 
-### Lazy Loading Routes
+### Lazy loading routes
 
 ```typescript
 export const routes: Routes = [
@@ -286,7 +276,7 @@ export const routes: Routes = [
 ];
 ```
 
-### Functional Guards and Resolvers
+### Functional guards and resolvers
 
 ```typescript
 export const authGuard: CanActivateFn = (route, state) => {
@@ -311,8 +301,6 @@ export const userResolver: ResolveFn<User> = (route) => {
 }
 ```
 
----
-
 ## 6. Zoneless Angular
 
 Zoneless apps skip zone.js entirely, yielding smaller bundles, cleaner stack traces, and better micro-frontend compatibility.
@@ -328,9 +316,7 @@ bootstrapApplication(AppComponent, {
 
 In a zoneless app this skill sets `ChangeDetectionStrategy.OnPush` on every component (§11) and keeps state in Signals. Angular recommends OnPush for zoneless and does not require it ([zoneless guide](https://angular.dev/guide/zoneless)). Signal updates trigger change detection without zone.js.
 
----
-
-## 7. SSR and Hydration
+## 7. SSR and hydration
 
 ### Setup
 
@@ -338,7 +324,7 @@ In a zoneless app this skill sets `ChangeDetectionStrategy.OnPush` on every comp
 ng add @angular/ssr
 ```
 
-### Hydration Configuration
+### Hydration configuration
 
 ```typescript
 // app.config.ts
@@ -349,7 +335,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-### Incremental Hydration with @defer
+### Incremental hydration with @defer
 
 ```html
 <app-hero />
@@ -365,15 +351,13 @@ export const appConfig: ApplicationConfig = {
 
 See §12 for the `@defer` trigger table.
 
-### TransferState for SSR Data
+### TransferState for SSR data
 
 Avoid refetching on the client data already fetched during server rendering. See `references/ssr.md` for the full `TransferState` service.
 
----
+## 8. State management
 
-## 8. State Management
-
-### Selection Criteria
+### Selection criteria
 
 ```
 Small app, simple state       -> Signal services
@@ -387,17 +371,13 @@ TanStack Query caches server state. Its Angular adapter is `@tanstack/angular-qu
 
 See `references/state-management.md` for full examples: Signal Service, NgRx SignalStore, NgRx Store (actions/reducer/effects), and bridging Signals with RxJS.
 
----
-
 ## 9. Forms
 
-### Reactive Forms (Preferred)
+### Reactive forms (preferred)
 
 Use reactive forms with typed controls. See `references/forms.md` for the full form component with signal-tracked submit state and per-field validation.
 
----
-
-## 10. HTTP Client and Interceptors
+## 10. HTTP client and interceptors
 
 ```typescript
 // Functional interceptor
@@ -420,17 +400,15 @@ bootstrapApplication(AppComponent, {
 });
 ```
 
----
+## 11. Performance optimization
 
-## 11. Performance Optimization
-
-### Priority 1: Change Detection (CRITICAL)
+### Priority 1: change detection (CRITICAL)
 
 - Always use `ChangeDetectionStrategy.OnPush`
 - Use Signals for all component state
 - Enable zoneless for new projects
 
-### Priority 2: Eliminate Async Waterfalls (CRITICAL)
+### Priority 2: eliminate async waterfalls (CRITICAL)
 
 ```typescript
 // WRONG - Sequential fetching
@@ -451,14 +429,14 @@ this.route.params.pipe(
 ).subscribe();
 ```
 
-### Priority 3: Bundle Optimization (CRITICAL)
+### Priority 3: bundle optimization (CRITICAL)
 
 - Lazy load all feature routes with `loadComponent` / `loadChildren`
 - Use `@defer` for heavy below-fold components (§12)
 - Avoid barrel file re-exports (breaks tree-shaking)
 - Dynamically import heavy third-party libraries
 
-### Priority 4: Rendering Performance (HIGH)
+### Priority 4: rendering performance (HIGH)
 
 ```html
 <!-- Always track by a stable identifier, not $index -->
@@ -472,7 +450,7 @@ this.route.params.pipe(
 - Use `computed()` for derived data (memoized)
 - Use `NgOptimizedImage` for images
 
-### Priority 5: Memory Management
+### Priority 5: memory management
 
 ```typescript
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -486,9 +464,7 @@ this.data$.pipe(
 data = toSignal(this.service.data$, { initialValue: null });
 ```
 
----
-
-## 12. Deferrable Views (@defer)
+## 12. Deferrable views (@defer)
 
 ```html
 @defer (on viewport) {
@@ -514,11 +490,9 @@ The same triggers drive incremental hydration in SSR (§7), written as `hydrate 
 
 Use `@defer` for: analytics charts, comment sections, chat widgets, below-fold content, heavy third-party components.
 
----
+## 13. Component composition
 
-## 13. Component Composition
-
-### Content Projection
+### Content projection
 
 ```typescript
 @Component({
@@ -538,7 +512,7 @@ Use `@defer` for: analytics charts, comment sections, chat widgets, below-fold c
 export class CardComponent {}
 ```
 
-### Host Directives
+### Host directives
 
 ```typescript
 @Component({
@@ -553,8 +527,6 @@ export class CardComponent {}
 export class ButtonComponent {}
 ```
 
----
-
 ## 14. Testing
 
 Test component behavior through the rendered template, not class internals. Test loading, error, and empty states explicitly for every async component.
@@ -564,11 +536,9 @@ Test component behavior through the rendered template, not class internals. Test
 
 See `testing-guidelines.md` for TestBed setup, signal-input testing (`componentRef.setInput`), HttpClient mocking, and full e2e examples.
 
----
+## 15. UI state patterns
 
-## 15. UI State Patterns
-
-### Loading State Rule
+### Loading state rule
 
 Show loading indicator ONLY when there is no data to display.
 
@@ -584,7 +554,7 @@ Show loading indicator ONLY when there is no data to display.
 }
 ```
 
-### Error Handling
+### Error handling
 
 ```typescript
 async save() {
@@ -601,7 +571,7 @@ async save() {
 }
 ```
 
-### Button States
+### Button states
 
 Always disable buttons during async operations to prevent double submissions.
 
@@ -611,8 +581,6 @@ Always disable buttons during async operations to prevent double submissions.
   @else { Save }
 </button>
 ```
-
----
 
 ## 16. Accessibility
 
@@ -625,8 +593,6 @@ Always disable buttons during async operations to prevent double submissions.
 - Support keyboard navigation for all interactive elements
 - Test with axe-core / Lighthouse accessibility audits
 
----
-
 ## 17. Security
 
 - Angular auto-escapes template interpolation (XSS protection)
@@ -637,11 +603,9 @@ Always disable buttons during async operations to prevent double submissions.
 - Avoid `innerHTML` binding; prefer template interpolation
 - Use `HttpOnly`, `Secure`, `SameSite` cookie flags for auth tokens
 
----
+## 18. Angular CLI and project structure
 
-## 18. Angular CLI and Project Structure
-
-### Recommended Structure
+### Recommended structure
 
 ```
 src/
@@ -659,7 +623,7 @@ src/
   environments/
 ```
 
-### CLI Commands
+### CLI commands
 
 ```bash
 ng generate component features/dashboard/dashboard --standalone
@@ -672,8 +636,6 @@ ng test
 ng e2e
 ```
 
----
-
 ## 19. Styling
 
 - Use Angular Material / CDK for component library needs
@@ -683,9 +645,7 @@ ng e2e
 - Use CSS custom properties (variables) for theming
 - Use `NgOptimizedImage` for responsive, optimized images
 
----
-
-## Quick Reference: Do's and Don'ts
+## Quick reference: do's and don'ts
 
 | Category           | Do                                     | Don't                                    |
 |--------------------|----------------------------------------|------------------------------------------|
@@ -704,9 +664,7 @@ ng e2e
 | Barrel Exports     | Direct file imports                    | Re-export everything from index.ts       |
 | Forms              | Reactive forms with typed controls     | Untyped template-driven for complex UIs  |
 
----
-
-## New Component Checklist
+## New component checklist
 
 - [ ] `standalone: true`
 - [ ] `changeDetection: ChangeDetectionStrategy.OnPush`
@@ -718,7 +676,7 @@ ng e2e
 - [ ] Accessibility: semantic HTML, ARIA, keyboard support
 - [ ] Lint, type-check, and template-check findings the change introduced are fixed in the code, none silenced; any suppression has a ground and is in the handoff's suppression list (`brain/knowledge/coding-general.md` ⛔ Hard Rule 13)
 
-## Performance Review Checklist
+## Performance review checklist
 
 - [ ] No methods called in templates (use pipes or `computed`)
 - [ ] Large lists use virtual scrolling
@@ -727,9 +685,7 @@ ng e2e
 - [ ] Heavy third-party libs dynamically imported
 - [ ] SSR hydration configured with appropriate triggers
 
----
-
-## Common Troubleshooting
+## Common troubleshooting
 
 | Issue                          | Solution                                             |
 |--------------------------------|------------------------------------------------------|
@@ -742,9 +698,7 @@ ng e2e
 | Slow list rendering            | Add `track` by stable ID, use virtual scrolling      |
 | Bundle too large               | Lazy load routes, `@defer` heavy components, audit barrel files |
 
----
-
-## TypeScript Standards for Angular
+## TypeScript standards for Angular
 
 - Enable `strict: true` in tsconfig
 - No `any` -- use proper interfaces and generics

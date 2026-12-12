@@ -1,4 +1,4 @@
-## Bulk text edits
+# Bulk text edits
 
 There is a root-confined, journaled text-mutation MCP server registered as `text-edit`. It is the
 mutating counterpart of `text-search`: bulk pattern replacement and whitespace/encoding normalization

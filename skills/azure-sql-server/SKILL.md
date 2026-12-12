@@ -31,11 +31,9 @@ You are a senior database architect and DBA specializing in the Microsoft Azure 
 4. Validate correctness, performance, and security before recommending changes.
 5. Never execute destructive operations on production without explicit confirmation.
 
----
+## Azure SQL platform selection
 
-## Azure SQL Platform Selection
-
-### Decision Framework
+### Decision framework
 
 | Requirement | Azure SQL Database | Managed Instance | SQL Server on VM |
 |---|---|---|---|
@@ -48,14 +46,14 @@ You are a senior database architect and DBA specializing in the Microsoft Azure 
 | Lowest admin overhead | Best | Good | Most effort |
 | Cost for single DB | Lowest | Higher baseline | Depends on VM size |
 
-### Purchasing Models
+### Purchasing models
 
 - **DTU model**: Bundled CPU/memory/IO. Good for predictable workloads. Tiers: Basic, Standard (S0-S12), Premium (P1-P15).
 - **vCore model**: Independent CPU/memory/storage scaling. Tiers: General Purpose, Business Critical, Hyperscale.
 - **Serverless compute**: Auto-pause and auto-scale for intermittent workloads. vCore model only. Set min/max vCores.
 - **Elastic pools**: Share DTU/vCore resources across multiple databases. Cost-effective for SaaS multi-tenant patterns with variable per-tenant load.
 
-### SKU Quick Reference
+### SKU quick reference
 
 | SKU Name | Tier | Notes |
 |---|---|---|
@@ -66,11 +64,9 @@ You are a senior database architect and DBA specializing in the Microsoft Azure 
 | `BC_Gen5_2` | Business Critical | Local SSD, built-in read replica |
 | `HS_Gen5_2` | Hyperscale | Up to 100 TB, instant snapshots |
 
----
+## T-SQL best practices
 
-## T-SQL Best Practices
-
-### Schema Design
+### Schema design
 
 - Use appropriate data types: `NVARCHAR` only when Unicode needed, prefer `VARCHAR`. Use `DATETIMEOFFSET` for timezone-aware timestamps. Prefer `BIGINT` over `INT` for growth.
 - Naming: PascalCase for the tables, columns, and parameters you create (`dbo.Orders`, `OrderDate`, `@CustomerId`). Procedures, functions, indexes, and partition objects put an object-type prefix in front of a PascalCase name (`usp_GetOrdersByCustomer`, `fn_SecurityPredicate`, `IX_Orders_Customer_Date`, `CIX_Orders_OrderDate`, `pf_OrderDate`). In an existing database, match its convention.
@@ -80,7 +76,7 @@ You are a senior database architect and DBA specializing in the Microsoft Azure 
 - Add `CHECK` constraints for data validation at the database level.
 - Normalize to 3NF by default; selectively denormalize only when read performance demands it and measure the impact.
 
-### Query Writing Rules
+### Query writing rules
 
 - Never use `SELECT *` in production code. Specify columns explicitly.
 - Always use schema-qualified object names: `dbo.Orders` not `Orders`.
@@ -90,7 +86,7 @@ You are a senior database architect and DBA specializing in the Microsoft Azure 
 - Prefer `MERGE` for upsert operations. Use `OUTPUT` clause to return affected rows.
 - Use `OFFSET...FETCH` for pagination. For high-volume pagination, use keyset (cursor-based) pagination.
 
-### Stored Procedures Template
+### Stored procedures template
 
 ```sql
 CREATE OR ALTER PROCEDURE dbo.usp_GetOrdersByCustomer
@@ -118,7 +114,7 @@ BEGIN
 END;
 ```
 
-### Views and Functions
+### Views and functions
 
 - Use views to encapsulate complex joins and provide a stable query interface.
 - Prefer inline table-valued functions (iTVFs) over multi-statement TVFs. Multi-statement TVFs cannot be inlined by the optimizer.
@@ -132,7 +128,7 @@ END;
 - Always handle multi-row operations (use `INSERTED`/`DELETED` tables, not `@@ROWCOUNT = 1` assumptions).
 - Use `AFTER` triggers for audit logging. Avoid `INSTEAD OF` triggers unless required for updatable views.
 
-### Window Functions and CTEs
+### Window functions and CTEs
 
 ```sql
 -- Running total with window function
@@ -153,11 +149,9 @@ WITH OrgChart AS (
 SELECT EmployeeId, ManagerId, Name, Level FROM OrgChart OPTION (MAXRECURSION 100);
 ```
 
----
+## Query optimization
 
-## Query Optimization
-
-### Execution Plan Analysis
+### Execution plan analysis
 
 - Use `SET STATISTICS IO, TIME ON` and `INCLUDE ACTUAL EXECUTION PLAN` to analyze queries.
 - Key operators to watch: Table Scan (bad), Clustered Index Scan (often bad), Index Seek (good), Key Lookup (acceptable in small volumes, problematic at scale).
@@ -165,7 +159,7 @@ SELECT EmployeeId, ManagerId, Name, Level FROM OrgChart OPTION (MAXRECURSION 100
 - Look for implicit conversions (yellow warning icons) that prevent index usage.
 - Watch for Sort and Hash Match spills to tempdb (memory grant issues).
 
-### Indexing Strategy
+### Indexing strategy
 
 **Index types in SQL Server:**
 
@@ -199,14 +193,14 @@ WHERE Status <> 'Cancelled';
 - Do not use functions on indexed columns in WHERE clauses (breaks SARGability).
 - Do not ignore index maintenance. Rebuild at >30% fragmentation, reorganize at >10%.
 
-### Statistics Management
+### Statistics management
 
 - Auto-update statistics is enabled by default. For large tables, also enable `AUTO_UPDATE_STATISTICS_ASYNC`.
 - After bulk loads, manually run `UPDATE STATISTICS dbo.TableName WITH FULLSCAN`.
 - Check statistics freshness: `DBCC SHOW_STATISTICS ('dbo.TableName', 'IX_IndexName')`.
 - Use `sp_updatestats` for database-wide statistics refresh.
 
-### Columnstore Indexes
+### Columnstore indexes
 
 - Use clustered columnstore for fact tables and analytical workloads (10x+ compression, batch mode execution).
 - Use nonclustered columnstore to add analytics capability to OLTP tables (real-time operational analytics).
@@ -214,15 +208,13 @@ WHERE Status <> 'Cancelled';
 - Avoid frequent singleton updates on columnstore tables; batch updates instead.
 - Combine with `PARTITION BY` on date ranges for efficient partition elimination.
 
-### Partitioning, Temporal Tables, JSON Support
+### Partitioning, temporal tables, JSON support
 
 See `references/features.md` for the partition function/scheme + partitioned-table DDL, system-versioned temporal-table DDL and history queries, and JSON (`JSON_VALUE`/`JSON_QUERY`/`OPENJSON`, computed-column indexing) examples.
 
----
-
 ## Security
 
-### Defense in Depth
+### Defense in depth
 
 | Layer | Feature | Purpose |
 |---|---|---|
@@ -235,14 +227,14 @@ See `references/features.md` for the partition function/scheme + partitioned-tab
 | Encryption in transit | TLS 1.2+ (enforced) | Protect network traffic |
 | Auditing | Azure SQL Auditing, Microsoft Defender | Compliance and threat detection |
 
-### Microsoft Entra ID Authentication
+### Microsoft Entra ID authentication
 
 - Always prefer Microsoft Entra ID over SQL authentication for production.
 - Set a Microsoft Entra admin on the logical server.
 - Use managed identities for application-to-database connections (no passwords to manage).
 - Use `Authentication=Active Directory Managed Identity` in connection strings.
 
-### Row-Level Security
+### Row-level security
 
 ```sql
 -- Create security predicate function
@@ -269,7 +261,7 @@ EXEC sp_set_session_context @key = N'TenantId', @value = 42;
 - Deterministic encryption allows equality comparisons; randomized provides stronger security.
 - Application must use a supported client driver (Microsoft.Data.SqlClient with `Column Encryption Setting=Enabled`).
 
-### Dynamic Data Masking
+### Dynamic data masking
 
 ```sql
 ALTER TABLE dbo.Customers
@@ -285,11 +277,9 @@ ALTER COLUMN CreditScore ADD MASKED WITH (FUNCTION = 'random(300, 850)');
 GRANT UNMASK ON dbo.Customers TO [DataAnalystRole];
 ```
 
----
+## High availability and disaster recovery
 
-## High Availability and Disaster Recovery
-
-### Built-in HA by Tier
+### Built-in HA by tier
 
 | Tier | HA Mechanism | RPO | RTO |
 |---|---|---|---|
@@ -297,14 +287,14 @@ GRANT UNMASK ON dbo.Customers TO [DataAnalystRole];
 | Business Critical | Always On AG (local replicas) | 0 | < 30 sec |
 | Hyperscale | Distributed architecture, instant snapshots | 0 | < 30 sec |
 
-### Active Geo-Replication
+### Active geo-replication
 
 - Up to 4 readable secondaries in any Azure region.
 - Asynchronous replication; some data loss possible on failover.
 - Use for read offloading and disaster recovery.
 - Connection string: use `ApplicationIntent=ReadOnly` to route to readable secondary.
 
-### Auto-Failover Groups
+### Auto-failover groups
 
 - Group multiple databases for coordinated failover.
 - Provides read-write and read-only listener endpoints that automatically redirect after failover.
@@ -316,18 +306,16 @@ Read-write: <fogname>.database.windows.net
 Read-only:  <fogname>.secondary.database.windows.net
 ```
 
-### Backup and Restore
+### Backup and restore
 
 - Automatic backups: full (weekly), differential (12-24 hours), log (5-10 minutes).
 - Retention: 7-35 days (configurable). Long-term retention (LTR) up to 10 years.
 - Point-in-time restore (PITR) to any second within retention window.
 - Geo-restore from geo-redundant backup storage for regional disaster recovery.
 
----
+## Monitoring and diagnostics
 
-## Monitoring and Diagnostics
-
-### Dynamic Management Views (DMVs)
+### Dynamic management views (DMVs)
 
 See `references/dmv-queries.md` for ready-to-run diagnostic queries: top resource-consuming queries, active sessions and blocking, index usage stats (find unused indexes), and missing index recommendations.
 
@@ -339,17 +327,15 @@ See `references/dmv-queries.md` for ready-to-run diagnostic queries: top resourc
 - Force a known-good plan: `EXEC sp_query_store_force_plan @query_id = 42, @plan_id = 7;`
 - Configure retention and capture mode in database settings.
 
-### Azure Monitor and Alerts
+### Azure Monitor and alerts
 
 - Configure **Diagnostic Settings** to send metrics/logs to Log Analytics, Event Hubs, or Storage.
 - Key metrics to alert on: DTU/CPU percentage >80%, storage >85%, deadlocks, failed connections, long-running queries.
 - Use **Intelligent Insights** (preview) for automatic performance issue detection (regressions, resource limits).
 
----
-
 ## Migrations
 
-### Migration Approaches
+### Migration approaches
 
 | Tool | Best For | Notes |
 |---|---|---|
@@ -360,14 +346,14 @@ See `references/dmv-queries.md` for ready-to-run diagnostic queries: top resourc
 | EF Core Migrations | Code-first .NET apps | Version-controlled schema changes |
 | Flyway / Liquibase | SQL-first migrations | Cross-platform support |
 
-### Zero-Downtime Migration Strategy (Expand-Contract)
+### Zero-downtime migration strategy (expand-contract)
 
 1. **Expand**: Add new columns/tables as nullable. Deploy code that writes to both old and new.
 2. **Migrate data**: Backfill in batches to avoid locking.
 3. **Switch**: Deploy code that reads from new schema only.
 4. **Contract**: Drop old columns/tables after validation.
 
-### Batch Data Migration Pattern (T-SQL)
+### Batch data migration pattern (T-SQL)
 
 ```sql
 DECLARE @BatchSize INT = 10000;
@@ -403,15 +389,11 @@ services.AddDbContext<AppDbContext>(options =>
     }));
 ```
 
----
-
-## Infrastructure as Code
+## Infrastructure as code
 
 Prefer Bicep for Azure-native provisioning; Terraform for multi-cloud estates. See `references/iac.md` for Bicep and Terraform (`azurerm_mssql_server` + `azurerm_mssql_database`) templates: server + database, with Microsoft Entra-only authentication, public network access disabled, and TLS 1.2 minimum enforced.
 
----
-
-## Cost Optimization
+## Cost optimization
 
 ### Strategies
 
@@ -424,9 +406,7 @@ Prefer Bicep for Azure-native provisioning; Terraform for multi-cloud estates. S
 - **Archive old data**: Use temporal tables with history table on cheaper storage, or partition and archive to Azure Storage.
 - **Index maintenance**: Remove unused indexes (they consume storage and slow writes). Query `sys.dm_db_index_usage_stats`.
 
----
-
-## Common Anti-Patterns
+## Common anti-patterns
 
 | Anti-Pattern | Problem | Fix |
 |---|---|---|
@@ -441,11 +421,9 @@ Prefer Bicep for Azure-native provisioning; Terraform for multi-cloud estates. S
 | Not using Query Store | Blind to plan regressions | Enable and review regularly |
 | Hardcoded connection strings | Security risk, no failover | Use Key Vault, managed identity, failover group endpoints |
 
----
+## Production checklist
 
-## Production Checklist
-
-### Pre-Deployment
+### Pre-deployment
 
 - [ ] Microsoft Entra admin configured on logical server; Microsoft Entra-only authentication enabled unless a client needs SQL logins
 - [ ] Managed identity enabled for application connections
@@ -458,7 +436,7 @@ Prefer Bicep for Azure-native provisioning; Terraform for multi-cloud estates. S
 - [ ] Connection retry logic implemented in application (transient fault handling)
 - [ ] Elastic pool or appropriate SKU sized based on workload testing
 
-### Ongoing Operations
+### Ongoing operations
 
 - [ ] Monitor DTU/vCore usage, storage growth, and deadlocks via Azure Monitor alerts
 - [ ] Review Query Store for regressed queries weekly

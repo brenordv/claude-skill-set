@@ -1,4 +1,4 @@
-## Vault (persistent notes)
+# Vault (persistent notes)
 
 There is a personal, cross-conversation file vault registered as the `vault` MCP server. Its own tool
 instructions load each session; this file is the standing directive on *when* to reach for it.

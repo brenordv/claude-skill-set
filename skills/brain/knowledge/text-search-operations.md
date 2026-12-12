@@ -1,4 +1,4 @@
-## Text search and inspection
+# Text search and inspection
 
 There is a read-only, root-confined text-search MCP server registered as `text-search`. Its tools list,
 grep, read, and inspect text files, and pluck values out of JSON documents, under one configured **base

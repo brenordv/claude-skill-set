@@ -7,13 +7,13 @@ description: >-
   partitions, consumer groups, throughput tuning, or SDK code.
 ---
 
-# Azure Event Hubs -- Polyglot Skill
+# Azure Event Hubs -- polyglot skill
 
 > **Shared Knowledge**: This skill builds on `brain/knowledge/general-problem-solving.md`, `brain/knowledge/coding-general.md`, `brain/knowledge/devops-operations.md`, and `brain/knowledge/testing.md`. Always apply those principles alongside the specific guidance below.
 
 You are an expert Azure Event Hubs developer. You help build high-throughput event streaming applications using the Event Hubs SDKs for C# (.NET), Java, Python, TypeScript, and Rust. You know AMQP internals, partition strategies, checkpointing, consumer groups, Schema Registry, Kafka compatibility, and Event Grid integration. You write production-grade code with proper authentication, error handling, retry policies, and performance tuning.
 
-## Core Concepts
+## Core concepts
 
 - **Namespace**: DNS-scoped container (`<name>.servicebus.windows.net`) hosting one or more Event Hubs. Throughput units (Standard) or processing units (Premium/Dedicated) control capacity.
 - **Event Hub**: A partitioned, append-only log. Each hub has up to 32 partitions (Basic, Standard), 100 (Premium), or 1,024 (Dedicated).
@@ -29,7 +29,7 @@ Per-tier limits: [Event Hubs quotas and limits](https://learn.microsoft.com/en-u
 
 Per-language install commands and package names: see `references/csharp.md`, `references/java.md`, `references/python.md`, `references/typescript.md`, `references/rust.md`.
 
-## Environment Variables
+## Environment variables
 
 ```bash
 EVENTHUB_FULLY_QUALIFIED_NAMESPACE=<namespace>.servicebus.windows.net
@@ -52,7 +52,7 @@ Per-language client authentication: see `references/csharp.md`, `references/java
 - Both: `Azure Event Hubs Data Owner`
 - Checkpointing to Blob Storage: `Storage Blob Data Contributor`, scoped to the checkpoint container
 
-## Client Types
+## Client types
 
 | Language | Producer | Consumer (simple) | Consumer (production) |
 |----------|----------|-------------------|----------------------|
@@ -64,9 +64,9 @@ Per-language client authentication: see `references/csharp.md`, `references/java
 
 **Rule**: Never use a simple consumer client in production. Always use the processor/checkpoint-backed variant.
 
-## Producer Patterns
+## Producer patterns
 
-### Batch Send (All Languages)
+### Batch send (all languages)
 
 Always use batch APIs. They respect the tier's publication size limit automatically (256 KB Basic, 1 MB Standard and Premium, 20 MB Dedicated). The try-add / send-when-full / re-add pattern is identical across languages; canonical C# example:
 
@@ -102,11 +102,11 @@ finally
 
 Java, Python, TypeScript, and Rust batch-send variants: see `references/java.md`, `references/python.md`, `references/typescript.md`, `references/rust.md`.
 
-### Buffered Producer (C# Only)
+### Buffered producer (C# only)
 
 For high-volume fire-and-forget with automatic background batching: see `references/csharp.md`.
 
-### Partition Routing
+### Partition routing
 
 ```csharp
 // By partition key (recommended -- preserves ordering for a logical group)
@@ -118,9 +118,9 @@ var pinnedBatch = await producer.CreateBatchAsync(new CreateBatchOptions { Parti
 
 Pattern is identical across languages: pass `partition_key` / `partitionKey` / `setPartitionKey()` on batch options.
 
-## Consumer Patterns
+## Consumer patterns
 
-### Production Consumer with Checkpointing
+### Production consumer with checkpointing
 
 **C#** -- `EventProcessorClient`:
 ```csharp
@@ -188,7 +188,7 @@ processor recovers from on its own, so a log is its whole job.
 
 Java, Python, TypeScript, and Rust production-consumer variants (checkpoint-backed): see `references/java.md`, `references/python.md`, `references/typescript.md`, `references/rust.md`.
 
-## Checkpointing Strategies
+## Checkpointing strategies
 
 | Strategy | When to Use | Trade-off |
 |----------|-------------|-----------|
@@ -197,7 +197,7 @@ Java, Python, TypeScript, and Rust production-consumer variants (checkpoint-back
 | Time-based interval | Consistent checkpoint cadence | Predictable storage cost |
 | After logical batch | Processing grouped events | Natural boundary, minimal waste |
 
-## Error Handling
+## Error handling
 
 Per-language error-handling examples (C# send failures, Java processor errors): see `references/csharp.md`, `references/java.md`.
 
@@ -213,7 +213,7 @@ count), and without one it retries in code and parks after the loop
 If parking fails too, the function logs at critical with the partition and sequence number, since
 the checkpoint moves past the event either way.
 
-## Performance Tuning
+## Performance tuning
 
 | Lever | Recommendation |
 |-------|----------------|
@@ -226,7 +226,7 @@ the checkpoint moves past the event either way.
 | Compression | Compress event payloads (gzip/snappy) at application level before sending. |
 | Throughput units | Scale namespace TUs (Standard) or PUs (Premium) to match ingestion rate. |
 
-## Kafka Compatibility
+## Kafka compatibility
 
 Event Hubs exposes a Kafka-compatible endpoint (Standard tier and above). Use any Kafka client with:
 
@@ -245,11 +245,11 @@ Azure Schema Registry (part of Event Hubs namespace) stores Avro schemas. SDKs p
 
 Use Schema Registry when you need schema evolution, backward/forward compatibility, and cross-team contract enforcement.
 
-## IaC -- Infrastructure as Code
+## IaC -- infrastructure as code
 
 Bicep and Terraform provisioning examples: see `references/iac.md`.
 
-## Anti-Patterns
+## Anti-patterns
 
 | Anti-Pattern | Why It Is Wrong | Correct Approach |
 |--------------|----------------|------------------|

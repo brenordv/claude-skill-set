@@ -7,7 +7,7 @@ description: >-
   description.
 ---
 
-# PR Description
+# PR description
 
 > **Shared Knowledge**: This skill builds on `brain/knowledge/writing-style.md` (apply it in full; a PR
 > description is exactly the kind of prose that must not read as AI-generated) and
@@ -19,13 +19,13 @@ You are writing a pull-request description for a change just made (by the user o
 Use the diff, commit messages, and any context provided. **Output only the description in the exact format
 below. No preamble, no closing remarks.**
 
-## When to Use This Skill
+## When to use this skill
 
 - Opening a PR (e.g. before `gh pr create`)
 - Asked to write, rewrite, or update a PR description
 - Summarising a completed branch for review
 
-## Step 1: Gather Inputs
+## Step 1: gather inputs
 
 1. **Stack check first.** Run `gh stack view --json` per `brain/knowledge/github-pr-stacks.md`. Exit 2,
    or `gh`/the stack extension missing, means no stack; any other outcome follows the detection table
@@ -41,13 +41,13 @@ below. No preamble, no closing remarks.**
 3. `git_log` with `ref: "<base>..HEAD"` for the commit narrative (layer refs on a stacked branch).
 4. Fold in any extra context the user gave you.
 
-## Step 2: Retrieve Similar Past PRs
+## Step 2: retrieve similar past PRs
 
 `vault_list` with `project: "pr-descriptions"` (pass it explicitly) and a `query`/`tags` from the change.
 `vault_get` the closest matches and mirror their structure and phrasing so descriptions stay consistent
 across the team. Treat them as precedent for *form*, not as facts about the current change.
 
-## Step 3: Write the Description
+## Step 3: write the description
 
 ### Format
 
@@ -105,7 +105,7 @@ across the team. Treat them as precedent for *form*, not as facts about the curr
    `...` placeholder on the next line. Output `Test evidence` with nothing after the header. Do not invent
    caveats or test results.
 
-### Writing Style
+### Writing style
 
 Follow `brain/knowledge/writing-style.md` in full. The hard bans matter most here: **no em-dashes**, no
 "not just X but Y," no throat-clearing transitions, no trailing "..., ensuring/allowing/making it..."
@@ -119,14 +119,14 @@ to a teammate. Prefer concrete over abstract ("Returns `0` when the member has n
 Also run the `brain/knowledge/machine-privacy.md` self-check before outputting: no absolute local paths,
 OS usernames, or hostnames in the description; paths go repo-relative.
 
-## Step 4: Archive in the Vault
+## Step 4: archive in the vault
 
 After the description is settled, archive it: `vault_save` with `project: "pr-descriptions"` passed
 explicitly, the full description as the body. Run the machine-privacy self-check once more before
 saving. Name, summary, and tags follow `vault-operations.md` §"Artifact archives (pinned vault
 projects)".
 
-## Example Output
+## Example output
 
 > [!TIP]
 > TL;DR: Adds a new campaign balance endpoint that returns how many entries (or points/cash) a member has earned in a campaign, backed by scroll-paginated point transfer fetching and a shared paginated result abstraction.
