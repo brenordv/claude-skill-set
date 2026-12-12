@@ -8,7 +8,7 @@ source_dir="/path/to/source"
 destination_dir="/path/to/destination"
 
 # Synchronize directories using rsync
-rsync -avz --delete "$source_dir/" "$destination_dir/"
+rsync -avz --delete -- "$source_dir/" "$destination_dir/"
 echo "Directories synchronized successfully."
 ```
 

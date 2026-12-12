@@ -177,6 +177,18 @@ For every changed file, evaluate it across the review dimensions defined in `bra
   `brain/knowledge/project-expectations.md` ⛔ Hard Rule 6 keeps in stays a finding at its usual
   severity, and so do correctness, data safety for what the project writes, and this skill set's
   Hard Rules. A question never sets the Overall assessment.
+- [ ] **Observability criticals from the plan are settled.** The plan's notes, at the Stage 1
+  version, list each problem the `observability-engineer` skill rated critical, with its fix or
+  its open reason (`brain/knowledge/task-workflows.md` Stage 1, "Consolidate"). One listed with a
+  fix the diff doesn't make is an Important finding whose fix is a change to the diff; a record
+  the author added later doesn't settle it. One listed as open, with one of the two reasons
+  Stage 1 allows (outside the ask, the user's decision), is an Important finding marked
+  `for the user`: it starts no cycle and goes to the handoff. One listed as open for any other
+  reason is treated as listed with a fix. A problem that is also a security finding, a verify
+  mismatch, or a red test keeps that check's severity and handling; its open record settles
+  this item only. This review rates nothing as critical or follow-up: a reliability or
+  observability problem it finds in the diff is classified on its own scale. The item is `n/a`
+  when the review has no plan note (a lightweight task, or a review outside a workflow).
 - [ ] Consistent style with the rest of the codebase
 - [ ] Dependencies added are justified and pinned. Each one the diff adds or upgrades is at the
   latest stable version compatible with the project, or the handoff says why not
@@ -427,8 +439,8 @@ and no Critical does, APPROVED otherwise. Inside a workflow, a Critical finding 
 cycle, and an Important one does when its fix is a change to the diff or to the author's records
 (`brain/knowledge/task-workflows.md` Stage 2). Mark an Important finding no diff change can close as
 `for the user`: a privacy hit on an unchanged line, a path-check hit, a justified weakening of a
-security-control test, an `unverified` test change, a security fix-or-accept question. Those start
-no cycle and go to the handoff.
+security-control test, an `unverified` test change, a security fix-or-accept question, an
+observability critical recorded as open. Those start no cycle and go to the handoff.
 
 ---
 

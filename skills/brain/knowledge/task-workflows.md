@@ -195,6 +195,16 @@ run turns autonomous (`project-expectations.md` ⛔ Hard Rule 2).
    is dropped and listed once in that out-of-model list; one resting on something they don't
    settle becomes an expectation question in the plan's notes (`project-expectations.md` ⛔ Hard
    Rules 4 and 5).
+   The observability lens rates each problem it reports critical or follow-up
+   (`observability-engineer` ⛔ Hard Rule); consolidation takes the rating from the lens's output
+   and never sets one. A critical one is blocking: the revision adds its fix to the plan. When the
+   fix is outside the ask, or needs a decision only the user can make, the revision records it as
+   open with that reason, and it is raised at handoff. The plan's notes list every critical with
+   its fix or its open reason. A follow-up is a suggestion, listed in the plan's notes for later.
+   Neither rating changes the class of a security finding or of another lens's finding, and the
+   open record settles the observability rating only: a problem that is also a security finding,
+   or that another lens rated blocking, is resolved as that rule says
+   (`brain/knowledge/security.md` ⛔ Hard Rules 6 and 7), whatever is recorded here.
 
    **Scope-vs-hardening tiebreak.** When the `delivery-lead`'s scope-trimming collides with an additive
    lens (security, observability, a language rule), correctness, data-safety, and in-model security

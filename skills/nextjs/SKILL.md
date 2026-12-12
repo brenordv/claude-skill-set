@@ -114,6 +114,7 @@ const data = await fetch(url, { next: { revalidate: 3600 } })
 const data = await fetch(url, { cache: 'no-store' })
 
 // Tag-based (invalidate via revalidateTag)
+// Cache shared data only; per-user data uses cache: 'no-store'
 const data = await fetch(url, { cache: 'force-cache', next: { tags: ['products'] } })
 ```
 
