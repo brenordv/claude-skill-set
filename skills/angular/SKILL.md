@@ -100,7 +100,7 @@ export class ContainerComponent {
 | Local component state | Preferred          | Overkill                          |
 | Derived/computed      | `computed()`       | `combineLatest`                   |
 | Side effects          | `effect()`         | `tap`                             |
-| HTTP requests         | No                 | HttpClient returns Observable     |
+| HTTP requests         | Reads, with `httpResource` | HttpClient returns Observable     |
 | Event streams         | No                 | `fromEvent`, operators            |
 | Complex async flows   | No                 | `switchMap`, `mergeMap`           |
 | Debounce/throttle     | No                 | `debounceTime`                    |
@@ -326,7 +326,7 @@ bootstrapApplication(AppComponent, {
 });
 ```
 
-All components must use `ChangeDetectionStrategy.OnPush` and Signals for state. Signal updates automatically trigger change detection without zone.js.
+In a zoneless app this skill sets `ChangeDetectionStrategy.OnPush` on every component (§11) and keeps state in Signals. Angular recommends OnPush for zoneless and does not require it ([zoneless guide](https://angular.dev/guide/zoneless)). Signal updates trigger change detection without zone.js.
 
 ---
 
@@ -379,8 +379,11 @@ Avoid refetching on the client data already fetched during server rendering. See
 Small app, simple state       -> Signal services
 Medium app, moderate state    -> Component stores / NgRx SignalStore
 Large app, complex flows      -> NgRx Store (actions, effects, devtools)
-Heavy server interaction      -> NgRx Query + Signal services
+Heavy server interaction      -> TanStack Query + Signal services
+Simple reads over HTTP        -> httpResource
 ```
+
+TanStack Query caches server state. Its Angular adapter is `@tanstack/angular-query`, the stable package that replaces `@tanstack/angular-query-experimental`, and it needs Angular 20.1 or newer ([installation](https://tanstack.com/query/latest/docs/framework/angular/installation), [migration guide](https://tanstack.com/query/latest/docs/framework/angular/guides/migrating-from-experimental)). `httpResource` is stable since v22.0 and arrived as experimental in 19.2.0 ([API](https://angular.dev/api/common/http/httpResource)). It is for reads; send a POST or PUT through `HttpClient` ([guide](https://angular.dev/guide/http/http-resource)).
 
 See `references/state-management.md` for full examples: Signal Service, NgRx SignalStore, NgRx Store (actions/reducer/effects), and bridging Signals with RxJS.
 

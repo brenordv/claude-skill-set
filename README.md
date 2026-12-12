@@ -329,7 +329,7 @@ threat-model rules. Full rules in `skills/brain/knowledge/project-expectations.m
 | `nextjs`                       | Next.js App Router: Server/Client Components, Server Actions, deployment                                                                                                |
 | `game-developer`               | Game design and system architecture, applied before any game code is written                                                                                            |
 | `godot`                        | Godot 4.6.1: GDScript/C#, scenes and nodes, physics, shaders, export                                                                                                    |
-| `unity`                        | Unity 6.3: C#, ECS/DOTS, URP/HDRP, Netcode for GameObjects                                                                                                              |
+| `unity`                        | Unity 6.x: C#, ECS/DOTS, URP/HDRP, Netcode for GameObjects                                                                                                              |
 | `unreal-engine`                | Unreal 5.7: C++/Blueprints, Nanite, Lumen, GAS, replication                                                                                                             |
 | `postgres`                     | PostgreSQL 16+: schema, indexing, query optimization, partitioning, replication                                                                                         |
 | `azure-sql-server`             | Azure SQL: T-SQL optimization, security, HA, migrations, IaC                                                                                                            |

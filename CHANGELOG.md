@@ -1,5 +1,66 @@
 # Changelog
 
+## v31
+- Text corrections in nine skills, each one a decision the owner made on a row or question held
+  from earlier layers. No sample was compiled, deployed, or run: not the Bicep template, the
+  Gauntlet commands, or any Angular test. The facts were read from the pages linked in the
+  changed lines and listed at the end.
+- `angular`: OnPush on every component reads as this skill's rule, with Angular's own position
+  (recommended for zoneless, not required) beside it. The state management selection list
+  recommends TanStack Query where it named NgRx Query, and `httpResource` for simple reads, each
+  with the Angular version it needs; the Signals vs RxJS table's HTTP row names `httpResource`
+  too. The skill's "v17+" floor is unchanged. The testing guide gains the Vitest and
+  `ng test` test-weakening tells and a section on change detection and fake timers without
+  zone.js. Its two fixture samples still call `fixture.detectChanges()`, which works on both
+  TestBed modes.
+- `azure-sql-server`: the Bicep sample uses API version `2025-01-01`, and its note says that only
+  the `azureADOnlyAuthentication` flag is limited to server creation. The migration table names
+  Azure Migrate and SQL Server enabled by Azure Arc where it named Data Migration Assistant,
+  retired July 16, 2025. The Azure SQL Analytics line is gone, and Intelligent Insights is
+  marked as preview.
+- `azure-eventhub`: partition, retention, consumer group, and publication size limits are given
+  per tier with a link to the quotas page, and the role list names the storage role a
+  checkpoint store needs.
+- `postgres`: the Aurora line describes the shared cluster volume and failover; the throughput
+  multiple is gone.
+- `unreal-engine`: the asset naming table follows Epic's page (`AS_`, `FXS_`, `E_`, `BI_`), drops
+  the Widget `W`, Sound Cue, and MetaSound rows Epic does not list, and marks `DA_` as this
+  skill's own. The Gauntlet block shows the three `RunUnreal` forms Epic documents, and the
+  test-weakening tell names `-runtest` and the `-test` node. Left as
+  written because no page that loaded settles them: `TestNotNull` and `TestTrue` in the
+  functional test sample, `UChaosDestructionComponent`, and the latent command names `FLoadMap`,
+  `FWaitForMapToLoad`, and `FCapturePerformanceStats`.
+- `unity`: "Unity 6.x" in the skill body and the README table, matching the skill's description.
+- `linux-shell-scripting`, `observability-engineer`: one sentence removed from each (the
+  penetration testing framing; "You cannot access metrics, logs, or tracing data").
+- `windows-powershell-scripting`: the `ConvertTo-Json` rule says Windows PowerShell 5.1 flattens
+  past the default depth with no warning, from a run of `ConvertTo-Json -Depth 2` on 5.1.
+- Sources, each opened 2026-12-12: https://angular.dev/guide/zoneless,
+  https://angular.dev/api/common/http/httpResource,
+  https://angular.dev/guide/testing/components-scenarios,
+  https://angular.dev/guide/testing/utility-apis,
+  https://angular.dev/guide/testing/migrating-to-vitest, https://angular.dev/cli/test,
+  https://tanstack.com/query/latest/docs/framework/angular/installation,
+  https://vitest.dev/guide/cli, https://vitest.dev/api/test,
+  https://learn.microsoft.com/en-us/azure/templates/microsoft.sql/2025-01-01/servers,
+  https://learn.microsoft.com/en-us/sql/dma/dma-overview,
+  https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-quotas,
+  https://learn.microsoft.com/en-us/dotnet/api/overview/azure/messaging.eventhubs.processor-readme,
+  https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.html,
+  https://dev.epicgames.com/documentation/en-us/unreal-engine/recommended-asset-naming-conventions-in-unreal-engine-projects,
+  https://dev.epicgames.com/documentation/en-us/unreal-engine/running-gauntlet-tests-in-unreal-engine,
+  https://tanstack.com/query/latest/docs/framework/angular/guides/migrating-from-experimental,
+  https://angular.dev/guide/http/http-resource,
+  https://angular.dev/api/core/testing/ComponentFixture,
+  https://vitest.dev/api/describe, https://vitest.dev/guide/snapshot,
+  https://vitest.dev/config/coverage, https://vitest.dev/guide/coverage,
+  https://vitest.dev/guide/test-context, https://vitest.dev/config/retry,
+  https://github.com/angular/angular/releases/tag/19.2.0,
+  https://learn.microsoft.com/en-us/azure/templates/microsoft.sql/2025-01-01/servers/azureadonlyauthentications,
+  https://learn.microsoft.com/en-us/azure/azure-sql/database/intelligent-insights-overview,
+  https://learn.microsoft.com/en-us/data-migration/sql-server/overview,
+  https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine.
+
 ## v30
 - The repo lint rejects hidden characters, and the eval runner escapes its error line. The `.sh`
   lint was run in Git Bash and on Ubuntu 26.04 under WSL against a scratch git repository holding

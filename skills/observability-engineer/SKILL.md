@@ -47,7 +47,6 @@ a follow-up.
 ## Do not use this skill when
 
 - You only need a single ad-hoc dashboard
-- You cannot access metrics, logs, or tracing data
 - You need application feature development instead of observability
 
 ## Instructions
