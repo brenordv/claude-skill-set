@@ -188,7 +188,8 @@ For every changed file, evaluate it across the review dimensions defined in `bra
   mismatch, or a red test keeps that check's severity and handling; its open record settles
   this item only. This review rates nothing as critical or follow-up: a reliability or
   observability problem it finds in the diff is classified on its own scale. The item is `n/a`
-  when the review has no plan note (a lightweight task, or a review outside a workflow).
+  when the review has no plan note (a lightweight task, or a review outside a workflow). When the
+  plan note lists none, the item passes: say so in Notes.
 - [ ] Consistent style with the rest of the codebase
 - [ ] Dependencies added are justified and pinned. Each one the diff adds or upgrades is at the
   latest stable version compatible with the project, or the handoff says why not

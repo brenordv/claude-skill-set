@@ -1,5 +1,38 @@
 # Changelog
 
+## v29
+- Two shell templates trade a comment for a check, the eval runner escapes what it prints from a
+  run's result, and five lines of rule and sample text change. Both edited templates were run on
+  Ubuntu 26.04 under WSL (GNU tar 1.35, apt 3.2.1) on scratch copies: the backup template
+  against the real `tar`, the package template with `sudo` stubbed, and the `apt-get` forms the
+  check names in simulation (`apt-get -s`). Not run: macOS bash 3.2, bsdtar, a Next.js build, and
+  the eval cases against a model.
+- `linux-shell-scripting`: the directory backup template exits with an `[ERROR]` line on stderr
+  unless `backup_dir` starts with a slash, because GNU tar reads an archive name with a colon
+  before its first slash as `host:file`. That refuses a drive-letter path, a relative folder, and
+  an empty value. The package template checks every entry before the first install and exits
+  the same way on one that ends in a dash or starts with `/`, `./`, or `../`, which `apt-get`
+  reads as a removal or as a file. `name/release`, `name=version`, and names ending in `+` pass.
+- `linux-shell-scripting`: v27's `--` on the backup template's `tar` line was run on the real GNU
+  tar, with a plain source folder and with one whose name starts with a dash.
+- `evals`: a check's observed value shows a non-printable character from `result.json` as its
+  escape (`\x1b` for the escape character), so a result cannot move the cursor or reorder a line
+  in `grade` or `summary` output. Printable text is unchanged, and the verdict is still computed
+  from the raw value. `summary` escapes every line it prints the same way, so a label or case
+  name from a run's stamp cannot do it either.
+- `nextjs`: the static and ISR `fetch` samples carry the same line as the tag-based one: cache
+  shared data only; per-user data uses `cache: 'no-store'`.
+- `branch-review`: the Step 4 item on observability criticals passes when the plan note lists
+  none, and the review says so in Notes.
+- `task-workflows.md`: the Stage 1 panel's observability line says the lens rates each problem
+  it reports critical or follow-up.
+- `csharp`: the canonical `.editorconfig` is used as it is, and work in a project never modifies
+  it or the project's copy of it.
+- Sources a shipped line rests on, each opened 2026-12-12:
+  https://docs.python.org/3/library/stdtypes.html#str.isprintable,
+  https://docs.python.org/3/library/functions.html#repr.
+  The `tar` and `apt-get` behavior rests on the pages listed under v28 and on the runs above.
+
 ## v28
 - The rating rule from v27 gets its place in the plan and in the review, an eval case, and edits
   to four sample files. No sample was compiled or deployed. The two edited `rsync` templates

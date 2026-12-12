@@ -4,9 +4,15 @@
 ```bash
 #!/bin/bash
 set -euo pipefail
-# Plain package names only: apt-get reads "name-" as a request to remove name, and an entry that
-# starts with "/", "./", or "../" as a file to install.
 packages=("vim" "htop" "curl" "wget" "git")
+
+# apt-get reads "name-" as a request to remove name, and an entry that starts with "/", "./", or
+# "../" as a file to install.
+for package in "${packages[@]}"; do
+    case "$package" in
+        /* | ./* | ../* | *-) echo "[ERROR] Not a plain package name: '$package'" >&2; exit 1 ;;
+    esac
+done
 
 echo "Installing packages..."
 

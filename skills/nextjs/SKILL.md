@@ -105,9 +105,11 @@ See `references/routing.md` for parallel-routes and intercepting-routes (modal p
 
 ```tsx
 // Static (cached; the default in Next.js 14, opt in from 15)
+// Cache shared data only; per-user data uses cache: 'no-store'
 const data = await fetch(url, { cache: 'force-cache' })
 
 // ISR (revalidate after N seconds)
+// Cache shared data only; per-user data uses cache: 'no-store'
 const data = await fetch(url, { next: { revalidate: 3600 } })
 
 // Dynamic (every request, no cache)
