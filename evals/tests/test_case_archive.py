@@ -174,6 +174,14 @@ def test_parse_case_valid_file_returns_case_with_joined_prompt() -> None:
     )
 
 
+def test_parse_case_problems_list_returns_check_naming_it() -> None:
+    check = {**DEFAULT_CHECKS[0], "list": "problems"}
+
+    case = parse_case(valid_case(checks=[check]), "sample.json")
+
+    assert case.checks[0].list_name == "problems"
+
+
 def test_parse_case_not_json_raises() -> None:
     with pytest.raises(EvalError, match="not valid JSON"):
         parse_case(b"{not json", "sample.json")
