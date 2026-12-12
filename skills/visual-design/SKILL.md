@@ -12,7 +12,7 @@ description: >-
   data-visualization color semantics, defer to the dataviz skill.
 ---
 
-# Visual Design
+# Visual design
 
 > **Shared knowledge**: builds on `brain/knowledge/general-problem-solving.md` and
 > `brain/knowledge/writing-style.md` for any prose it produces.

@@ -1,6 +1,6 @@
 # Azure SQL: Partitioning, Temporal Tables, JSON
 
-Companion to `azure-sql-server/SKILL.md` (Query Optimization).
+Companion to `azure-sql-server/SKILL.md` (Query optimization).
 
 ## Partitioning
 

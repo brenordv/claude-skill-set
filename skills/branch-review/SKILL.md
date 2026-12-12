@@ -7,7 +7,7 @@ description: >-
   standards. Use after completing work or before merging.
 ---
 
-# Branch Review
+# Branch review
 
 > **Shared Knowledge**: This skill builds on `brain/knowledge/code-review.md`, `brain/knowledge/coding-general.md`, `brain/knowledge/writing-style.md`, and `brain/knowledge/machine-privacy.md`. Apply the first two when evaluating changes; writing-style applies both to prose in the diff (Step 4) and to the review write-up itself. All git inspection goes through the `git-ops` MCP per `brain/knowledge/git-readonly-operations.md`; never shell git. Stack detection and layer rules come from `brain/knowledge/github-pr-stacks.md`: a branch that is part of a PR stack is reviewed layer by layer, never as one flat diff. A security finding raised in a review follows the threat-model rules in `brain/knowledge/security.md` ⛔ Hard Rules, and every finding is measured against the project's expectations per `brain/knowledge/project-expectations.md` ⛔ Hard Rules.
 
@@ -15,7 +15,7 @@ description: >-
 
 Review the work done in the current branch by comparing it against the base branch (main/master). Produce actionable, prioritized feedback covering all changed files regardless of language.
 
-## When to Use This Skill
+## When to use this skill
 
 - After completing implementation work, before handing off
 - On every change whose diff isn't proven all prose, however small: the diff decides whether a
@@ -25,17 +25,15 @@ Review the work done in the current branch by comparing it against the base bran
 - When asked to review current changes
 - As a quality gate before merging
 
-## Do Not Use This Skill When
+## Do not use this skill when
 
 - There are no changes to review (no diff)
 - The user wants a full codebase audit (not scoped to branch changes)
 - The task is writing code, not reviewing it
 
----
+## Review process
 
-## Review Process
-
-### Step 1: Scope the Review
+### Step 1: scope the review
 
 1. **Stack check first.** Run `gh stack view --json` per `brain/knowledge/github-pr-stacks.md`.
    Exit 0 means the current branch is part of a PR stack: scope per layer as described below.
@@ -83,7 +81,7 @@ still runs once for the whole stack. A review runs no `gh stack` command other t
 never creates or restructures a stack; stack writes are a separate act the user asks for
 (`github-pr-stacks.md` ⛔ Hard Rules).
 
-### Step 1b: Re-run the Verify Gate
+### Step 1b: re-run the verify gate
 
 The author's "lint clean, tests pass" is a claim until someone else reproduces it. Before reading
 any changed file and before dispatching any lens, run the gate yourself and compare. (Reading the
@@ -136,7 +134,7 @@ test-integrity lens compares the baseline with your figures, not the author's, s
 A `not re-run` row doesn't limit the outcome by itself; it marks that result as the author's
 word only, and the handoff repeats that.
 
-### Step 2: Detect Language Context
+### Step 2: detect language context
 
 Based on file extensions in the diff, apply the corresponding skill's standards:
 
@@ -154,11 +152,11 @@ Based on file extensions in the diff, apply the corresponding skill's standards:
 | `.ps1`, `.psm1` | windows-powershell-scripting |
 | Mixed / other | coding-general.md only |
 
-### Step 3: Review Each File
+### Step 3: review each file
 
 For every changed file, evaluate it across the review dimensions defined in `brain/knowledge/code-review.md` §2 (Correctness, Security, Performance, Maintainability, Testing), applying the language-specific standards routed in Step 2. Run each file against the concrete checklist in `brain/knowledge/review-heuristics.md`, and check the lessons vault (`vault_list` with `project: "lessons"`, topic tags from the diff) for any prior gotcha the change might reproduce.
 
-### Step 4: Check Cross-Cutting Concerns
+### Step 4: check cross-cutting concerns
 
 - [ ] No unrelated changes mixed in (minimal diff principle)
 - [ ] No dead code introduced without justification
@@ -352,22 +350,20 @@ For every changed file, evaluate it across the review dimensions defined in `bra
   in the Summary. The trigger is what the diff touches, never its size; a flag added to make a
   symptom stop is the first case to check.
 
-### Step 5: Produce Feedback
+### Step 5: produce feedback
 
 Consolidate the findings from Steps 3 and 4: de-duplicate overlapping ones, classify each per the
-Severity Classification section below, and verify every `file:line` anchor actually points at the code
-the finding quotes. Then emit the review using the Output Format below; the format block is the single
+Severity classification section below, and verify every `file:line` anchor actually points at the code
+the finding quotes. Then emit the review using the Output format below; the format block is the single
 source of truth for the shape, so don't restate structure here.
 
-### Step 6: Archive the Review
+### Step 6: archive the review
 
 Once the review is complete, archive it: `vault_save` with `project: "code-reviews"` passed explicitly, the
 full review as the body. Name, summary (carry the overall assessment), and tags follow
 `brain/knowledge/vault-operations.md` §"Artifact archives (pinned vault projects)".
 
----
-
-## Output Format
+## Output format
 
 ```markdown
 # Branch Review
@@ -429,9 +425,7 @@ For a stacked branch, open with a stack summary (the layers bottom-up, each with
 and verdict), then produce one full review block per layer in that order, titled with the layer's
 branch and PR.
 
----
-
-## Severity Classification
+## Severity classification
 
 Classify each finding as Critical (must fix before merge), Important (should fix), or Suggestion
 (optional), in the structure of `brain/knowledge/code-review.md` §4, and set the overall assessment
@@ -443,9 +437,7 @@ cycle, and an Important one does when its fix is a change to the diff or to the 
 security-control test, an `unverified` test change, a security fix-or-accept question, an
 observability critical recorded as open. Those start no cycle and go to the handoff.
 
----
-
-## Review Principles
+## Review principles
 
 - **Review the diff, not the whole file**: Focus on what changed. Don't flag pre-existing issues unless they're security-critical. What changed includes what was removed: a deleted test or a loosened assertion shows in the diff's minus lines, and the test-integrity lens reads those as closely as the plus lines. The one standing exception is the `state-machine-auditor` sanity pass, which reports pre-existing flaws in the machine a change touches as Notes.
 - **One concern per finding**: Keep feedback atomic and addressable.

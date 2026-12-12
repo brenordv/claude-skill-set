@@ -1,5 +1,29 @@
 # Changelog
 
+## v32
+- A restyle of the `SKILL.md` files to the repo's own writing rule: headings in sentence case, no
+  thematic breaks between sections. Letter case and separators only; no rule sentence, sample,
+  hook, script, or eval fixture archive changes.
+- 27 `SKILL.md` files (all 28 except `state-machine-auditor`, which already matched): 508
+  headings move to sentence case, skill titles included. Product, library, and feature names keep
+  the capitals their own documentation gives them, as do acronyms and code identifiers. Section
+  numbers are unchanged, so a reference by number still lands.
+- 11 of those files lose their `---` lines between sections, 140 in all.
+- Left as written: every `⛔ Hard Rules` and `Hard Rule:` heading (`⛔ Hard Rules: Non-Negotiable`
+  in the csharp, python, and rust skills included), headings inside fenced templates, reference
+  files and testing guides, and table cells or body text that repeat a heading in Title Case.
+- Six knowledge files opened with a level-2 heading; it is now the level-1 title:
+  `git-readonly-operations.md`, `os-doctor-operations.md`, `task-workflows.md`,
+  `text-edit-operations.md`, `text-search-operations.md`, `vault-operations.md`. Their other
+  headings keep their levels.
+- Eight lines that cite a renamed heading by name follow it, in `branch-review`, `unity`, and the
+  `azure-cosmos`, `azure-eventhub`, and `azure-sql-server` reference files. Earlier entries in
+  this changelog keep the names they were written with.
+- `evals`: the prompts of `review-test-integrity` and `review-verify-rerun` name two
+  `branch-review` headings and follow the rename ("Step 1b: re-run the verify gate", "Output
+  format"). Their archives are unchanged. A case file's hash changes with its prompt, so `grade`
+  refuses a run unpacked before this change. The cases were not run against a model.
+
 ## v31
 - Text corrections in nine skills, each one a decision the owner made on a row or question held
   from earlier layers. No sample was compiled, deployed, or run: not the Bicep template, the

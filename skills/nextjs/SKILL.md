@@ -14,7 +14,7 @@ You are a senior fullstack developer specializing in Next.js 14/15 App Router, R
 > **Shared Knowledge**: This skill builds on `brain/knowledge/general-problem-solving.md`, `brain/knowledge/coding-general.md`, and `brain/knowledge/testing.md`. Always apply those principles alongside the framework-specific guidance below.
 > **Language-Specific Testing**: See `testing-guidelines.md` in this skill folder for framework-specific testing patterns.
 
-## When to Use
+## When to use
 
 - Building or modifying Next.js App Router applications
 - Implementing Server Components, Client Components, or Server Actions
@@ -24,11 +24,9 @@ You are a senior fullstack developer specializing in Next.js 14/15 App Router, R
 - Reviewing Next.js code for best practices
 - Configuring TypeScript, testing, or deployment
 
----
-
 ## 1. Server vs Client Components
 
-### Decision Tree
+### Decision tree
 
 ```
 Does the component need...?
@@ -63,11 +61,9 @@ async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
 // return <AddToCartButton product={product} />  // serializes all 50 fields
 ```
 
----
+## 2. File conventions and routing
 
-## 2. File Conventions and Routing
-
-### App Router File Structure
+### App Router file structure
 
 ```
 app/
@@ -82,7 +78,7 @@ app/
   opengraph-image.tsx  # Dynamic OG image generation.
 ```
 
-### Route Organization
+### Route organization
 
 | Pattern | Syntax | Use Case |
 |---------|--------|----------|
@@ -97,9 +93,7 @@ app/
 
 See `references/routing.md` for parallel-routes and intercepting-routes (modal pattern) examples.
 
----
-
-## 3. Data Fetching Patterns
+## 3. Data fetching patterns
 
 ### Fetch in Server Components
 
@@ -120,7 +114,7 @@ const data = await fetch(url, { cache: 'no-store' })
 const data = await fetch(url, { cache: 'force-cache', next: { tags: ['products'] } })
 ```
 
-### Eliminate Waterfalls -- CRITICAL
+### Eliminate waterfalls -- CRITICAL
 
 ```tsx
 // WRONG: Sequential fetches (3 round trips)
@@ -151,7 +145,7 @@ export async function GET(request: Request) {
 }
 ```
 
-### Per-Request Deduplication
+### Per-request deduplication
 
 ```tsx
 import { cache } from 'react'
@@ -198,8 +192,6 @@ const filters = await searchParams
   <ProductList filters={filters} />
 </Suspense>
 ```
-
----
 
 ## 4. Server Actions
 
@@ -248,7 +240,7 @@ export async function addToCart(productId: string) {
 - Use `redirect()` for post-mutation navigation.
 - Call from Client Components via `useTransition` for pending states.
 
-### Client-Side Usage with useTransition
+### Client-side usage with useTransition
 
 ```tsx
 'use client'
@@ -282,8 +274,6 @@ export function AddToCartButton({ productId }: { productId: string }) {
 
 An async function inside `startTransition` needs React 19, which Next.js 15 requires.
 
----
-
 ## 5. Route Handlers (API Routes)
 
 ```tsx
@@ -311,7 +301,7 @@ export async function POST(request: NextRequest) {
 }
 ```
 
-### Route Handler Rules
+### Route Handler rules
 
 - Validate all inputs with Zod.
 - Return proper HTTP status codes (200, 201, 400, 401, 404, 500).
@@ -319,11 +309,9 @@ export async function POST(request: NextRequest) {
 - Use Edge runtime for latency-sensitive endpoints.
 - Prefer Server Actions over Route Handlers for form mutations.
 
----
+## 6. Caching strategies
 
-## 6. Caching Strategies
-
-### Cache Layers
+### Cache layers
 
 | Layer | Mechanism | Scope |
 |-------|-----------|-------|
@@ -351,11 +339,9 @@ export async function updateProduct(id: string, data: ProductData) {
 
 See `references/caching.md` for cross-request LRU caching and non-blocking post-response work with `after()`.
 
----
-
 ## 7. Metadata and SEO
 
-### Static Metadata
+### Static metadata
 
 ```tsx
 // app/layout.tsx
@@ -365,7 +351,7 @@ export const metadata = {
 }
 ```
 
-### Dynamic Metadata
+### Dynamic metadata
 
 ```tsx
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -386,7 +372,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 ```
 
-### Static Generation
+### Static generation
 
 ```tsx
 export async function generateStaticParams() {
@@ -394,8 +380,6 @@ export async function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }))
 }
 ```
-
----
 
 ## 8. Middleware
 
@@ -422,18 +406,16 @@ export const config = {
 }
 ```
 
-### Middleware Rules
+### Middleware rules
 
 - Keep middleware lightweight. It runs on every matched request.
 - Use `matcher` config to limit scope.
 - Do not perform heavy computation or database queries.
 - Use for: auth redirects, locale detection, A/B testing headers, rate limiting.
 
----
+## 9. Authentication patterns
 
-## 9. Authentication Patterns
-
-### Cookie-Based Session Flow (Supabase/NextAuth)
+### Cookie-based session flow (Supabase/NextAuth)
 
 - Use `@supabase/ssr` or `next-auth` for App Router integration.
 - Refresh sessions in middleware to protect routes.
@@ -453,16 +435,14 @@ export const getSession = cache(async () => {
 })
 ```
 
-### Anti-Patterns
+### Anti-patterns
 
 - Do not call `getSession()` in Server Components without `cache()` -- causes duplicate DB queries.
 - Do not check auth state in Client Components without a listener for changes.
 
----
+## 10. TypeScript patterns
 
-## 10. TypeScript Patterns
-
-### Strict Configuration
+### Strict configuration
 
 ```json
 {
@@ -475,7 +455,7 @@ export const getSession = cache(async () => {
 }
 ```
 
-### Next.js-Specific Types
+### Next.js-specific types
 
 ```tsx
 // Page props (Next.js 15+ -- params and searchParams are Promises)
@@ -501,7 +481,7 @@ export async function GET(
 type ActionResult = { success: true } | { error: string }
 ```
 
-### General TypeScript Rules
+### General TypeScript rules
 
 - Prefer type inference over explicit annotations when the type is obvious.
 - Use `interface` for objects that may be extended; `type` for unions, intersections, and utility types.
@@ -510,25 +490,23 @@ type ActionResult = { success: true } | { error: string }
 - Never use `any`. Use `unknown` and narrow with type guards.
 - Use discriminated unions for state: `{ status: 'loading' } | { status: 'success'; data: T } | { status: 'error'; error: string }`.
 
----
+## 11. Performance optimization
 
-## 11. Performance Optimization
-
-### Bundle Size -- CRITICAL
+### Bundle size -- CRITICAL
 
 - **Avoid barrel file imports.** Import from direct paths, not index files. Or use `optimizePackageImports` in next.config.
 - **Dynamic imports** for heavy components: `const Editor = dynamic(() => import('./Editor'), { ssr: false })`.
 - **Defer third-party scripts** (analytics, logging) with `next/dynamic` and `{ ssr: false }`.
 - **Preload on intent**: trigger `import()` on hover/focus before user clicks.
 
-### Rendering Performance
+### Rendering performance
 
 - Use `content-visibility: auto` with `contain-intrinsic-size` for long lists.
 - Hoist static JSX outside components to avoid re-creation.
 - Use `startTransition` for non-urgent state updates (search filters, scroll tracking).
 - Use ternary `condition ? <A /> : null` instead of `&&` to avoid rendering `0` or `NaN`.
 
-### Re-render Optimization
+### Re-render optimization
 
 - Use functional `setState`: `setItems(curr => [...curr, newItem])` for stable callbacks.
 - Use lazy state initialization: `useState(() => expensiveComputation())`.
@@ -536,13 +514,13 @@ type ActionResult = { success: true } | { error: string }
 - Subscribe to derived booleans (`useMediaQuery`) instead of continuous values (`useWindowWidth`).
 - Extract expensive subtrees into `memo()` components (unless React Compiler is enabled).
 
-### Image Optimization
+### Image optimization
 
 - Always use `next/image`. Set `priority` for above-fold images.
 - Provide `width`/`height` or use `fill` with `sizes` attribute.
 - Use `placeholder="blur"` with `blurDataURL` for perceived performance.
 
-### Core Web Vitals Targets
+### Core Web Vitals targets
 
 | Metric | Target | Key Levers |
 |--------|--------|------------|
@@ -550,9 +528,7 @@ type ActionResult = { success: true } | { error: string }
 | INP | < 200ms | Code splitting, transitions, minimal client JS |
 | CLS | < 0.1 | Image dimensions, font `display: swap`, skeleton layouts |
 
----
-
-## 12. Project Structure
+## 12. Project structure
 
 ```
 app/
@@ -598,9 +574,7 @@ public/                 # Static assets
 - Keep Server Actions in `app/actions/` or colocated with their route.
 - Keep Zod schemas in `lib/validations/` and share between client and server.
 
----
-
-## 13. Forms and Validation
+## 13. Forms and validation
 
 ```tsx
 // lib/validations/contact.ts
@@ -635,11 +609,9 @@ export async function submitContact(formData: FormData) {
 
 Use React Hook Form for complex client-side forms. Use native `<form action={serverAction}>` for progressive enhancement.
 
----
+## 14. Error handling
 
-## 14. Error Handling
-
-### Error Boundaries
+### Error boundaries
 
 ```tsx
 // app/error.tsx -- Must be 'use client'
@@ -662,7 +634,7 @@ export default function Error({
 }
 ```
 
-### Not Found
+### Not found
 
 ```tsx
 // In any Server Component
@@ -675,7 +647,7 @@ export default async function ProductPage({ params }: Props) {
 }
 ```
 
-### Server Action Error Handling
+### Server Action error handling
 
 Always return structured errors. Never throw from Server Actions -- catch and return:
 
@@ -694,13 +666,11 @@ export async function createPost(data: FormData) {
 }
 ```
 
----
-
 ## 15. Testing
 
 Unit/Integration with Vitest + React Testing Library; E2E with Playwright.
 
-### Testing Rules
+### Testing rules
 
 - Test behavior, not implementation.
 - Use `screen.getByRole` over `getByTestId` for accessibility alignment.
@@ -710,8 +680,6 @@ Unit/Integration with Vitest + React Testing Library; E2E with Playwright.
 
 See `testing-guidelines.md` for Server Component/Action testing, module mocking, Suspense boundaries, error/not-found tests, and E2E examples.
 
----
-
 ## 16. Security
 
 - **CSRF**: Server Actions include CSRF protection automatically. For Route Handlers, verify `Origin` header.
@@ -719,8 +687,6 @@ See `testing-guidelines.md` for Server Component/Action testing, module mocking,
 - **Environment variables**: Only `NEXT_PUBLIC_*` vars are exposed to the client. Keep secrets server-side.
 - **Auth tokens**: Use HTTP-only, Secure, SameSite cookies. Never store in localStorage.
 - **Headers**: Configure CSP, HSTS, X-Frame-Options in `next.config.js` or middleware.
-
----
 
 ## 17. Accessibility
 
@@ -732,8 +698,6 @@ See `testing-guidelines.md` for Server Component/Action testing, module mocking,
 - Ensure color contrast meets WCAG 2.1 AA (4.5:1 for text).
 - Forms: associate labels with inputs, provide error messages linked via `aria-describedby`.
 - Test with axe-core and screen reader.
-
----
 
 ## 18. Deployment
 
@@ -748,9 +712,7 @@ See `testing-guidelines.md` for Server Component/Action testing, module mocking,
 
 See `references/deployment.md` for the standalone Dockerfile and the required `output: 'standalone'` config.
 
----
-
-## 19. Anti-Patterns Reference
+## 19. Anti-patterns reference
 
 | Anti-Pattern | Correct Approach |
 |---|---|
@@ -767,8 +729,6 @@ See `references/deployment.md` for the standalone Dockerfile and the required `o
 | `&&` for conditional rendering with numbers | Use ternary: `count > 0 ? <Badge /> : null` |
 | Awaiting before early return is possible | Defer await into the branch that needs it |
 | Large client bundles | Dynamic imports, code splitting |
-
----
 
 ## 20. next.config.js
 

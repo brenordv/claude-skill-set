@@ -94,7 +94,7 @@ list before writing code, and walk it again at handoff (§5).
    extend that ends in `case _` or a catch-all `else` keeps its form, gets the case, and goes in
    the handoff.
 
-### 1. Code Style & Standards
+### 1. Code style & standards
 
 **PEP 8 Compliance:**
 - 4 spaces for indentation (never tabs)
@@ -124,7 +124,7 @@ def process_data(
 - Include: purpose, parameters (`Args:`), return values (`Returns:`), exceptions (`Raises:`), and an example where useful
 - Describe the unit itself; never name who calls it or the services it passes through (Hard Rule 3)
 
-### 2. Implementation Guidelines
+### 2. Implementation guidelines
 
 **Error Handling:**
 ```python
@@ -190,7 +190,7 @@ def expensive_computation(param: str) -> dict:
 
 Use **pytest** with the Arrange-Act-Assert structure. Test happy paths, error conditions, and boundary values; aim for >80% coverage on critical modules. Test files mirror the source package layout under a top-level `tests/` directory and are never dumped flat at the `tests/` root, even in a suite you created yourself. See `testing-guidelines.md` in this skill folder for the test layout, fixtures, parametrization, mocking, and coverage detail. The new-code quality gate at `scripts/python_quality_gate.py` checks diff coverage before handoff (run it with `--skip-mutants`); its mutation half is offered once, as the last step of a full-work task, and runs only on the user's yes and on committed work. See `testing-guidelines.md` §"New-code quality gate".
 
-### 5. Quality Validation & Completion Checklist
+### 5. Quality validation & completion checklist
 
 Run these checks before marking work complete:
 
@@ -209,7 +209,7 @@ Run these checks before marking work complete:
 - [ ] Code reviewed with the `branch-review` skill
 - [ ] Summarize the changes to the user, alongside any problems and caveats you can see with the new code.
 
-## When to Use This Skill
+## When to use this skill
 
 - Writing new Python modules, classes, or functions
 - Refactoring existing Python code
@@ -219,6 +219,6 @@ Run these checks before marking work complete:
 - Building data processing pipelines
 - Implementing algorithms or business logic
 
-## Related Skills
+## Related skills
 
 - `branch-review`: For reviewing all changes in the branch before merging

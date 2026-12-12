@@ -7,14 +7,14 @@ description: >-
   Use PROACTIVELY for any Unity development, debugging, or optimization.
 ---
 
-# Unity 6.x Game Development Expert
+# Unity 6.x game development expert
 
 > **Shared Knowledge**: This skill builds on `brain/knowledge/general-problem-solving.md`, `brain/knowledge/coding-general.md`, `brain/knowledge/coding-gamedev.md`, and `brain/knowledge/testing.md`. Always apply those principles alongside the engine-specific guidance below.
 > **Language-Specific Testing**: See `testing-guidelines.md` in this skill folder for framework-specific testing patterns.
 
 Build high-performance, maintainable games in Unity 6.x using modern C# patterns, data-oriented design, and engine best practices.
 
-## When to Use This Skill
+## When to use this skill
 
 - Writing or reviewing Unity C# scripts
 - Architecting Unity game systems (player controllers, AI, inventory, UI)
@@ -27,7 +27,7 @@ Build high-performance, maintainable games in Unity 6.x using modern C# patterns
 - Debugging Unity-specific issues (serialization, lifecycle, physics)
 - Migrating projects to Unity 6.x from older versions
 
-## Do Not Use This Skill When
+## Do not use this skill when
 
 - Designing game mechanics before implementation: use `game-developer` first
 - Working in Godot or Unreal Engine: use `godot` or `unreal-engine`
@@ -43,11 +43,9 @@ Build high-performance, maintainable games in Unity 6.x using modern C# patterns
 4. Validate with Profiler, Frame Debugger, and Memory Profiler.
 5. Follow Unity's recommended project structure and assembly definitions.
 
----
+## 1. Project structure & organization
 
-## 1. Project Structure & Organization
-
-### Recommended Folder Layout
+### Recommended folder layout
 
 ```
 Assets/
@@ -78,7 +76,7 @@ Assets/
 └── StreamingAssets/
 ```
 
-### Assembly Definitions
+### Assembly definitions
 
 Always use `.asmdef` files to control compilation domains:
 
@@ -91,11 +89,9 @@ Scripts/Editor/Editor.asmdef               → MyGame.Editor (refs: Core; Editor
 
 **Benefits:** Faster incremental compilation, enforced dependency boundaries, clearer architecture.
 
----
+## 2. C# best practices for Unity
 
-## 2. C# Best Practices for Unity
-
-### Performance-Critical Coding Rules
+### Performance-critical coding rules
 
 - **RULE 1: Cache component references**. Never GetComponent in Update (cache in Awake).
 - **RULE 2: Avoid allocations in hot paths**. Pre-allocate, reuse, cache; clear collections instead of reallocating.
@@ -105,7 +101,7 @@ Scripts/Editor/Editor.asmdef               → MyGame.Editor (refs: Core; Editor
 
 Code demonstrations for all five rules: see `references/patterns.md` → "Performance-Critical Coding Rules".
 
-### Modern C# Features Safe for Unity 6.x
+### Modern C# features safe for Unity 6.x
 
 Unity 6.x compiles C# 9.0 with Roslyn, against .NET Standard 2.1 by default or .NET Framework 4.8,
 and doesn't support .NET 5 or later. Features from C# 10 on don't compile, including file-scoped
@@ -163,7 +159,7 @@ if (!_target) { return; }          // a component: also true once it's destroyed
 if (_config is null) { return; }   // a plain C# class
 ```
 
-### Async Patterns in Unity
+### Async patterns in Unity
 
 ```csharp
 // Use Awaitable (Unity 6+) instead of coroutines for async game logic
@@ -193,7 +189,7 @@ public class SceneLoader : MonoBehaviour
 // OperationCanceledException, so the lines after the await don't run
 ```
 
-### SOLID Principles Applied to Unity
+### SOLID principles applied to Unity
 
 ```csharp
 // SINGLE RESPONSIBILITY: Each component does one thing
@@ -238,13 +234,11 @@ public interface IDamageable
 }
 ```
 
----
-
-## 3. ScriptableObject Architecture
+## 3. ScriptableObject architecture
 
 ScriptableObjects are Unity's most powerful architectural tool. Use them for data, configuration, events, and shared state.
 
-### Data Containers
+### Data containers
 
 ```csharp
 [CreateAssetMenu(fileName = "EnemyData", menuName = "Game/Enemy Data")]
@@ -273,11 +267,11 @@ public class EnemyDataSO : ScriptableObject
 }
 ```
 
-### Event Channels (Decoupled Communication)
+### Event channels (decoupled communication)
 
 One ScriptableObject event-channel class per payload type (drag-and-drop in the inspector, no hard references). Write `VoidEventSO` once and repeat the pattern per payload type (`IntEventSO`, `FloatEventSO`, …). Channel class + component usage: see `references/patterns.md` → "Event Channels (ScriptableObject)".
 
-### Shared Runtime State
+### Shared runtime state
 
 ```csharp
 [CreateAssetMenu(menuName = "Game/Player Runtime Data")]
@@ -296,15 +290,11 @@ public class PlayerRuntimeDataSO : ScriptableObject
 }
 ```
 
----
-
-## 4. Object Pooling
+## 4. Object pooling
 
 Pool reusable objects per the pooling rule in `coding-gamedev.md` §4. Unity implementation (`SetActive`-based pool with `Get`/`Return`): see `references/patterns.md` → "Object Pool".
 
----
-
-## 5. Rendering Pipeline Selection
+## 5. Rendering pipeline selection
 
 ### URP vs HDRP vs Built-in
 
@@ -319,7 +309,7 @@ Pool reusable objects per the pooling rule in `coding-gamedev.md` §4. Unity imp
 
 **Rule of thumb:** Start with URP. Switch to HDRP only if you need its specific features (volumetric fog, ray tracing, subsurface scattering). Never start a new project on Built-in.
 
-### URP Shader Best Practices
+### URP shader best practices
 
 ```hlsl
 // Use URP shader library, not legacy CG
@@ -330,9 +320,7 @@ Pool reusable objects per the pooling rule in `coding-gamedev.md` §4. Unity imp
 // Prefer half precision on mobile: half4, half3, half2
 ```
 
----
-
-## 6. Physics Best Practices
+## 6. Physics best practices
 
 ```csharp
 // Use FixedUpdate for physics, Update for input
@@ -355,13 +343,9 @@ var count = Physics.OverlapSphereNonAlloc(
 // - Use continuous collision detection for fast-moving objects
 ```
 
----
-
-## 7. UI Toolkit (Recommended over UGUI for Unity 6+)
+## 7. UI Toolkit (recommended over UGUI for Unity 6+)
 
 Runtime UI with USS (like CSS) and UXML (like HTML). Query elements via `root.Q<T>("name")` in `OnEnable`. Full C# controller + UXML + USS listings: see `references/patterns.md` → "UI Toolkit: Runtime UI (UXML / USS)".
-
----
 
 ## 8. ECS / DOTS (Data-Oriented Technology Stack)
 
@@ -415,8 +399,6 @@ public class MoveSpeedAuthoring : MonoBehaviour
 **When to use DOTS:** Thousands of entities, simulation-heavy games, performance-critical paths.
 **When NOT to use DOTS:** UI-heavy games, small entity counts, rapid prototyping (use MonoBehaviour).
 
----
-
 ## 9. Multiplayer with Netcode for GameObjects
 
 ```csharp
@@ -464,9 +446,7 @@ public class NetworkedPlayer : NetworkBehaviour
 }
 ```
 
----
-
-## 10. Addressables & Asset Management
+## 10. Addressables & asset management
 
 ```csharp
 using UnityEngine.AddressableAssets;
@@ -501,11 +481,9 @@ public class AssetLoader : MonoBehaviour
 - Release handles when done to prevent memory leaks.
 - Use labels for bulk loading (`Addressables.LoadAssetsAsync<T>("level-1", ...)`).
 
----
+## 11. Profiling & optimization workflow
 
-## 11. Profiling & Optimization Workflow
-
-### The Optimization Loop
+### The optimization loop
 
 The profile-before-optimizing principle is in `coding-gamedev.md` §4. In Unity, use the Unity Profiler (CPU, GPU, Memory):
 
@@ -513,7 +491,7 @@ The profile-before-optimizing principle is in `coding-gamedev.md` §4. In Unity,
 2. **Fix the biggest offender**: One change at a time, re-profile after each.
 3. **Stop when targets are met**: Don't optimize past your frame budget.
 
-### Common Performance Fixes
+### Common performance fixes
 
 | Problem                       | Solution                                            |
 | ----------------------------- | --------------------------------------------------- |
@@ -525,19 +503,15 @@ The profile-before-optimizing principle is in `coding-gamedev.md` §4. In Unity,
 | Large scene loading           | Additive scene loading, Addressables, streaming     |
 | Memory leaks                  | Release Addressables, unsubscribe events, null refs |
 
-### Frame Budget Breakdown
+### Frame budget breakdown
 
-Frame-budget allocation is a design concern owned by the `game-developer` skill (see its Platform & Performance Targets) and `coding-gamedev.md` §4.
+Frame-budget allocation is a design concern owned by the `game-developer` skill (see its Platform & performance targets) and `coding-gamedev.md` §4.
 
----
-
-## 12. Input System (New Input System)
+## 12. Input System (new Input System)
 
 Enable the action map and subscribe action callbacks in `OnEnable`; unsubscribe and disable in `OnDisable` (symmetry prevents leaks and double-fires). Full `PlayerInput` boilerplate: see `references/patterns.md` → "Input System (New Input System)".
 
----
-
-## Best Practices Summary
+## Best practices summary
 
 | Area               | Do                                              | Don't                                        |
 | ------------------ | ----------------------------------------------- | -------------------------------------------- |

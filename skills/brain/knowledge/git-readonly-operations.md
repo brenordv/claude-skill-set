@@ -1,4 +1,4 @@
-## Git operations
+# Git operations
 
 There is a GitOps MCP server registered as `git-ops`. Its tools handle all read-only git inspection.
 Each tool takes an absolute `cwd` and returns structured JSON, so don't `cd` into the repo first and

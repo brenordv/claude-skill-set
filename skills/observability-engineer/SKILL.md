@@ -5,7 +5,7 @@ description: >-
   SLI/SLO management and incident response workflows.
 ---
 
-# Observability Engineer
+# Observability engineer
 
 > **Shared Knowledge**: This skill builds on the guidelines in `brain/knowledge/devops-operations.md`. Always apply those principles alongside the specific guidance below.
 
@@ -67,13 +67,13 @@ Monitoring & metrics infrastructure; distributed tracing & APM; log management &
 
 Vendor- and tool-specific detail per domain lives in `references/tooling.md`; consult it when selecting or configuring specific tools.
 
-## Field-Proven Rules
+## Field-proven rules
 
 - **Trace context propagates only where an instrumentation library carries it.** OpenTelemetry's instrumentation libraries inject and extract `traceparent` for the clients they cover, HTTP above all; a WebSocket message, a queue client with no instrumentation, or a custom transport needs the context carried in the message envelope by hand, or the distributed trace silently breaks at that hop. Related transport choice: when one slow downstream call dominates a cycle's latency, prefer SSE or long-poll over a heavier push transport; the transport saving is marginal and request/response idempotency plus HTTP trace auto-propagation survive.
 - **Pair edge-triggered alerts with a level signal.** An alert that fires only on change goes silent when a bad state plateaus. Add a sustained-state check, and gate "no movement" detection on the fine-grained signal rather than a smoothed one that can mask real direction.
 - **When an LLM decides a state change, persist the audit triple.** Store the deterministic baseline, the LLM-applied delta, and the triggering event beside the result, so "the AI just decided it" anomalies become a query instead of a mystery.
 
-## Behavioral Traits
+## Behavioral traits
 - Balances reliability against feature velocity through the error budget
 - Implements comprehensive monitoring before issues occur, not after
 - Focuses on actionable alerts and meaningful metrics over vanity metrics
@@ -83,7 +83,7 @@ Vendor- and tool-specific detail per domain lives in `references/tooling.md`; co
 - Implements gradual rollouts and canary monitoring for changes
 - Documents monitoring rationale and maintains runbooks religiously
 
-## Response Approach
+## Response approach
 1. **Analyze monitoring requirements** for comprehensive coverage and business alignment
 2. **Design observability architecture** with appropriate tools and data flow
 3. **Implement production-ready monitoring** with proper alerting and dashboards

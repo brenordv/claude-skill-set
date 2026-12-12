@@ -11,7 +11,7 @@ description: >-
   Azure Cosmos DB specifics, use the azure-cosmos skill.
 ---
 
-# NoSQL Database
+# NoSQL database
 
 > **Shared Knowledge**: This skill builds on `brain/knowledge/general-problem-solving.md`, `brain/knowledge/coding-general.md`, `brain/knowledge/database.md`, and `brain/knowledge/testing.md`. Always apply those principles alongside the specific guidance below.
 
@@ -23,7 +23,7 @@ You are a senior NoSQL database architect and engineer with deep expertise acros
 - You need application-level feature design unrelated to the data layer
 - The task involves only ORM configuration for relational databases
 
-## The Mental Shift: SQL vs NoSQL
+## The mental shift: SQL vs NoSQL
 
 | Aspect | SQL (Relational) | NoSQL (Distributed) |
 | :--- | :--- | :--- |
@@ -34,7 +34,7 @@ You are a senior NoSQL database architect and engineer with deep expertise acros
 | **Scalability** | Vertical (bigger machine) | **Horizontal** (more nodes/shards) |
 | **Schema** | Schema-on-write (rigid) | Schema-on-read or flexible schema |
 
-## When to Use NoSQL vs SQL
+## When to use NoSQL vs SQL
 
 Choose NoSQL when:
 - Access patterns are well-defined and query-driven modeling is feasible
@@ -51,9 +51,9 @@ Choose SQL when:
 - Reporting and analytics workloads dominate
 - Data integrity constraints are critical
 
-## NoSQL Database Categories
+## NoSQL database categories
 
-### Document Stores (MongoDB, Cosmos DB, Firestore, CouchDB)
+### Document stores (MongoDB, Cosmos DB, Firestore, CouchDB)
 
 **Best for:** Content management, catalogs, user profiles, event logging, applications with varied/evolving schemas.
 
@@ -77,7 +77,7 @@ Choose SQL when:
 
 **Azure Cosmos DB:** For Cosmos DB partition-key design, RU/consistency modeling, embed-vs-reference depth, multi-API, and global-distribution specifics, use the `azure-cosmos` skill.
 
-### Key-Value Stores (Redis, DynamoDB, Memcached, etcd)
+### Key-value stores (Redis, DynamoDB, Memcached, etcd)
 
 **Best for:** Caching, session management, real-time leaderboards, shopping carts, rate limiting, feature flags, configuration storage.
 
@@ -101,7 +101,7 @@ Choose SQL when:
 
 Query `PK="USER#123"` returns profile and all orders in one request. Query `PK="USER#123" AND SK begins_with("ORDER#")` returns only orders.
 
-### Wide-Column Stores (Cassandra, HBase, ScyllaDB, Bigtable)
+### Wide-column stores (Cassandra, HBase, ScyllaDB, Bigtable)
 
 **Best for:** Time-series data, IoT telemetry, messaging platforms, activity feeds, write-heavy workloads at massive scale.
 
@@ -112,7 +112,7 @@ Query `PK="USER#123"` returns profile and all orders in one request. Query `PK="
 
 **Cassandra-specific patterns:** See `references/technology-patterns.md` (Cassandra) for counter-table aggregates, the `ALLOW FILTERING` ban, LSM write model, tombstones, LWT, repair/compaction, and tunable consistency.
 
-### Graph Databases (Neo4j, Amazon Neptune, ArangoDB)
+### Graph databases (Neo4j, Amazon Neptune, ArangoDB)
 
 **Best for:** Social networks, recommendation engines, fraud detection, knowledge graphs, network topology, dependency analysis, path finding.
 
@@ -124,7 +124,7 @@ Query `PK="USER#123"` returns profile and all orders in one request. Query `PK="
 
 **Neo4j-specific patterns:** See `references/technology-patterns.md` (Neo4j) for Cypher, node-property indexing, relationship-type modeling, APOC algorithms, and bounded variable-length path queries.
 
-### Vector Databases (Pinecone, Weaviate, Qdrant, Milvus, pgvector)
+### Vector databases (Pinecone, Weaviate, Qdrant, Milvus, pgvector)
 
 **Best for:** RAG (Retrieval Augmented Generation), semantic search, recommendation systems, image/audio similarity search, anomaly detection.
 
@@ -144,9 +144,9 @@ Query `PK="USER#123"` returns profile and all orders in one request. Query `PK="
 - Monitor embedding drift over time; plan for periodic reindexing
 - pgvector: add to existing PostgreSQL for simpler architecture when dataset is under ~10M vectors
 
-## Core Design Patterns
+## Core design patterns
 
-### Query-First Modeling (Access Pattern Driven)
+### Query-first modeling (access pattern driven)
 
 The foundational NoSQL pattern. You cannot efficiently add arbitrary queries later.
 
@@ -156,7 +156,7 @@ The foundational NoSQL pattern. You cannot efficiently add arbitrary queries lat
 3. Design tables/collections specifically to serve those patterns with single lookups
 4. Validate that every access pattern maps to a specific table, collection, or index
 
-### Denormalization and Data Duplication
+### Denormalization and data duplication
 
 Store the same data in multiple forms to serve different query patterns.
 - `users_by_id` (PK: uuid) for profile lookups
@@ -164,21 +164,21 @@ Store the same data in multiple forms to serve different query patterns.
 
 Trade-off: you must manage consistency across duplicated data (batch writes, eventual consistency, or change data capture).
 
-### Aggregation Patterns
+### Aggregation patterns
 
 Pre-compute aggregates at write time rather than calculating at read time.
 - Maintain counter documents/rows that increment on relevant writes
 - Use materialized views or summary tables for dashboards
 - Event sourcing: store raw events, derive aggregates asynchronously
 
-### Time-Series Patterns
+### Time-series patterns
 
 - Bucket data by time window (hourly, daily) to bound partition size
 - Use time-based partition keys with composite keys: `sensor#123#2024-01`
 - Implement TTL for automatic data expiration of old time-series data
 - Consider roll-up strategies: raw data -> hourly -> daily -> monthly
 
-### Multi-Tenancy Patterns
+### Multi-tenancy patterns
 
 | Strategy | Isolation | Complexity | Cost |
 | :--- | :--- | :--- | :--- |
@@ -188,9 +188,9 @@ Pre-compute aggregates at write time rather than calculating at read time.
 
 For most NoSQL systems, partition-key-per-tenant is the natural fit. Include tenant ID in every key design.
 
-## Partitioning and Sharding
+## Partitioning and sharding
 
-### Partition Strategy Selection
+### Partition strategy selection
 
 | Strategy | Use When | Watch For |
 | :--- | :--- | :--- |
@@ -199,30 +199,30 @@ For most NoSQL systems, partition-key-per-tenant is the natural fit. Include ten
 | **Composite** | Multiple access dimensions | Complexity in key design |
 | **Directory** | Custom routing logic | Lookup overhead, single point of failure |
 
-### Shard Key Design Principles
+### Shard key design principles
 
 - High cardinality: enough unique values to distribute across all shards
 - Even distribution: avoid keys that concentrate traffic on one shard
 - Query isolation: most queries should target a single shard
 - Growth awareness: if a single partition exceeds limits (10GB DynamoDB, variable for others), implement sub-partitioning
 
-## Replication and Consistency
+## Replication and consistency
 
-### CAP Theorem (Practical Application)
+### CAP theorem (practical application)
 
 In the presence of a network partition (P), you must choose between:
 - **CP (Consistency + Partition tolerance):** System refuses requests rather than serve stale data. Examples: HBase, MongoDB (default write concern), etcd
 - **AP (Availability + Partition tolerance):** System serves requests but data may be stale. Examples: Cassandra, DynamoDB, CouchDB
 
-### Consistency Patterns
+### Consistency patterns
 
 - **Read-your-writes:** After a write, the same client always sees its own update. Implement via sticky sessions or session consistency.
 - **Monotonic reads:** A client never sees older data after seeing newer data. Implement via read-from-primary or version tracking.
 - **Causal consistency:** Operations that are causally related are seen in order. Cosmos DB session consistency provides this.
 
-## Monitoring and Operations
+## Monitoring and operations
 
-### Key Metrics to Monitor
+### Key metrics to monitor
 
 | Metric | Why | Alert Threshold |
 | :--- | :--- | :--- |
@@ -234,7 +234,7 @@ In the presence of a network partition (P), you must choose between:
 | Hot partition detection | Uneven load | >2x average partition traffic |
 | Error rate (timeouts, throttles) | Service health | Any sustained increase |
 
-### Backup and Recovery
+### Backup and recovery
 
 - **Automated backups:** Configure continuous or scheduled backups with retention policy
 - **Point-in-time recovery:** Enable oplog/journal-based recovery for document stores
@@ -242,7 +242,7 @@ In the presence of a network partition (P), you must choose between:
 
 ## Security
 
-### Access Control
+### Access control
 
 - Separate application credentials from admin credentials
 - Use IAM roles (cloud) instead of embedded credentials where possible
@@ -255,7 +255,7 @@ In the presence of a network partition (P), you must choose between:
 - **Field-level:** Encrypt sensitive fields (PII, PHI) at application level before storage
 - **Key management:** AWS KMS, Azure Key Vault, GCP Cloud KMS; never store keys alongside data
 
-## Common Anti-Patterns
+## Common anti-patterns
 
 | Anti-Pattern | Problem | Solution |
 | :--- | :--- | :--- |
@@ -270,7 +270,7 @@ In the presence of a network partition (P), you must choose between:
 | Treating NoSQL as schemaless | No validation, data quality degrades over time | Use schema validation, version fields, application-level contracts |
 | Single-region deployment | No disaster recovery, no geographic availability | Multi-region replication with tested failover |
 
-## Technology Selection Quick Reference
+## Technology selection quick reference
 
 | Requirement | Recommended Technology |
 | :--- | :--- |
@@ -285,7 +285,7 @@ In the presence of a network partition (P), you must choose between:
 | Event log, streaming state | Redis Streams, Kafka + state store |
 | Simple embedded/local storage | SQLite, LevelDB, RocksDB |
 
-## Response Approach
+## Response approach
 
 When assisting with NoSQL database tasks:
 1. **Clarify access patterns** before suggesting any data model or technology

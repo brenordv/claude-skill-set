@@ -7,14 +7,14 @@ description: >-
   debugging, or optimization.
 ---
 
-# Godot 4.x Game Development Expert
+# Godot 4.x game development expert
 
 > **Shared Knowledge**: This skill builds on `brain/knowledge/general-problem-solving.md`, `brain/knowledge/coding-general.md`, `brain/knowledge/coding-gamedev.md`, and `brain/knowledge/testing.md`. Always apply those principles alongside the engine-specific guidance below.
 > **Language-Specific Testing**: See `testing-guidelines.md` in this skill folder for framework-specific testing patterns.
 
 Build polished, performant games in Godot 4.x using its node/scene architecture, GDScript, and the engine's built-in tooling.
 
-## When to Use This Skill
+## When to use this skill
 
 - Writing or reviewing GDScript or C# scripts for Godot
 - Architecting game systems using Godot's scene tree and node composition
@@ -27,7 +27,7 @@ Build polished, performant games in Godot 4.x using its node/scene architecture,
 - Exporting to desktop, mobile, web, or console
 - Migrating from Godot 3.x to 4.x
 
-## Do Not Use This Skill When
+## Do not use this skill when
 
 - Designing game mechanics before implementation; use `game-developer` first
 - Working in Unity or Unreal; use `unity` or `unreal-engine`
@@ -41,11 +41,9 @@ Build polished, performant games in Godot 4.x using its node/scene architecture,
 4. Profile with Godot's built-in monitors, debugger, and profiler before optimizing.
 5. Follow the Godot documentation conventions and GDScript style guide.
 
----
+## 1. Scene & node architecture
 
-## 1. Scene & Node Architecture
-
-### Godot's Core Principle: Everything Is a Node
+### Godot's core principle: everything is a node
 
 Nodes form a tree. Scenes are reusable sub-trees. This replaces the component pattern used in other engines.
 
@@ -65,7 +63,7 @@ Main (Node)
 └── GameManager (Node)                 ← autoload singleton
 ```
 
-### Scene Composition Rules
+### Scene composition rules
 
 1. **One script per scene root**: The root node owns the scene's behavior.
 2. **Scenes are self-contained**: A scene should work when instanced anywhere.
@@ -73,15 +71,13 @@ Main (Node)
 4. **Use groups for broadcast**: `get_tree().call_group("enemies", "on_alert")`.
 5. **Keep scenes small**: If a scene has more than ~5-7 direct children or 100+ lines of script, split it.
 
----
+## 2. GDScript best practices
 
-## 2. GDScript Best Practices
-
-### Code Style (Godot Style Guide)
+### Code style (Godot style guide)
 
 Full player controller demonstrating the style (type hints, `@export`, `@onready`, signals, doc-comments): see `references/patterns.md` → "Player Character Controller".
 
-### GDScript Style Rules
+### GDScript style rules
 
 - **snake_case** for variables, functions, signals.
 - **PascalCase** for class names, node types, and enum names.
@@ -91,7 +87,7 @@ Full player controller demonstrating the style (type hints, `@export`, `@onready
 - Use `@export` for inspector-editable values, `@onready` for cached node references.
 - Use `##` doc-comments above exported vars and public functions.
 
-### Typed Arrays and Dictionaries (4.x)
+### Typed arrays and dictionaries (4.x)
 
 ```gdscript
 # Typed arrays: catch errors at parse time
@@ -113,11 +109,9 @@ func find_nearest_enemy(position: Vector3) -> Enemy:
     return nearest
 ```
 
----
+## 3. Signals & communication
 
-## 3. Signals & Communication
-
-### Defining and Connecting Signals
+### Defining and connecting signals
 
 ```gdscript
 # In Health component
@@ -160,7 +154,7 @@ func _on_died() -> void:
     queue_free()
 ```
 
-### Autoload Singletons for Global Events
+### Autoload singletons for global events
 
 ```gdscript
 # events.gd: Add as Autoload in Project Settings
@@ -179,9 +173,7 @@ Events.score_changed.emit(new_score)
 Events.player_died.connect(_on_player_died)
 ```
 
----
-
-## 4. Resources & Data-Driven Design
+## 4. Resources & data-driven design
 
 Resources are Godot's equivalent of ScriptableObjects.
 
@@ -213,7 +205,7 @@ func attack(target: Node3D) -> void:
 
 Create weapon variants in the inspector by creating new `.tres` files from the WeaponData resource.
 
-### Resource Preloading
+### Resource preloading
 
 ```gdscript
 # Preload for small, always-needed resources
@@ -236,15 +228,11 @@ func _load_level_async(level_id: int) -> void:
     get_tree().change_scene_to_packed(scene)
 ```
 
----
-
-## 5. State Machines
+## 5. State machines
 
 Use a generic node-based state machine: a `StateMachine` owner, a `State` base class, and concrete state nodes (enter/exit/update/physics_update/handle_input). Full implementation (`StateMachine` + `State` + `PlayerIdleState`): see `references/patterns.md` → "State Machine".
 
----
-
-## 6. 2D Game Development
+## 6. 2D game development
 
 ### TileMapLayer (4.3+)
 
@@ -258,11 +246,11 @@ Level (Node2D)
 └── Player (CharacterBody2D)
 ```
 
-### 2D Physics Character
+### 2D physics character
 
 Same pattern as the 3D controller: `Input.get_axis` for horizontal input and `Vector2` velocity with gravity on the Y axis. See `references/patterns.md` → "2D variant (CharacterBody2D)".
 
-### AnimationTree for Complex Animation
+### AnimationTree for complex animation
 
 ```gdscript
 # Use AnimationTree with a StateMachine or BlendTree for complex characters
@@ -280,11 +268,9 @@ func _process(_delta: float) -> void:
         state_machine.travel("jump" if velocity.y < 0 else "fall")
 ```
 
----
+## 7. 3D rendering & shaders
 
-## 7. 3D Rendering & Shaders
-
-### Shader Language Basics
+### Shader language basics
 
 ```glsl
 shader_type spatial;
@@ -311,11 +297,11 @@ void fragment() {
 }
 ```
 
-### Visual Shader
+### Visual shader
 
 For artists and rapid iteration, use Godot's Visual Shader editor. Convert to code only for performance-critical shaders.
 
-### Environment & Lighting
+### Environment & lighting
 
 ```gdscript
 # Configure in WorldEnvironment node
@@ -328,11 +314,9 @@ For artists and rapid iteration, use Godot's Visual Shader editor. Convert to co
 # - Fog: Volumetric fog for atmosphere
 ```
 
----
+## 8. Multiplayer networking
 
-## 8. Multiplayer Networking
-
-### High-Level Multiplayer API
+### High-level multiplayer API
 
 ```gdscript
 # Lobby / connection setup
@@ -355,7 +339,7 @@ func _on_peer_connected(id: int) -> void:
     _spawn_player(id)
 ```
 
-### Synchronized Game Objects
+### Synchronized game objects
 
 ```gdscript
 class_name NetworkPlayer
@@ -387,11 +371,9 @@ func die() -> void:
     queue_free()
 ```
 
----
+## 9. Performance optimization
 
-## 9. Performance Optimization
-
-### GDScript Performance Tips
+### GDScript performance tips
 
 ```gdscript
 # 1. Use @onready instead of find_child / get_node in _process
@@ -430,7 +412,7 @@ set_physics_process(false)  # Disable
 set_physics_process(true)   # Re-enable when needed
 ```
 
-### Rendering Performance
+### Rendering performance
 
 | Technique                  | When to Use                           |
 | -------------------------- | ------------------------------------- |
@@ -442,7 +424,7 @@ set_physics_process(true)   # Re-enable when needed
 | Shader LOD                 | Simpler shaders at distance           |
 | Viewport texture           | Render complex UI to texture, sample  |
 
-### Monitoring Performance
+### Monitoring performance
 
 ```gdscript
 # Built-in performance monitors
@@ -453,8 +435,6 @@ print("Draw calls: ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALL
 ```
 
 Use **Debugger > Profiler** tab and **Debugger > Monitors** tab for frame-by-frame analysis.
-
----
 
 ## 10. GDExtension (C/C++/Rust)
 
@@ -478,11 +458,9 @@ project/
 - Normal gameplay logic: GDScript is fast enough
 - Prototyping: iteration speed matters more than runtime speed
 
----
+## 11. Export & deployment
 
-## 11. Export & Deployment
-
-### Export Presets
+### Export presets
 
 ```
 Project > Export > Add Preset:
@@ -494,7 +472,7 @@ Project > Export > Add Preset:
   - Web (WebAssembly)
 ```
 
-### Export Best Practices
+### Export best practices
 
 - **Exclude debug symbols** for release builds (smaller binary).
 - **Enable texture compression** per platform (ETC2 for mobile, S3TC for desktop).
@@ -502,9 +480,7 @@ Project > Export > Add Preset:
 - **Test on target hardware**: desktop performance does not predict mobile performance.
 - **Use PCK files** for DLC or modding support.
 
----
-
-## Best Practices Summary
+## Best practices summary
 
 | Area              | Do                                          | Don't                                     |
 | ----------------- | ------------------------------------------- | ----------------------------------------- |

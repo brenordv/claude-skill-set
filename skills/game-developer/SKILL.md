@@ -7,13 +7,13 @@ description: >-
   validate game concepts, features, and system interactions.
 ---
 
-# Game Developer: Design & Architecture Skill
+# Game developer: design & architecture skill
 
 > **Shared Knowledge**: This skill builds on `brain/knowledge/general-problem-solving.md` and `brain/knowledge/coding-gamedev.md`. Always apply those principles alongside the design guidance below.
 
 Plan, design, and reason about games before a single line of code is written. This skill thinks about what makes games enjoyable, how systems interact, and what technical approach will deliver the best player experience.
 
-## When to Use This Skill
+## When to use this skill
 
 - Designing a new game or game feature from scratch
 - Planning game mechanics, loops, and progression systems
@@ -26,7 +26,7 @@ Plan, design, and reason about games before a single line of code is written. Th
 - Planning multiplayer, networking, or live-service architecture
 - Prototyping decisions: deciding what to prototype first and why
 
-## Do Not Use This Skill When
+## Do not use this skill when
 
 - Writing engine-specific implementation code; use `unity`, `godot`, or `unreal-engine` instead
 - Debugging a runtime crash or compiler error in a specific engine
@@ -41,9 +41,7 @@ Plan, design, and reason about games before a single line of code is written. Th
 5. Produce concrete deliverables (GDD sections, system diagrams, data schemas).
 6. When the user is ready to implement, recommend the appropriate engine skill.
 
----
-
-## 1. The Core Loop
+## 1. The core loop
 
 Every great game has a tight core loop. Identify it first; everything else is built around it.
 
@@ -59,7 +57,7 @@ Every great game has a tight core loop. Identify it first; everything else is bu
 | Survival    | Gather & craft  | Environment/hunger | Better gear         | Base building        |
 | Roguelike   | Clear rooms     | Permadeath runs   | Meta-currency       | Unlocks for next run |
 
-### Evaluating a Core Loop
+### Evaluating a core loop
 
 Ask these questions:
 
@@ -70,11 +68,9 @@ Ask these questions:
 
 If any answer is "no", redesign that part before building anything.
 
----
+## 2. Game systems design
 
-## 2. Game Systems Design
-
-### System Interaction Map
+### System interaction map
 
 Before coding, map how systems talk to each other:
 
@@ -92,11 +88,9 @@ Before coding, map how systems talk to each other:
               [Save / Load]
 ```
 
----
+## 3. Player experience & feel
 
-## 3. Player Experience & Feel
-
-### Game Feel Checklist
+### Game feel checklist
 
 - **Input responsiveness**: < 100ms from button press to visible reaction
 - **Visual feedback**: Every action has a visual confirmation (particles, screen shake, animation)
@@ -104,7 +98,7 @@ Before coding, map how systems talk to each other:
 - **Camera behavior**: Smooth follow, screen shake on impact, no disorienting motion
 - **Juice**: Squash-and-stretch, easing curves, trails, hit-pause (freeze frames)
 
-### Difficulty & Flow
+### Difficulty & flow
 
 Target the **flow channel**: the sweet spot between anxiety and boredom.
 
@@ -122,11 +116,9 @@ Boredom (too easy)
 - Skill-based progression: teach, then test
 - Rubber-banding in competitive games: keep races close
 
----
+## 4. Economy & balance
 
-## 4. Economy & Balance
-
-### Economy Types
+### Economy types
 
 | Type       | Description                              | Example                        |
 | ---------- | ---------------------------------------- | ------------------------------ |
@@ -134,7 +126,7 @@ Boredom (too easy)
 | **Open**   | Resources generated and destroyed        | Most RPGs, MMOs                |
 | **Hybrid** | Some fixed, some generated               | Roguelikes with meta-currency  |
 
-### Balancing Framework
+### Balancing framework
 
 1. Define **sources** (where currency/items come from)
 2. Define **sinks** (where they go: shops, upgrades, consumables)
@@ -142,18 +134,16 @@ Boredom (too easy)
 4. Simulate or spreadsheet the first 10 hours of play
 5. Playtest and adjust; math alone never catches feel problems
 
-### Loot & Reward Distribution
+### Loot & reward distribution
 
 - **Fixed drops**: Predictable, good for story items
 - **Weighted random**: Common/rare/epic/legendary tiers
 - **Pity system**: Guarantee a rare drop after N attempts
 - **Contextual drops**: Drop what the player needs (subtly)
 
----
+## 5. Technical architecture patterns
 
-## 5. Technical Architecture Patterns
-
-### Entity-Component-System (ECS)
+### Entity-component-system (ECS)
 
 Best for data-heavy games with many similar entities (bullets, enemies, particles).
 
@@ -166,7 +156,7 @@ System: logic that operates on components (MovementSystem, DamageSystem)
 **When to use ECS:** High entity counts, performance-critical, data-oriented design.
 **When NOT to use ECS:** Small games, heavily OOP engines, narrative-driven games with few entities.
 
-### Component-Based Architecture
+### Component-based architecture
 
 Most engines default to this. GameObjects/Nodes have attached components/scripts.
 
@@ -176,7 +166,7 @@ Most engines default to this. GameObjects/Nodes have attached components/scripts
 - Communicate via events, not GetComponent chains
 - Avoid deep inheritance hierarchies for game entities
 
-### State Machines
+### State machines
 
 State machines for player states, AI, and UI flow (see `coding-gamedev.md` §3). A concrete transition example:
 
@@ -186,11 +176,9 @@ State machines for player states, AI, and UI flow (see `coding-gamedev.md` §3).
                                        --hit--> [Stunned] --timer--> [Idle]
 ```
 
----
+## 6. Multiplayer & networking considerations
 
-## 6. Multiplayer & Networking Considerations
-
-### Architecture Models
+### Architecture models
 
 | Model              | Latency | Security | Complexity | Best For                 |
 | ------------------ | ------- | -------- | ---------- | ------------------------ |
@@ -199,7 +187,7 @@ State machines for player states, AI, and UI flow (see `coding-gamedev.md` §3).
 | **Rollback**       | Lowest  | Medium   | Very High  | Fighting games, platformers |
 | **Lockstep**       | Variable| Medium   | Medium     | RTS, turn-based          |
 
-### Key Decisions
+### Key decisions
 
 The authority and latency rules live in `coding-gamedev.md` §7. Game-planning specifics:
 
@@ -207,9 +195,7 @@ The authority and latency rules live in `coding-gamedev.md` §7. Game-planning s
 - **State synchronization**: Full-state snapshots vs. delta compression vs. event-based.
 - **Lag compensation**: Interpolation for visual smoothness, extrapolation for prediction.
 
----
-
-## 7. Game Design Document (GDD) Template
+## 7. Game design document (GDD) template
 
 When asked to produce a GDD, use this structure:
 
@@ -244,28 +230,24 @@ Prototype → Vertical Slice → Alpha → Beta → Release timeline.
 What could go wrong and how to handle it.
 ```
 
----
+## 8. Prototyping strategy
 
-## 8. Prototyping Strategy
-
-### What to Prototype First
+### What to prototype first
 
 1. **The core mechanic**: If this isn't fun in a grey-box, the game won't be fun with art.
 2. **The riskiest technical feature**: Networking, procedural generation, physics interactions.
 3. **The most uncertain design question**: "Is this fun?" can only be answered by playing it.
 
-### Prototyping Rules
+### Prototyping rules
 
 Follow the scope discipline in `coding-gamedev.md` §8 (time-box prototypes, kill what doesn't work). Additionally:
 
 - Use placeholder art (colored shapes, free assets). Art is NOT what you're testing.
 - Record playtests. Watch players, don't explain. If they're confused, the design is wrong.
 
----
+## 9. Platform & performance targets
 
-## 9. Platform & Performance Targets
-
-### Performance Budgets
+### Performance budgets
 
 | Platform     | Target FPS | Frame Budget | RAM Budget |
 | ------------ | ---------- | ------------ | ---------- |
@@ -274,7 +256,7 @@ Follow the scope discipline in `coding-gamedev.md` §8 (time-box prototypes, kil
 | PC (mid)     | 60-144     | 7-16 ms      | 8-16 GB    |
 | VR           | 72-120     | 8-14 ms      | 4-8 GB     |
 
-### Common Performance Pitfalls
+### Common performance pitfalls
 
 Beyond the engine-agnostic pitfalls in `coding-gamedev.md` §4, watch for:
 
@@ -283,9 +265,7 @@ Beyond the engine-agnostic pitfalls in `coding-gamedev.md` §4, watch for:
 - Uncompressed textures on mobile
 - No LOD (Level of Detail) system for 3D games
 
----
-
-## 10. Handoff to Engine Skills
+## 10. Handoff to engine skills
 
 Once design is validated, hand off to the appropriate engine skill:
 
@@ -300,8 +280,6 @@ Once design is validated, hand off to the appropriate engine skill:
 | **Learning curve** | Moderate               | Gentle                    | Steep                    |
 
 Recommend the engine that fits the project's scope, team, and goals, not personal preference.
-
----
 
 ## Limitations
 

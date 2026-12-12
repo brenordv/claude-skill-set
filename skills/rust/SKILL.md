@@ -77,7 +77,7 @@ list before writing code, and walk it again at handoff (§8).
    returns an error naming the unrecognized value (Hard Rule 6), never `unreachable!()`
    (Hard Rule 2) or a value that reads as a known state.
 
-### 1. Design Principles
+### 1. Design principles
 
 **Rust-Specific:**
 - Prefer borrowing over cloning; pass `&str` not `&String`, `&Path` not `&PathBuf`, `&[T]` not `&Vec<T>`
@@ -94,7 +94,7 @@ list before writing code, and walk it again at handoff (§8).
 - Pin the lint policy in the repo with a `[workspace.lints]` (or per-crate `[lints]`) table in `Cargo.toml` and `lints.workspace = true` in member crates, so the clippy bar travels with the project instead of living in anyone's head
 - When you are the one creating that lint-policy table (not when a crate merely joins an existing workspace), add `[workspace.lints.clippy] too_many_lines = "warn"`. The lint is allow-by-default (pedantic), and under Hard Rule 4's `-D warnings` a `"warn"` entry becomes a hard error, so a function past clippy's `too-many-lines-threshold` (kept at the default 100, consistent with the ~50-line function guidance in §4) stops the gate. A function that is legitimately long escapes with `#[allow(clippy::too_many_lines)]` plus a one-line site-specific reason, the same sanctioned-exception shape as Hard Rule 4. If the same table also enables a lint group (for example `pedantic = "warn"`), give the group `priority = -1` so the individual `too_many_lines` level still wins. This is a per-function guard; whole-file size is enforced by Hard Rule 5 and the new-code gate, since no file-level clippy lint exists.
 
-### 2. Error Handling (anyhow by default, thiserror for published libraries)
+### 2. Error handling (anyhow by default, thiserror for published libraries)
 
 **Applications and internal workspace libs use `anyhow`; library crates published for external
 consumers use `thiserror`** (Hard Rule 1). No other error library, and never both patterns mixed
@@ -127,7 +127,7 @@ Whatever the crate kind, a handled error ends the way Hard Rule 6 says.
 - Levels: `error!` for failures someone must look at, `warn!` for degraded-but-continuing, `info!` for meaningful flow milestones, `debug!`/`trace!` for diagnosis; don't narrate every step at `info!`
 - Log at the site that has the context; don't double-log an error at every level of the propagation chain (`.context(...)` already carries the story upward)
 
-### 4. Code Style
+### 4. Code style
 
 - Use the repo's `rustfmt` and `clippy` defaults; never change an existing project's settings; fix all warnings. Setting the lint policy on a new crate or workspace you are creating is the one sanctioned exception (§1), including the `too_many_lines` pin
 - `snake_case` for functions/variables/modules/files; `PascalCase` for types; `UPPER_SNAKE_CASE` for constants
@@ -167,7 +167,7 @@ Whatever the crate kind, a handled error ends the way Hard Rule 6 says.
 - `log`, `env_logger`, or `println!`/`eprintln!` diagnostics where `tracing` belongs (Hard Rule 3; the entrypoint's final error print is the exception)
 - Changing `edition`, `rustfmt`, or `clippy` settings in an existing project (setting the lint policy when you create a new crate or workspace is the one sanctioned exception, §1)
 
-### 8. Quality Validation
+### 8. Quality validation
 
 Before completion:
 
@@ -192,7 +192,7 @@ least once before handoff.
    The size phase runs on git and the filesystem alone, so it reports even where cargo is absent, and
    it subtracts the trailing `#[cfg(test)]` block from the count.
 
-## When to Use This Skill
+## When to use this skill
 
 - Writing new Rust CLI tools, libraries, or crates
 - Adding functionality to existing tools or shared crates
