@@ -166,7 +166,8 @@ run turns autonomous (`project-expectations.md` ⛔ Hard Rule 2).
    - `[skill: security]`: review as a security professional against a stated threat model. The
      review opens with the model, and every finding carries its attacker, entry point,
      precondition, asset, and rating (`brain/knowledge/security.md` ⛔ Hard Rules).
-   - `[skill: observability-engineer]`: recommend a reasonable level of observability to add.
+   - `[skill: observability-engineer]`: recommend a reasonable level of observability to add, and
+     rate each problem it reports critical or follow-up (`observability-engineer` ⛔ Hard Rule).
    - `[skill: delivery-lead]`: scope-discipline review. Checks the plan against the *original user prompt*
      for scope creep, gold-plating, speculative generality, and work solving problems the ask never raised.
      This is the panel's one lens that argues for less; the others all pull toward adding. Give it the
