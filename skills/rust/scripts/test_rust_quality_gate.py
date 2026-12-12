@@ -732,7 +732,7 @@ class SizeTrailingTestStartTest(unittest.TestCase):
         self.assertEqual(size_trailing_test_start(content), 3)
 
     def test_bom_prefix_does_not_break_detection(self) -> None:
-        content = "﻿// header\nfn prod() {}\n\n#[cfg(test)]\nmod tests {\n}\n"
+        content = "\N{ZERO WIDTH NO-BREAK SPACE}// header\nfn prod() {}\n\n#[cfg(test)]\nmod tests {\n}\n"
         self.assertEqual(size_trailing_test_start(content), 4)
 
     def test_all_tests_file(self) -> None:

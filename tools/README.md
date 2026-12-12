@@ -2,7 +2,7 @@
 
 ## lint-repo (`lint-repo.ps1` / `lint-repo.sh`)
 
-Static checks over every markdown file in the repo. Two implementations with identical behavior:
+Static checks over every markdown file in the repo, and one check over every file git tracks. Two implementations with identical behavior:
 the `.ps1` for Windows, the `.sh` for macOS/Linux and CI. Keep them in sync when tuning either.
 
 ### Why this exists
@@ -27,6 +27,7 @@ the other passes, instead of silently diverging.
 | `[ref]`     | Backticked, slash-containing `*.md` paths resolve; tried against the repo root, `skills/<path>` (the `brain/...` shorthand used inside skills), and the referencing file's folder | dead cross-references between knowledge files and skills, including the ten files CLAUDE.md mandates |
 | `[style]`   | No em-dash character anywhere                                                                                                                                                     | the single most-banned writing-style tell sneaking back in                                           |
 | `[privacy]` | No machine-identifying path shapes (`Users/<name>`, the AppData local temp folder)                                                                                                | machine details leaking into durable prose (`machine-privacy.md`)                                    |
+| `[hidden]`  | No bidirectional control (U+202A to U+202E, U+2066 to U+2069, U+200E, U+200F), zero-width character (U+200B to U+200D, U+2060), or tag character (U+E0000 to U+E007F), and no byte order mark (U+FEFF) past the start of a file | text that reads one way to a person and another to a parser or a model                               |
 
 Fenced code blocks are exempt from `[link]`/`[ref]` (code samples aren't prose links) but still
 scanned by `[style]`/`[privacy]`, since config examples are exactly where paths leak. Two deliberate
@@ -34,6 +35,13 @@ skips: bare filenames without a slash (`CONTRIBUTING.md` in a skill refers to th
 this one), and `writing-style.md` for the em-dash check, since it quotes the character to ban it.
 The `[privacy]` patterns are case-sensitive on purpose: lowercase `/users/123` is an API route, not
 a Windows profile, and placeholder forms like `Users\<you>` don't match.
+
+`[hidden]` is the one check that is not markdown-only: it reads every file `git ls-files` lists
+and tests each file's name too, so a new file is checked once it is staged. A byte order mark at
+the very start of a file is allowed. A file holding a zero byte is skipped as binary, and a
+symbolic link is not followed. When git cannot list the files (no git, or a copy of the repo with
+no `.git`), that is a finding, not a pass. To see which character a finding is about, search the
+reported line for the code point ranges in the table.
 
 ### Running it
 

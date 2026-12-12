@@ -690,7 +690,7 @@ def main(
     try:
         return run_command(args, cases_dir or here / "cases", repo_root or here.parent)
     except (EvalError, OSError) as error:
-        print(f"error: {error}", file=sys.stderr)
+        print(f"error: {_escape_nonprintable(str(error))}", file=sys.stderr)
         return EXIT_ERROR
 
 
