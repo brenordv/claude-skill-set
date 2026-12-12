@@ -1,5 +1,52 @@
 # Changelog
 
+## v27
+- One new rule and four hardening edits to samples. No sample was compiled or deployed, and no
+  `terraform plan` was run. Three of the four edited shell templates (package installation,
+  remote execution, CPU monitor) were run in a local bash on scratch copies after the edit, two
+  of them against stubbed commands (`dpkg-query`, `sudo`, `ssh`); the backup template's `tar`
+  line was run on a scratch copy while planning and not again after the edit, and the real
+  `apt-get` and `dpkg-query` were not run.
+- `observability-engineer`: a Hard Rule rates every reliability or observability problem the
+  skill reports. A problem is critical when it takes the system outside the project's
+  expectations, or will exhaust the error budget before a follow-up could land; it is fixed in
+  the current work, or the handoff says plainly that it is open and why. Everything else is a
+  follow-up, listed for later and never blocking. A missing SLO, error budget, or burn rate is
+  never assumed: a rating that turns on one is an expectation question
+  (`project-expectations.md`, Hard Rule 5). The rating never replaces a security rating or a
+  code review's scale, and a failing test or verify gate is never a follow-up.
+- `devops-operations.md`: the error-budget bullet and the rule are one statement. It no longer
+  says to invest in reliability "only when budgets are depleted", which left no room to fix a
+  problem that is about to exhaust the budget.
+- `linux-shell-scripting`: the package template passes `--` before the package name to
+  `dpkg-query` and to `apt-get install`, the remote-execution template passes it before the
+  server to `ssh`, and the backup template passes it before the source directory to `tar`, so
+  a value that starts with a dash is not read as an option. The CPU monitor reports 0 when its
+  two `/proc/stat` samples show no CPU time between them, where it stopped with a division
+  error.
+- `azure-eventhub`: the Terraform sample configures the `azurerm` provider and declares the
+  `azurerm_resource_group` it references, so it is a root module configured to plan given Azure
+  credentials and a subscription ID from the environment.
+- `nextjs`: the tag-based `fetch` sample passes `cache: 'force-cache'`. From Next.js 15, a
+  `fetch` with tags and no `cache` option is not stored in the Data Cache at request time.
+- Sources a shipped line rests on, each opened 2026-12-11:
+  https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap12.html,
+  https://salsa.debian.org/dpkg-team/dpkg/-/raw/main/lib/dpkg/options.c,
+  https://salsa.debian.org/apt-team/apt/-/raw/main/apt-pkg/contrib/cmndline.cc,
+  https://raw.githubusercontent.com/openssh/openssh-portable/master/ssh.c,
+  https://man.openbsd.org/getopt.3,
+  https://sources.debian.org/data/main/t/tar/1.35+dfsg-3.1/src/tar.c,
+  https://sourceware.org/glibc/manual/latest/html_node/Argp-Parsing-State.html,
+  https://raw.githubusercontent.com/libarchive/libarchive/master/tar/cmdline.c,
+  https://man7.org/linux/man-pages/man5/proc_stat.5.html,
+  https://raw.githubusercontent.com/hashicorp/terraform-provider-azurerm/v5.16.0/website/docs/index.html.markdown,
+  https://raw.githubusercontent.com/hashicorp/terraform-provider-azurerm/v5.16.0/website/docs/guides/4.0-upgrade-guide.html.markdown,
+  https://raw.githubusercontent.com/hashicorp/terraform-provider-azurerm/v5.16.0/website/docs/r/resource_group.html.markdown,
+  https://nextjs.org/docs/15/app/api-reference/functions/fetch,
+  https://nextjs.org/docs/14/app/api-reference/functions/fetch,
+  https://nextjs.org/docs/app/guides/upgrading/version-15,
+  https://raw.githubusercontent.com/vercel/next.js/v15.5.0/packages/next/src/server/lib/patch-fetch.ts.
+
 ## v26
 - The one-line facts and sample rewrites held back from v25. No sample was compiled or deployed;
   each changed fact was read against the repo file it describes or the official page cited below.

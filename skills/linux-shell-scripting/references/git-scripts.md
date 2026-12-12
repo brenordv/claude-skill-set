@@ -29,6 +29,6 @@ remote_server="${1:-user@remote-server}"
 local_script="${2:-/path/to/local/script.sh}"
 
 # Run a local script on a remote server via SSH
-ssh "$remote_server" "bash -s" < "$local_script"
+ssh -- "$remote_server" "bash -s" < "$local_script"
 echo "Remote script executed on $remote_server"
 ```

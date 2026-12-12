@@ -9,10 +9,10 @@ packages=("vim" "htop" "curl" "wget" "git")
 echo "Installing packages..."
 
 for package in "${packages[@]}"; do
-    if dpkg-query -W -f='${db:Status-Abbrev}' "$package" 2>/dev/null | grep -q '^ii'; then
+    if dpkg-query -W -f='${db:Status-Abbrev}' -- "$package" 2>/dev/null | grep -q '^ii'; then
         echo "[SKIP] $package is already installed"
     else
-        sudo apt-get install -y "$package"
+        sudo apt-get install -y -- "$package"
         echo "[INSTALLED] $package"
     fi
 done
