@@ -412,12 +412,12 @@ dotnet_diagnostic.RCS1046.severity = error
 ## Will show as error in the IDE. Unfortunately, `dotnet format` can't refactor those alone.
 dotnet_diagnostic.RCS1047.severity = error
 
-# RCS1047: Unused/dead parameters are not allowed (https://josefpihrt.github.io/docs/roslynator/analyzers/RCS1163/)
+# RCS1163: Unused/dead parameters are not allowed (https://josefpihrt.github.io/docs/roslynator/analyzers/RCS1163/)
 ## Will show as error in the IDE. Unfortunately, `dotnet format` can't refactor those alone.
-# Temporarily disabled. Will enabled this later, since it requires deep refactoring.
+# Temporarily disabled. Will enable this later, since it requires deep refactoring.
 # dotnet_diagnostic.RCS1163.severity = error
 
-# Disabling RCS1046, and RCS1047 from test files. To reason to really enforce those there.
+# Disabling RCS1046, and RCS1047 from test files. No reason to really enforce those there.
 [*Test*.cs]
 dotnet_diagnostic.RCS1046.severity = none
 dotnet_diagnostic.RCS1047.severity = none

@@ -67,10 +67,10 @@ afterEach(() => {
 ```typescript
 it('should validate required fields', () => {
   component.form.controls['email'].setValue('');
-  expect(component.form.valid).toBeFalse();
+  expect(component.form.valid).toBe(false);
   
   component.form.controls['email'].setValue('user@example.com');
-  expect(component.form.controls['email'].valid).toBeTrue();
+  expect(component.form.controls['email'].valid).toBe(true);
 });
 ```
 

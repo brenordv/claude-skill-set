@@ -159,7 +159,7 @@ GAS is Unreal's built-in framework for abilities, attributes, and gameplay effec
 
 ```
 UAbilitySystemComponent (ASC)  → Lives on Actor, manages everything
-├── FGameplayAttributeSet      → Health, Mana, Strength, etc.
+├── UAttributeSet              → Health, Mana, Strength, etc.
 ├── UGameplayAbility           → Fireball, Dash, Block, Heal
 ├── UGameplayEffect            → Modify attributes (deal damage, buff, debuff)
 └── FGameplayTag               → Hierarchical labels (State.Dead, Ability.Fire)
@@ -442,7 +442,7 @@ Open: Unreal Insights → load .utrace file
 | Tick overhead              | Disable tick on inactive actors, use timers instead     |
 | Memory pressure            | Texture streaming, reduce mip levels, compress assets  |
 | Shader compilation hitches | Pre-compile PSO cache, use PSO precaching              |
-| Blueprint overhead         | Nativize hot Blueprints or move to C++                 |
+| Blueprint overhead         | Move hot Blueprint logic to C++                        |
 | Network bandwidth          | Reduce replicated properties, use relevancy, net cull  |
 
 ### Actor Tick Best Practices
@@ -510,7 +510,7 @@ TSubclassOf<UGameplayEffect> DamageEffectClass;
 | MetaSounds                    | Procedural audio                   | `UMetaSoundSource`         |
 | Common UI                     | Cross-platform UI framework        | `UCommonActivatableWidget` |
 | PCG (Procedural Content Gen)  | Procedural world building          | `UPCGGraph`                |
-| Motion Matching               | Animation (replaced AnimMontages)  | `UPoseSearch`              |
+| Motion Matching               | Query-based pose selection         | Pose Search plugin         |
 | Chaos (Physics)               | Destruction, cloth, physics        | `UChaosDestructionComponent`|
 
 ---
