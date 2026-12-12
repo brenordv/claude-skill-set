@@ -560,6 +560,25 @@ def test_main_unknown_case_exits_error_and_reports_on_stderr(
     )
 
 
+def test_main_summary_error_naming_a_folder_with_a_nonprintable_character_escapes_it(
+    repo_root: Path,
+    cases_dir: Path,
+    results_dir: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    run_dir = results_dir / RUN_SET / "a\N{RIGHT-TO-LEFT OVERRIDE}b" / "1"
+    run_dir.mkdir(parents=True)
+    (run_dir / "stamp.json").write_text("not json", encoding="utf-8")
+    arguments = ["summary", "--results-dir", str(results_dir), "--run-set", RUN_SET]
+
+    status = main(arguments, cases_dir, repo_root)
+
+    assert (status, capsys.readouterr().err) == (
+        EXIT_ERROR,
+        "error: the stamp in a\\u202eb/1 is not valid JSON\n",
+    )
+
+
 def test_main_pack_into_missing_directory_exits_error(
     repo_root: Path, cases_dir: Path, tmp_path: Path
 ) -> None:
