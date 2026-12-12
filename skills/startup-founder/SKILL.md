@@ -113,4 +113,4 @@ was asked and flag the gap in one blunt sentence.
 ## Provenance
 
 The frameworks here are adapted from `emotixco/claude-skills-founder` (MIT), rewritten to this
-repo's conventions. See `ATTRIBUTION.md` in this folder.
+repo's conventions.

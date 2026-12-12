@@ -186,8 +186,8 @@ GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO app_writer;
 ## Connection Pooling
 
 - Use PgBouncer or cloud-native pooler between application and database.
-- **Transaction mode**: Best for most apps. Connection returned after each transaction. Named prepared statements do NOT work.
-- **Session mode**: Needed for prepared statements, temp tables, advisory locks.
+- **Transaction mode**: Best for most apps. Connection returned after each transaction. SQL-level `PREPARE` does NOT work; protocol-level prepared statements need PgBouncer 1.21+ with `max_prepared_statements` above 0 (the default from 1.24).
+- **Session mode**: Needed for SQL-level prepared statements, temp tables, advisory locks.
 - Pool size formula: `(CPU cores * 2) + effective_spindle_count`. Typically 10-25 for most workloads.
 - Configure idle timeouts: `idle_in_transaction_session_timeout = '30s'`, `idle_session_timeout = '10min'`.
 - **Multiplexing and per-request session state are mutually exclusive.** A multiplexing driver (e.g. Npgsql `Multiplexing=true`) interleaves commands across physical connections, so `SET LOCAL` / `set_config(..., true)` GUCs for RLS-by-claim can run on a different connection than the query that needs them, or leak a previous tenant's claims. RLS-by-claim requires multiplexing off and each request's config-set plus queries inside one explicit transaction; parameterize claim values, never string-interpolate them. Add a concurrent cross-tenant test: serial tests pass even while state leaks.
@@ -334,7 +334,7 @@ FROM pg_stat_user_tables ORDER BY n_dead_tup DESC;
 
 - Transactional DDL: Most DDL runs in transactions and can be rolled back.
 - `CREATE INDEX CONCURRENTLY` cannot run in transactions.
-- Volatile defaults (e.g., `now()`, `gen_random_uuid()`) cause full table rewrite when adding NOT NULL column. Non-volatile defaults are fast.
+- Volatile defaults (e.g., `clock_timestamp()`, `gen_random_uuid()`) cause a full table rewrite when adding a column. Non-volatile defaults are fast, `now()` included (it is `STABLE`).
 - Always have a rollback plan. Test migrations on staging with production-scale data.
 - Batch large data migrations with `LIMIT` + cursor to avoid long locks and WAL bloat.
 

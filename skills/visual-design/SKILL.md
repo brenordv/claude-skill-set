@@ -139,5 +139,4 @@ Before declaring design work complete:
       the DevTools Performance panel or the web-vitals extension.
 - [ ] Any prose written for the page follows `brain/knowledge/writing-style.md`.
 
-Provenance: this skill was synthesized and rewritten from five community design skills; the
-credits and licenses are recorded in the repository `CHANGELOG.md` entry that introduced it.
+Provenance: this skill was synthesized and rewritten from five community design skills.

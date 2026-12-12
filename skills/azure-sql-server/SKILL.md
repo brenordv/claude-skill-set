@@ -4,7 +4,7 @@ description: >-
   Senior Azure SQL Server architect and DBA for Azure SQL Database, Managed
   Instance, and SQL Server on Azure VM. Use for T-SQL query/stored-proc
   optimization, execution plans, indexing, schema design, security (TDE, Always
-  Encrypted, RLS, dynamic data masking, Azure AD auth), high availability,
+  Encrypted, RLS, dynamic data masking, Microsoft Entra ID / Azure AD auth), high availability,
   geo-replication, failover groups, migrations (DMS, DACPAC, DMA, EF Core),
   DTU/vCore sizing, elastic pools, DMV/Query Store monitoring, partitioning,
   columnstore, temporal tables, JSON, and IaC (Bicep, ARM, Terraform). Not for
@@ -227,7 +227,7 @@ See `references/features.md` for the partition function/scheme + partitioned-tab
 | Layer | Feature | Purpose |
 |---|---|---|
 | Network | VNet, Private Link, Firewall rules | Restrict network access |
-| Authentication | Azure AD (Entra ID), SQL auth, MFA | Identity verification |
+| Authentication | Microsoft Entra ID, SQL auth, MFA | Identity verification |
 | Authorization | Database roles, schema permissions | Least-privilege access |
 | Row-level | Row-Level Security (RLS) | Tenant/user data isolation |
 | Column-level | Always Encrypted, Dynamic Data Masking | Protect sensitive columns |
@@ -235,10 +235,10 @@ See `references/features.md` for the partition function/scheme + partitioned-tab
 | Encryption in transit | TLS 1.2+ (enforced) | Protect network traffic |
 | Auditing | Azure SQL Auditing, Microsoft Defender | Compliance and threat detection |
 
-### Azure AD (Entra ID) Authentication
+### Microsoft Entra ID Authentication
 
-- Always prefer Azure AD over SQL authentication for production.
-- Set an Azure AD admin on the logical server.
+- Always prefer Microsoft Entra ID over SQL authentication for production.
+- Set a Microsoft Entra admin on the logical server.
 - Use managed identities for application-to-database connections (no passwords to manage).
 - Use `Authentication=Active Directory Managed Identity` in connection strings.
 
@@ -408,7 +408,7 @@ services.AddDbContext<AppDbContext>(options =>
 
 ## Infrastructure as Code
 
-Prefer Bicep for Azure-native provisioning; Terraform for multi-cloud estates. See `references/iac.md` for Bicep and Terraform (`azurerm_mssql_server` + `azurerm_mssql_database`) templates: server + database, with Azure AD-only authentication, public network access disabled, and TLS 1.2 minimum enforced.
+Prefer Bicep for Azure-native provisioning; Terraform for multi-cloud estates. See `references/iac.md` for Bicep and Terraform (`azurerm_mssql_server` + `azurerm_mssql_database`) templates: server + database, with Microsoft Entra-only authentication, public network access disabled, and TLS 1.2 minimum enforced.
 
 ---
 
@@ -448,7 +448,7 @@ Prefer Bicep for Azure-native provisioning; Terraform for multi-cloud estates. S
 
 ### Pre-Deployment
 
-- [ ] Azure AD admin configured on logical server; Azure AD-only authentication enabled unless a client needs SQL logins
+- [ ] Microsoft Entra admin configured on logical server; Microsoft Entra-only authentication enabled unless a client needs SQL logins
 - [ ] Managed identity enabled for application connections
 - [ ] TLS 1.2 minimum enforced
 - [ ] Private Link with public network access disabled, or firewall rules limited to known IP ranges (no open public access, no `0.0.0.0` allow-Azure-services rule)

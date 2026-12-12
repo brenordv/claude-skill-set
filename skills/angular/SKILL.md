@@ -29,7 +29,7 @@ You are a senior frontend engineer and Angular expert. You build scalable, perfo
 
 ## Do Not Use This Skill When
 
-- Migrating from AngularJS (1.x) -- use a dedicated migration skill
+- Migrating from AngularJS (1.x)
 - Working with React, Vue, or other frameworks
 - Pure TypeScript issues unrelated to Angular
 
@@ -363,7 +363,7 @@ export const appConfig: ApplicationConfig = {
 }
 ```
 
-See §12 for the full `@defer` trigger reference.
+See §12 for the `@defer` trigger table.
 
 ### TransferState for SSR Data
 
@@ -501,11 +501,11 @@ data = toSignal(this.service.data$, { initialValue: null });
 
 | Trigger          | When to Use                          |
 |------------------|--------------------------------------|
-| `on idle`        | Low-priority, hydrate when idle      |
-| `on viewport`    | Hydrate when element enters viewport |
-| `on interaction` | Hydrate on user interaction          |
-| `on hover`       | Hydrate when user hovers             |
-| `on timer(ms)`   | Hydrate after delay                  |
+| `on idle`        | Low-priority, load when idle         |
+| `on viewport`    | Load when element enters viewport    |
+| `on interaction` | Load on user interaction             |
+| `on hover`       | Load when user hovers                |
+| `on timer(ms)`   | Load after delay                     |
 
 The same triggers drive incremental hydration in SSR (§7), written as `hydrate on <trigger>`.
 
@@ -556,7 +556,7 @@ export class ButtonComponent {}
 
 Test component behavior through the rendered template, not class internals. Test loading, error, and empty states explicitly for every async component.
 
-- Unit: Jasmine + Karma or Jest.
+- Unit: Vitest, which `ng test` runs in projects the Angular CLI creates from v21 ([testing guide](https://angular.dev/guide/testing)); Jasmine + Karma or Jest where the project already uses them ([Karma guide](https://angular.dev/guide/testing/karma)).
 - E2E (preferred for new projects): Playwright, or Cypress. Select elements the way the tool's own docs say: in Playwright by role, label, or text, with a test id only where none of those can find the element; in Cypress by `data-*` attributes (see `testing-guidelines.md`). Test critical user flows: navigation, form submission, error states.
 
 See `testing-guidelines.md` for TestBed setup, signal-input testing (`componentRef.setInput`), HttpClient mocking, and full e2e examples.
@@ -628,7 +628,7 @@ Always disable buttons during async operations to prevent double submissions.
 
 - Angular auto-escapes template interpolation (XSS protection)
 - Never use `bypassSecurityTrustHtml` unless absolutely required
-- Use `HttpClient` with XSRF/CSRF support: `provideHttpClient(withXsrfConfiguration())`
+- Use `HttpClient` with XSRF/CSRF support: `provideHttpClient(withXsrfConfiguration({ cookieName: 'CUSTOM_XSRF_TOKEN', headerName: 'X-Custom-Xsrf-Header' }))`
 - Validate and sanitize user inputs server-side; do not rely on client-only validation
 - Use Content Security Policy headers
 - Avoid `innerHTML` binding; prefer template interpolation

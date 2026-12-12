@@ -84,8 +84,8 @@ Full player controller demonstrating the style (type hints, `@export`, `@onready
 ### GDScript Style Rules
 
 - **snake_case** for variables, functions, signals.
-- **PascalCase** for class names and node types.
-- **UPPER_SNAKE_CASE** for constants and enums.
+- **PascalCase** for class names, node types, and enum names.
+- **UPPER_SNAKE_CASE** for constants and enum members.
 - Prefix private members with `_` (convention, not enforced).
 - Use **type hints everywhere**: `var speed: float = 5.0`, `func take_damage(amount: int) -> void:`.
 - Use `@export` for inspector-editable values, `@onready` for cached node references.
@@ -394,7 +394,7 @@ func die() -> void:
 ### GDScript Performance Tips
 
 ```gdscript
-# 1. Use @onready instead of find_node / get_node in _process
+# 1. Use @onready instead of find_child / get_node in _process
 @onready var _sprite: Sprite2D = $Sprite2D  # Cached once
 
 # 2. Avoid string operations in hot loops

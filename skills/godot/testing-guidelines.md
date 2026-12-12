@@ -42,7 +42,7 @@ func test_health_depleted_emits_died_signal() -> void:
     
     character.take_damage(character.max_health)
     
-    await wait_frames(1)
+    await wait_physics_frames(1)
     assert_signal_emitted(character, "died")
     character.queue_free()
 ```
