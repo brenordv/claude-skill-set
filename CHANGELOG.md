@@ -1,5 +1,50 @@
 # Changelog
 
+## v33
+- Four fixes carried from earlier layers, each one the owner asked for. Neither Azure SQL template
+  was deployed, and the `.ps1` hooks were not run.
+- `hooks`: `block-secrets` and `guard-file-targets` match more of the names text-search's denylist
+  carries: anything under `.ssh/`, `.aws/`, `.gnupg/`, or `.kube/`; `.config/gcloud`;
+  `.docker/config.json`; the SSH key files `id_rsa*`, `id_ed25519*`, `id_ecdsa*`, `id_dsa*`;
+  `.npmrc`, `.netrc`, `_netrc`, `.pypirc`, `.git-credentials`, `.envrc`; the extensions `*.tfvars`,
+  `*.tfstate`, `*.p8`, `*.pk8`, `*.asc`, `*.gpg`, `*.jwk`, `*.jwks`, `*.pkcs12`, `*.ppk`;
+  `*.settings.json`; a `credentials` file with no extension; and `secrets*` / `credentials*` globs.
+  Nothing denied before is allowed now. Some denials are new and accepted, among them a directory
+  named `credentials` given as a bare path (a trailing slash clears it), a committed `.npmrc`, and
+  a command that passes a key path along with a redirect or a reader word. Still not matched:
+  `*.credentials`, files under `.docker/` other than `config.json`, an extensionless `secrets`,
+  and a bare `cat credentials`. `hooks/README.md` lists both groups, and the deny messages name
+  the new families.
+- `tools/hook-cases.tsv`: 67 new rows, 169 in all.
+- `hooks/warn-file-size`: the header comment says "at or over" the tier, which is what the code
+  compares.
+- `azure-cosmos`: an account key or Microsoft Entra ID, either works in production, the decision
+  v24 recorded for Event Hubs connection strings. A key is read from configuration, never from a
+  literal or a committed settings file, never logged, and rotated on a schedule. A workload that
+  only reads uses one of the account's read-only keys, after a check that a write fails with it;
+  no Microsoft page that loaded states what those keys permit. `disableLocalAuth` stays on the
+  checklist for accounts where no caller uses a key.
+- `azure-sql-server`: both templates in `azure-sql-server/references/iac.md` add a private
+  endpoint (group ID `sqlServer`) and its DNS zone group. They take the subnet and the
+  `privatelink.database.windows.net` zone as IDs and create neither.
+- `brain/knowledge/database.md`: a new database names its tables in the singular; casing still
+  comes from the engine's skill. The sample tables in `postgres` and `azure-sql-server` are plural
+  and were left as written.
+- Sources, each opened 2026-12-18:
+  https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap09.html,
+  https://learn.microsoft.com/en-us/dotnet/standard/base-types/character-classes-in-regular-expressions,
+  https://learn.microsoft.com/en-us/azure/cosmos-db/security,
+  https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-rotate-keys,
+  https://learn.microsoft.com/en-us/rest/api/cosmos-db-resource-provider/database-accounts/list-keys,
+  https://learn.microsoft.com/en-us/cli/azure/cosmosdb/keys,
+  https://learn.microsoft.com/en-us/azure/templates/microsoft.network/privateendpoints,
+  https://learn.microsoft.com/en-us/azure/templates/microsoft.network/privateendpoints/privatednszonegroups,
+  https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns,
+  https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview,
+  https://learn.microsoft.com/en-us/azure/private-link/tutorial-private-endpoint-sql-portal,
+  https://learn.microsoft.com/en-us/azure/azure-sql/database/private-endpoint-overview,
+  https://github.com/hashicorp/terraform-provider-azurerm/blob/v5.16.0/website/docs/r/private_endpoint.html.markdown.
+
 ## v32
 - A restyle of the `SKILL.md` files to the repo's own writing rule: headings in sentence case, no
   thematic breaks between sections. Letter case and separators only; no rule sentence, sample,

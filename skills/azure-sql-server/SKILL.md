@@ -391,7 +391,7 @@ services.AddDbContext<AppDbContext>(options =>
 
 ## Infrastructure as code
 
-Prefer Bicep for Azure-native provisioning; Terraform for multi-cloud estates. See `references/iac.md` for Bicep and Terraform (`azurerm_mssql_server` + `azurerm_mssql_database`) templates: server + database, with Microsoft Entra-only authentication, public network access disabled, and TLS 1.2 minimum enforced.
+Prefer Bicep for Azure-native provisioning; Terraform for multi-cloud estates. See `references/iac.md` for Bicep and Terraform (`azurerm_mssql_server` + `azurerm_mssql_database`) templates: server + database + private endpoint, with Microsoft Entra-only authentication, public network access disabled, and TLS 1.2 minimum enforced.
 
 ## Cost optimization
 
