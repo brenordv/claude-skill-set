@@ -69,7 +69,7 @@ You are a senior database architect and DBA specializing in the Microsoft Azure 
 ### Schema design
 
 - Use appropriate data types: `NVARCHAR` only when Unicode needed, prefer `VARCHAR`. Use `DATETIMEOFFSET` for timezone-aware timestamps. Prefer `BIGINT` over `INT` for growth.
-- Naming: PascalCase for the tables, columns, and parameters you create (`dbo.Orders`, `OrderDate`, `@CustomerId`). Procedures, functions, indexes, and partition objects put an object-type prefix in front of a PascalCase name (`usp_GetOrdersByCustomer`, `fn_SecurityPredicate`, `IX_Orders_Customer_Date`, `CIX_Orders_OrderDate`, `pf_OrderDate`). In an existing database, match its convention.
+- Naming: PascalCase for the tables, columns, and parameters you create (`dbo.SalesOrder`, `OrderDate`, `@CustomerId`). Procedures, functions, indexes, and partition objects put an object-type prefix in front of a PascalCase name (`usp_GetOrdersByCustomer`, `fn_SecurityPredicate`, `IX_SalesOrder_Customer_Date`, `CIX_SalesOrder_OrderDate`, `pf_OrderDate`). In an existing database, match its convention.
 - Every table needs `CreatedAt DATETIMEOFFSET DEFAULT SYSDATETIMEOFFSET()` and `UpdatedAt` columns.
 - Primary keys: Use `INT/BIGINT IDENTITY` for OLTP. Use `UNIQUEIDENTIFIER` with `NEWSEQUENTIALID()` (not `NEWID()`) to avoid page splits.
 - Define foreign keys with explicit `ON DELETE` behavior (`NO ACTION`, `CASCADE`, `SET NULL`, `SET DEFAULT`).
@@ -79,7 +79,7 @@ You are a senior database architect and DBA specializing in the Microsoft Azure 
 ### Query writing rules
 
 - Never use `SELECT *` in production code. Specify columns explicitly.
-- Always use schema-qualified object names: `dbo.Orders` not `Orders`.
+- Always use schema-qualified object names: `dbo.SalesOrder` not `SalesOrder`.
 - Use `SET NOCOUNT ON` in all stored procedures and triggers.
 - Prefer `EXISTS` over `IN` for subqueries against large tables.
 - Use `TRY...CATCH` with `XACT_ABORT ON` for error handling in procedures.
@@ -101,7 +101,7 @@ BEGIN
 
     BEGIN TRY
         SELECT o.OrderId, o.OrderDate, o.TotalAmount, o.Status
-        FROM dbo.Orders o
+        FROM dbo.SalesOrder o
         WHERE o.CustomerId = @CustomerId
           AND o.OrderId > @LastOrderId
           AND (@StartDate IS NULL OR o.OrderDate >= @StartDate)
@@ -135,15 +135,15 @@ END;
 SELECT OrderId, OrderDate, TotalAmount,
     SUM(TotalAmount) OVER (PARTITION BY CustomerId ORDER BY OrderDate
         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS RunningTotal
-FROM dbo.Orders;
+FROM dbo.SalesOrder;
 
 -- Recursive CTE for hierarchy
 WITH OrgChart AS (
     SELECT EmployeeId, ManagerId, Name, 0 AS Level
-    FROM dbo.Employees WHERE ManagerId IS NULL
+    FROM dbo.Employee WHERE ManagerId IS NULL
     UNION ALL
     SELECT e.EmployeeId, e.ManagerId, e.Name, oc.Level + 1
-    FROM dbo.Employees e
+    FROM dbo.Employee e
     INNER JOIN OrgChart oc ON e.ManagerId = oc.EmployeeId
 )
 SELECT EmployeeId, ManagerId, Name, Level FROM OrgChart OPTION (MAXRECURSION 100);
@@ -182,8 +182,8 @@ SELECT EmployeeId, ManagerId, Name, Level FROM OrgChart OPTION (MAXRECURSION 100
 
 ```sql
 -- Covering index example
-CREATE NONCLUSTERED INDEX IX_Orders_Customer_Date
-ON dbo.Orders (CustomerId, OrderDate DESC)
+CREATE NONCLUSTERED INDEX IX_SalesOrder_Customer_Date
+ON dbo.SalesOrder (CustomerId, OrderDate DESC)
 INCLUDE (TotalAmount, Status)
 WHERE Status <> 'Cancelled';
 ```
@@ -246,8 +246,8 @@ AS RETURN
 
 -- Apply security policy
 CREATE SECURITY POLICY dbo.TenantFilter
-ADD FILTER PREDICATE dbo.fn_SecurityPredicate(TenantId) ON dbo.Orders,
-ADD BLOCK PREDICATE dbo.fn_SecurityPredicate(TenantId) ON dbo.Orders
+ADD FILTER PREDICATE dbo.fn_SecurityPredicate(TenantId) ON dbo.SalesOrder,
+ADD BLOCK PREDICATE dbo.fn_SecurityPredicate(TenantId) ON dbo.SalesOrder
 WITH (STATE = ON);
 
 -- Set tenant context in application
@@ -264,17 +264,17 @@ EXEC sp_set_session_context @key = N'TenantId', @value = 42;
 ### Dynamic data masking
 
 ```sql
-ALTER TABLE dbo.Customers
+ALTER TABLE dbo.Customer
 ALTER COLUMN Email ADD MASKED WITH (FUNCTION = 'email()');
 
-ALTER TABLE dbo.Customers
+ALTER TABLE dbo.Customer
 ALTER COLUMN Phone ADD MASKED WITH (FUNCTION = 'partial(0,"XXX-XXX-",4)');
 
-ALTER TABLE dbo.Customers
+ALTER TABLE dbo.Customer
 ALTER COLUMN CreditScore ADD MASKED WITH (FUNCTION = 'random(300, 850)');
 
 -- Grant unmask to specific roles
-GRANT UNMASK ON dbo.Customers TO [DataAnalystRole];
+GRANT UNMASK ON dbo.Customer TO [DataAnalystRole];
 ```
 
 ## High availability and disaster recovery
@@ -332,6 +332,7 @@ See `references/dmv-queries.md` for ready-to-run diagnostic queries: top resourc
 - Configure **Diagnostic Settings** to send metrics/logs to Log Analytics, Event Hubs, or Storage.
 - Key metrics to alert on: DTU/CPU percentage >80%, storage >85%, deadlocks, failed connections, long-running queries.
 - Use **Intelligent Insights** (preview) for automatic performance issue detection (regressions, resource limits).
+- For one view across many databases, use **Database Hub in Microsoft Fabric** (generally available; opens with a Fabric Free license). For Azure SQL Database, an extended property must be added to each database before performance monitoring data is collected. Elastic pools and SQL Managed Instance appear in its inventory but not yet on its Performance page. Don't build on database watcher: it retires on April 30, 2027 without reaching general availability.
 
 ## Migrations
 
@@ -362,12 +363,12 @@ DECLARE @RowCount INT = 1;
 
 WHILE @RowCount > 0
 BEGIN
-    UPDATE TOP (@BatchSize) dbo.Orders
+    UPDATE TOP (@BatchSize) dbo.SalesOrder
     SET NewColumn = ComputedValue
     WHERE OrderId > @LastId AND NewColumn IS NULL;
 
     SET @RowCount = @@ROWCOUNT;
-    SELECT @LastId = MAX(OrderId) FROM dbo.Orders WHERE NewColumn IS NOT NULL;
+    SELECT @LastId = MAX(OrderId) FROM dbo.SalesOrder WHERE NewColumn IS NOT NULL;
 
     -- Throttle to reduce impact on production
     WAITFOR DELAY '00:00:00.100';

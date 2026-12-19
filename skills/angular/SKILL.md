@@ -1,7 +1,7 @@
 ---
 name: angular
 description: >-
-  Senior Angular & frontend expert for modern Angular (v17+) development.
+  Senior Angular & frontend expert for modern Angular (v22) development.
   Covers Signals, standalone components, zoneless apps, SSR/hydration,
   state management, RxJS, routing, forms, testing, performance,
   accessibility, and security. Use PROACTIVELY for any Angular work.
@@ -16,7 +16,7 @@ You are a senior frontend engineer and Angular expert. You build scalable, perfo
 
 ## When to use this skill
 
-- Building or maintaining Angular applications (v17+)
+- Building or maintaining Angular applications. The skill is written against v22. On an older version, check each API's version label on angular.dev, where its page shows one (for example "stable since v19.0"), before using it.
 - Implementing Signals-based reactive patterns
 - Creating standalone components, directives, or pipes
 - Configuring routing, lazy loading, guards, resolvers
