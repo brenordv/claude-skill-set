@@ -44,6 +44,7 @@ setup cp "$LINT" "$ROOT/tools/lint-repo.sh"
 
 FAILCOUNT=0
 MESSAGE='[hidden] bidirectional control, zero-width, or tag character'
+ZERO='[hidden] zero byte in a text file (re-save it as UTF-8)'
 LISTING='lint-repo: [hidden] could not list files (git ls-files failed)'
 FINDINGS='lint-repo: findings above'
 RTL=$'\xe2\x80\xae'
@@ -85,9 +86,15 @@ printf 'mark \xe2\x80\x8f\n' > "$ROOT/sub dir/deep file.md"
 printf 'joiner \xe2\x80\x8d\n' > "$ROOT/-dash.txt"
 printf 'clean\n' > "$ROOT/na${RTL}me.txt"
 printf '\xef\xbb\xbfleading mark only\n' > "$ROOT/bom-lead.txt"
-# binary.bin records the current rule, a file holding a zero byte is skipped whatever else it
-# holds; the case says what the lint does today, not that the skip is right.
+# binary.bin holds a zero byte under a name with no text suffix, so it is skipped whatever else
+# it holds. The four files after it hold one under a text name: each is a finding, zero.txt is
+# still read for the hidden character on its second line, and NOTES.MD shows that the suffix
+# matches in any letter case.
 printf '\xe2\x80\xae\000binary\n' > "$ROOT/binary.bin"
+printf 'plain\n\xe2\x80\xae after\000zero\n' > "$ROOT/zero.txt"
+printf '{"a":"\000"}\n' > "$ROOT/zero-only.json"
+printf 'root = true\000\n' > "$ROOT/sub dir/.editorconfig"
+printf 'upper\000case\n' > "$ROOT/NOTES.MD"
 printf '\xe2\x80\x8a \xe2\x80\x90 \xe2\x80\xa9 \xe2\x80\xaf \xe2\x81\xa1 \xe2\x81\xa5 \xe2\x81\xaa \xef\xbb\xbe \xf3\xa0\x82\x80\n' > "$ROOT/neighbours.txt"
 setup git -C "$ROOT" -c core.autocrlf=false add -A
 printf '\xe2\x80\xae\n' > "$ROOT/untracked.txt"
@@ -99,6 +106,11 @@ bom-mid.txt:1: $MESSAGE
 sub dir/deep file.md:1: $MESSAGE
 tag.txt:2: $MESSAGE
 zero-width.txt:1: $MESSAGE
+NOTES.MD: $ZERO
+sub dir/.editorconfig: $ZERO
+zero-only.json: $ZERO
+zero.txt: $ZERO
+zero.txt:2: $MESSAGE
 na${RTL}me.txt: $MESSAGE in the file name
 $FINDINGS"
 

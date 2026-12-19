@@ -106,9 +106,9 @@ System.out.println("RU charge: " + response.getRequestCharge());
 ## CRUD operations
 
 - **Create**
-- **Read (Point Read - most efficient, 1 RU for 1KB)**: requires `id` AND partition key
-- **Upsert (Idempotent - prefer over create for retry safety)**
-- **Patch (Partial Update - lower RU than full replace)**
+- **Read (point read - most efficient, 1 RU for 1KB)**: requires `id` AND partition key
+- **Upsert (idempotent - prefer over create for retry safety)**
+- **Patch (partial update - lower RU than full replace)**
 - **Delete**
 
 Per-language CRUD examples: see `references/python.md`, `references/java.md`, `references/typescript.md`, `references/rust.md`.

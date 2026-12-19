@@ -12,8 +12,9 @@
 #   [privacy] no machine-identifying path shapes (Users/<name>, AppData/Local/Temp)
 #
 # Check over every file git tracks, and its name:
-#   [hidden]  no bidirectional control, zero-width, or tag character, and no byte order mark past
-#             the start of a file (a file holding a zero byte is skipped as binary)
+#   [hidden]  no bidirectional control, zero-width, or tag character, no byte order mark past the
+#             start of a file, and no zero byte in a file with a text suffix (any other file
+#             holding a zero byte is skipped as binary)
 #
 # Exit 0 = clean, 1 = findings. Windows implementation of lint-repo.sh; keep both in sync.
 
@@ -83,6 +84,11 @@ $hiddenPattern = '[{0}-{1}{2}-{3}{4}{5}-{6}{7}]|{8}[{9}-{10}]' -f `
     [char]0x2066, [char]0x2069, [char]0xFEFF, [char]0xDB40, [char]0xDC00, [char]0xDC7F
 $hiddenRegex = New-Object System.Text.RegularExpressions.Regex $hiddenPattern
 $hiddenMessage = '[hidden] bidirectional control, zero-width, or tag character'
+$zeroMessage = '[hidden] zero byte in a text file (re-save it as UTF-8)'
+# A name ending in one of these suffixes, in any letter case, is text: a zero byte in it is a
+# finding, and the file is still read for hidden characters. Any other file holding a zero byte
+# is skipped as binary.
+$textName = '\.(md|sh|ps1|py|json|yml|yaml|toml|tsv|txt|html|css|js|xml|iml|lock|gitignore|gitattributes|editorconfig)$'
 $utf8 = New-Object System.Text.UTF8Encoding $false
 
 # git writes UTF-8 paths; Windows PowerShell decodes native output with the console encoding.
@@ -119,7 +125,10 @@ else {
         $isLink = ([IO.File]::GetAttributes($full) -band [IO.FileAttributes]::ReparsePoint) -ne 0
         if ($isLink) { continue }
         $bytes = [IO.File]::ReadAllBytes($full)
-        if ([Array]::IndexOf($bytes, [byte]0) -ge 0) { continue }
+        if ([Array]::IndexOf($bytes, [byte]0) -ge 0) {
+            if ($path -notmatch $textName) { continue }
+            Report "${path}: $zeroMessage"
+        }
         $text = $utf8.GetString($bytes)
         if ($text.Length -gt 0 -and $text[0] -eq [char]0xFEFF) { $text = $text.Substring(1) }
         $textLines = $text.Split("`n")
