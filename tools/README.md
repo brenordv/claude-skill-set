@@ -27,7 +27,7 @@ the other passes, instead of silently diverging.
 | `[ref]`     | Backticked, slash-containing `*.md` paths resolve; tried against the repo root, `skills/<path>` (the `brain/...` shorthand used inside skills), and the referencing file's folder | dead cross-references between knowledge files and skills, including the ten files CLAUDE.md mandates |
 | `[style]`   | No em-dash character anywhere                                                                                                                                                     | the single most-banned writing-style tell sneaking back in                                           |
 | `[privacy]` | No machine-identifying path shapes (`Users/<name>`, the AppData local temp folder)                                                                                                | machine details leaking into durable prose (`machine-privacy.md`)                                    |
-| `[hidden]`  | No bidirectional control (U+202A to U+202E, U+2066 to U+2069, U+200E, U+200F), zero-width character (U+200B to U+200D, U+2060), or tag character (U+E0000 to U+E007F), and no byte order mark (U+FEFF) past the start of a file | text that reads one way to a person and another to a parser or a model                               |
+| `[hidden]`  | No bidirectional control (U+202A to U+202E, U+2066 to U+2069, U+200E, U+200F), zero-width character (U+200B to U+200D, U+2060), or tag character (U+E0000 to U+E007F), and no byte order mark (U+FEFF) past the start of a file, and no zero byte in a file with a text suffix | text that reads one way to a person and another to a parser or a model                               |
 
 Fenced code blocks are exempt from `[link]`/`[ref]` (code samples aren't prose links) but still
 scanned by `[style]`/`[privacy]`, since config examples are exactly where paths leak. Two deliberate
@@ -38,10 +38,16 @@ a Windows profile, and placeholder forms like `Users\<you>` don't match.
 
 `[hidden]` is the one check that is not markdown-only: it reads every file `git ls-files` lists
 and tests each file's name too, so a new file is checked once it is staged. A byte order mark at
-the very start of a file is allowed. A file holding a zero byte is skipped as binary, and a
-symbolic link is not followed. When git cannot list the files (no git, or a copy of the repo with
-no `.git`), that is a finding, not a pass. To see which character a finding is about, search the
-reported line for the code point ranges in the table.
+the very start of a file is allowed. A zero byte in a file whose name ends in a text suffix
+(`.md`, `.sh`, `.ps1`, `.py`, `.json`, `.yml`, `.yaml`, `.toml`, `.tsv`, `.txt`, `.html`, `.css`,
+`.js`, `.xml`, `.iml`, `.lock`, `.gitignore`, `.gitattributes`, `.editorconfig`, in any letter
+case) is a finding of its own, printed once per file with no line number, and the rest of that
+file is still read; a UTF-16 file is reported this way, and re-saving it as UTF-8 clears it. Any
+other file holding a zero byte is skipped as binary, which today means the eval archives, so a new
+kind of text file is added to the list in both scripts. A symbolic link is not followed. When git
+cannot list the files (no git, or a copy of the repo with no `.git`), that is a finding, not a
+pass. To see which character a finding is about, search the reported line for the code point
+ranges in the table.
 
 ### Running it
 
@@ -56,6 +62,10 @@ bash tools/lint-repo.sh
 Exit 0 means clean; exit 1 prints one `file:line: [tag] message` per finding. Agents editing any
 file in this repo run it once before handing off (wired in `.claude/rules/markdown-lint.md`); CI
 is the backstop for hand edits.
+
+On someone else's branch, read its diff of `tools/`, `hooks/`, `.github/`, `CLAUDE.md`, and
+`.claude/` before running the lint, a harness, or an agent there. Those scripts and instructions
+come from the branch, and they run as you.
 
 ### Tuning
 

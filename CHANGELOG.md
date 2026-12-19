@@ -1,5 +1,42 @@
 # Changelog
 
+## v36
+- `hooks`: `block-secrets` and `guard-file-targets` match names v33 left out. `*.credentials`;
+  anything under `.docker` in a home directory (`~`, `$HOME`, `$env:USERPROFILE`,
+  `%USERPROFILE%`, `/home/<name>`, `/Users/<name>`, `/root`); a `secrets` file with no extension;
+  `secrets` or `credentials` with a `-` or `_` suffix and no extension; either name straight
+  after a reader word (`cat secrets`, `cp credentials /tmp/x`); a bare `credentials` that ends a
+  command or stands before a pipe or redirect; and a name ending in `secrets` or `credentials`
+  with a config extension, whatever precedes it (`app_secrets.toml`). Nothing denied before is
+  allowed now. New false denials are accepted and listed in `hooks/README.md`, among them a
+  directory named `secrets` given as a bare path, a command whose last word is `credentials`, a
+  git branch such as `feature/credentials-rotation` in a piped command, and a `.credentials`
+  member read in inline code with a redirect. Still not matched: any command that carries a
+  `.sample`, `.example`, or `.template` token, files inside a `secrets/` directory, a bare
+  `secrets` as a later argument, a single-quoted `'credentials'`, a prefixed
+  name with no extension, and a project's own `.docker/`. On a multi-line command the `.sh` and
+  the `.ps1` can differ; the README says where.
+- An installed copy of either hook keeps the old pattern until it is reinstalled. After
+  reinstalling, run `bash tools/test-hooks.sh --hooks-dir ~/.claude/hooks` (or the `.ps1` twin
+  with `-HooksDir`): a hook whose pattern fails to compile allows everything and says nothing.
+  The `.ps1` hooks were not run before the pull request.
+- `tools/hook-cases.tsv`: 64 new rows, 233 in all.
+- `tools/lint-repo`: a zero byte in a file with a text suffix, in any letter case, is a `[hidden]`
+  finding, and the rest of the file is still read. Before, any file holding a zero byte was
+  skipped, hidden characters and all. Files with other suffixes are skipped as before.
+  `tools/test-lint` gains four fixtures for it.
+- `tools/README.md`: before running the lint, a harness, or an agent on someone else's branch,
+  read that branch's diff of `tools/`, `hooks/`, `.github/`, `CLAUDE.md`, and `.claude/`.
+- `azure-cosmos/SKILL.md`: three bullet labels read as the reference headings they mirror.
+  `system-architect`: the C4 level names are in sentence case, as c4model.com writes them.
+- `security`: the compliance playbook's first GDPR code block has its closing fence, so the
+  "Privacy by Design" label and the block under it render as written.
+- The v35 entry below lists each source URL.
+- Sources, each opened 2026-12-19:
+  https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap09.html,
+  https://learn.microsoft.com/en-us/dotnet/standard/base-types/character-classes-in-regular-expressions,
+  https://docs.docker.com/reference/cli/docker/.
+
 ## v35
 - Headings in the files v24 and v32 left are in sentence case: 354 headings in 65 reference files,
   testing guides, and security knowledge files. Product names, acronyms, and code identifiers keep
@@ -22,9 +59,32 @@
 - Left as written: markdown inside Python strings in the security playbooks; the script tables in
   `linux-shell-scripting/SKILL.md` and three label bullets in `azure-cosmos/SKILL.md`, which still
   show the old capitals; the C4 level names; and a few product terms whose vendor pages disagree.
-- Sources, opened 2026-12-19 for the product terms: pages on angular.dev, nextjs.org, react.dev,
-  learn.microsoft.com, postgresql.org, neon.com, docs.unity3d.com, dev.epicgames.com, c4model.com,
-  owasp.org, sqlmap.org, and wireshark.org.
+- Sources, each opened 2026-12-19 for the product terms:
+  https://angular.dev/guide/signals,
+  https://angular.dev/guide/forms/reactive-forms,
+  https://nextjs.org/docs/app/api-reference/file-conventions/intercepting-routes,
+  https://nextjs.org/docs/app/getting-started/server-and-client-components,
+  https://nextjs.org/docs/app/api-reference/directives/use-server,
+  https://react.dev/reference/react/Suspense,
+  https://learn.microsoft.com/en-us/azure/cosmos-db/optimize-cost-reads-writes,
+  https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/full-text-search,
+  https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search,
+  https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-connect-role-based-access-control,
+  https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/system-dynamic-management-views,
+  https://learn.microsoft.com/en-us/sql/relational-databases/tables/temporal-tables,
+  https://www.postgresql.org/docs/current/textsearch-intro.html,
+  https://neon.com/docs/introduction,
+  https://docs.unity3d.com/Packages/com.unity.test-framework@1.4/manual/edit-mode-vs-play-mode-tests.html,
+  https://docs.unity3d.com/Manual/UIE-get-started-with-runtime-ui.html,
+  https://docs.unity3d.com/Packages/com.unity.inputsystem@1.11/manual/index.html,
+  https://dev.epicgames.com/documentation/en-us/unreal-engine/enhanced-input-in-unreal-engine,
+  https://dev.epicgames.com/documentation/en-us/unreal-engine/automation-test-framework-in-unreal-engine,
+  https://dev.epicgames.com/documentation/en-us/unreal-engine/functional-testing-in-unreal-engine,
+  https://dev.epicgames.com/documentation/en-us/unreal-engine/write-cplusplus-tests-in-unreal-engine,
+  https://c4model.com/, https://c4model.com/diagrams/system-context,
+  https://c4model.com/diagrams/container, https://c4model.com/diagrams/component,
+  https://community.owasp.org/attacks/SQL_Injection, https://community.owasp.org/attacks/xss,
+  https://sqlmap.org/, https://www.wireshark.org/docs/man-pages/tshark.html.
 
 ## v34
 - Fixes for items reported after v30, v31, and v32. The restyle of reference files and testing

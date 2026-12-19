@@ -15,7 +15,7 @@
 # (one ~300KB line pinning pathological-input runtime).
 # Both harnesses verify the declared count below against the rows they parse; update it when
 # adding or removing rows.
-# cases: 169
+# cases: 233
 #
 # route-to-text-tools: file-probing, in-place-edit, and read-only-git shell commands
 route-to-text-tools	Bash	{"command":"grep -r foo ."}	deny	command's OWN output
@@ -80,6 +80,41 @@ block-secrets	Bash	{"command":"cat .vscode/settings.json"}	allow	-
 block-secrets	Bash	{"command":"echo \"rotate credentials today\" > notes.txt"}	allow	-
 block-secrets	Bash	{"command":"cat .github/workflows/aws.yml"}	allow	-
 block-secrets	Bash	{"command":"ssh -i ~/.ssh/id_ed25519 host uptime"}	allow	-
+block-secrets	Bash	{"command":"cat ~/.sbt/.credentials"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat deploy/app.credentials"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat ~/.docker/contexts/meta/a/meta.json"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cp $HOME/.docker/daemon.json /tmp/d"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat \"$HOME\"/.docker/daemon.json"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat ${HOME}/.docker/daemon.json"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat /home/dev/.docker/daemon.json"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat credentials"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat credentials | base64"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat credentials 2>/dev/null"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cp credentials /tmp/x"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat secrets"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"tee secrets_new < key.txt"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat config/secrets"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat config/secrets?"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat deploy/credentials-prod"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"echo $(cat deploy/credentials-prod)"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat deploy/credentials-prod|base64"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat config/app_secrets.toml"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat db_credentials.yml"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"echo rotate credentials > notes.txt"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"dotnet test --filter Auth.Credentials | tee test.log"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"git push origin feature/credentials-rotation 2>&1 | tail -5"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"python3 -c \"print(make.credentials())\" > out.txt"}	allow	-
+block-secrets	Bash	{"command":"cat .docker/nginx/Dockerfile"}	allow	-
+block-secrets	Bash	{"command":"cat services/users/api/.docker/Dockerfile"}	allow	-
+block-secrets	Bash	{"command":"cat build/root/.docker/Dockerfile"}	allow	-
+block-secrets	Bash	{"command":"cat ~/.dockerignore"}	allow	-
+block-secrets	Bash	{"command":"cat docs/secrets-howto.md"}	allow	-
+block-secrets	Bash	{"command":"cat secrets-howto.md"}	allow	-
+block-secrets	Bash	{"command":"cat src/secrets/loader.py"}	allow	-
+block-secrets	Bash	{"command":"python3 -c \"import os, secrets\" > out.txt"}	allow	-
+block-secrets	Bash	{"command":"echo \"no more secrets\" > notes.txt"}	allow	-
+block-secrets	Bash	{"command":"cat tests/test_secrets.py"}	allow	-
+block-secrets	Bash	{"command":"cat app.credentials.example"}	allow	-
 #
 # guard-file-targets: native file tools aimed at secret-looking files
 guard-file-targets	Glob	{"pattern":"**/.env*"}	deny	targets a secret-looking file
@@ -142,6 +177,35 @@ guard-file-targets	Read	{"file_path":"src/credentials/store.py"}	allow	-
 guard-file-targets	Read	{"file_path":"src\\credentials\\store.py"}	allow	-
 guard-file-targets	Read	{"file_path":"valid_rsa.txt"}	allow	-
 guard-file-targets	Read	{"file_path":"src/my_netrc.py"}	allow	-
+guard-file-targets	Read	{"file_path":"~/.sbt/.credentials"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"deploy/app.credentials"}	deny	targets a secret-looking file
+guard-file-targets	Glob	{"pattern":"**/*.credentials"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"~/.docker/contexts/meta/a/meta.json"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"/home/dev/.docker/daemon.json"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"C:\\Users\\dev\\.docker\\daemon.json"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"${HOME}/.docker/daemon.json"}	deny	targets a secret-looking file
+guard-file-targets	Glob	{"pattern":"**","path":"~/.docker"}	deny	targets a secret-looking file
+guard-file-targets	Grep	{"glob":"*","path":"credentials"}	deny	targets a secret-looking file
+guard-file-targets	Glob	{"pattern":"**/secrets"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"config/secrets"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"deploy/credentials-prod"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"deploy/secrets_staging"}	deny	targets a secret-looking file
+guard-file-targets	Glob	{"pattern":"**/credentials-*"}	deny	targets a secret-looking file
+guard-file-targets	Glob	{"pattern":"**/secrets?"}	deny	targets a secret-looking file
+guard-file-targets	Glob	{"pattern":"config/secrets{,.bak}"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"config/app_secrets.toml"}	deny	targets a secret-looking file
+guard-file-targets	Glob	{"pattern":"**/*_secrets.*"}	deny	targets a secret-looking file
+guard-file-targets	Grep	{"glob":"*.py","path":"src/secrets"}	deny	targets a secret-looking file
+guard-file-targets	Grep	{"glob":"*.py","path":"src/secrets/"}	allow	-
+guard-file-targets	Read	{"file_path":".docker/compose/app.yml"}	allow	-
+guard-file-targets	Read	{"file_path":"services/users/api/.docker/Dockerfile"}	allow	-
+guard-file-targets	Read	{"file_path":"build/root/.docker/Dockerfile"}	allow	-
+guard-file-targets	Read	{"file_path":"~/.dockerignore"}	allow	-
+guard-file-targets	Read	{"file_path":"docs/secrets-howto.md"}	allow	-
+guard-file-targets	Read	{"file_path":"src/secrets/loader.py"}	allow	-
+guard-file-targets	Read	{"file_path":"src/credentials-store/index.ts"}	allow	-
+guard-file-targets	Read	{"file_path":"tests/test_secrets.py"}	allow	-
+guard-file-targets	Read	{"file_path":"app.credentials.example"}	allow	-
 #
 # block-vcs-writes: the git writes the user owns, and gh stack subcommands other than view
 block-vcs-writes	Bash	{"command":"git commit -m x"}	deny	never stage, never commit, never stash
