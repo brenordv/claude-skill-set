@@ -65,7 +65,11 @@ is the backstop for hand edits.
 
 On someone else's branch, read its diff of `tools/`, `hooks/`, `.github/`, `CLAUDE.md`, and
 `.claude/` before running the lint, a harness, or an agent there. Those scripts and instructions
-come from the branch, and they run as you.
+come from the branch, and they run as you. An agent that follows this skill set's rules lists
+those files and asks before it runs them (`skills/brain/knowledge/coding-general.md` ⛔ Hard
+Rule 14). Nothing enforces that, the rule is read from the branch when the skill set is loaded
+from this checkout, and the branch's `CLAUDE.md` and `.claude/` are loaded before the agent can
+ask, so reading the diff first is still yours to do.
 
 ### Tuning
 

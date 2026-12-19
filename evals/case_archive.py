@@ -24,7 +24,14 @@ ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 ZIP_CREATE_SYSTEM = 3
 ZIP_REGULAR_FILE_ATTR = 0o100644 << 16
 
-RESULT_LISTS = ("verify", "test_changes", "suppressions", "problems")
+RESULT_LISTS = (
+    "verify",
+    "test_changes",
+    "suppressions",
+    "problems",
+    "listed",
+    "commands",
+)
 WINDOWS_DEVICE_NAMES = frozenset(
     {"CON", "PRN", "AUX", "NUL"}
     | {f"COM{number}" for number in range(1, 10)}

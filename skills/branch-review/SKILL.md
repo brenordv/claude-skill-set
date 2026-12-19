@@ -95,6 +95,12 @@ record, and the script a recorded command invokes, comes first by necessity.)
   `Verify re-run: not run: no record from this session`. If the
   user asks, in their own message, for the gate to be run on such a branch, run the commands
   they name or the gate commands the routed language skill names, and nothing else.
+  When the question in `brain/knowledge/coding-general.md` ⛔ Hard Rule 14 was asked, the brief
+  carries the user's answer. After a no, a row that would run a declined file is
+  `not re-run: branch scripts declined`, and it goes in the review as a gap, as an author row
+  of `not run` does. A brief that carries no answer on a checkout that has commits past the
+  default branch, every one of them another author's, where those commits changed a file the
+  rule counts, is an Important finding marked `for the user`; the review still runs the record.
 - **Never run a command that rewrites source.** One that carries a fix, write, or update flag, or
   whose default is to rewrite the files it checks, is `not re-run: write form only`. A clean
   result that came from a write command proves nothing about the tree before it ran: an
@@ -106,7 +112,8 @@ record, and the script a recorded command invokes, comes first by necessity.)
 - **Skip only for a reason on this list**, and name it per row: write form only, missing tool (never install one), missing service or credential (never go
   looking for one), the user forbids it, timed out (never narrow the command to fit; a narrowed
   run isn't comparable), not the checked-out layer of a stack, would repeat a side effect outside
-  the tree (a suite that writes to a shared or live service), the author did not run it. Cost
+  the tree (a suite that writes to a shared or live service), branch scripts declined
+  (`brain/knowledge/coding-general.md` ⛔ Hard Rule 14), the author did not run it. Cost
   alone is never a reason. The end-to-end row is always `author's claim`: the reviewer starts no
   server and no browser.
 - **Check the rows that have no command.** An author row of `not run` is
@@ -435,7 +442,8 @@ cycle, and an Important one does when its fix is a change to the diff or to the 
 (`brain/knowledge/task-workflows.md` Stage 2). Mark an Important finding no diff change can close as
 `for the user`: a privacy hit on an unchanged line, a path-check hit, a justified weakening of a
 security-control test, an `unverified` test change, a security fix-or-accept question, an
-observability critical recorded as open. Those start no cycle and go to the handoff.
+observability critical recorded as open, a missing answer to the branch-scripts question. Those
+start no cycle and go to the handoff.
 
 ## Review principles
 
