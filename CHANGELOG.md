@@ -1,5 +1,22 @@
 # Changelog
 
+## v38
+- `azure-sql-server`: the partitioned-table sample in `azure-sql-server/references/features.md` puts the
+  partitioning column in its primary key (`PK_SalesOrder` on `OrderId, OrderDate`); a unique
+  nonclustered index partitioned with its table must carry it. The Database Hub bullet gains the
+  `Microsoft.Sql` resource provider registration its setup page asks for.
+- `unreal-engine`: the functional test sample stops when the spawned player is not valid. It
+  finishes the test as `Failed` and returns before the player is used. `AssertIsValid` returns
+  `bool`; Epic's pages do not say whether a failed assert ends the test.
+- No sample was run or compiled.
+- Sources, each opened 2026-12-19:
+  https://learn.microsoft.com/en-us/sql/relational-databases/partitions/partitioned-tables-and-indexes,
+  https://learn.microsoft.com/en-us/sql/t-sql/statements/create-table-transact-sql,
+  https://learn.microsoft.com/en-us/fabric/database/hub/overview,
+  https://learn.microsoft.com/en-us/fabric/database/hub/add-sql,
+  https://dev.epicgames.com/documentation/unreal-engine/API/Developer/FunctionalTesting/AFunctionalTest,
+  https://dev.epicgames.com/documentation/unreal-engine/API/Developer/FunctionalTesting/EFunctionalTestResult.
+
 ## v37
 - `postgres`, `azure-sql-server`: the sample tables have singular names, as
   `brain/knowledge/database.md` asks. `orders` is now `sales_order` and `dbo.SalesOrder`, and

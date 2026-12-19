@@ -332,7 +332,7 @@ See `references/dmv-queries.md` for ready-to-run diagnostic queries: top resourc
 - Configure **Diagnostic Settings** to send metrics/logs to Log Analytics, Event Hubs, or Storage.
 - Key metrics to alert on: DTU/CPU percentage >80%, storage >85%, deadlocks, failed connections, long-running queries.
 - Use **Intelligent Insights** (preview) for automatic performance issue detection (regressions, resource limits).
-- For one view across many databases, use **Database Hub in Microsoft Fabric** (generally available; opens with a Fabric Free license). For Azure SQL Database, an extended property must be added to each database before performance monitoring data is collected. Elastic pools and SQL Managed Instance appear in its inventory but not yet on its Performance page. Don't build on database watcher: it retires on April 30, 2027 without reaching general availability.
+- For one view across many databases, use **Database Hub in Microsoft Fabric** (generally available; opens with a Fabric Free license). Register the `Microsoft.Sql` resource provider in each subscription that holds databases to monitor (`az provider register --namespace Microsoft.Sql`); it may already be registered. For Azure SQL Database, an extended property must be added to each database before performance monitoring data is collected; performance monitoring is in preview. Elastic pools and SQL Managed Instance appear in its inventory but not yet on its Performance page. Don't build on database watcher: it retires on April 30, 2027 without reaching general availability.
 
 ## Migrations
 
