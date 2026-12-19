@@ -1,6 +1,6 @@
 #requires -Version 5
 # PostToolUse hook for the Write and Edit tools: warn once when a NEWLY CREATED source file
-# (.py/.cs/.rs) exceeds its language's "worth reviewing" line threshold (coding-general.md section 3).
+# (.py/.cs/.rs) is at or over its language's "worth reviewing" line tier (coding-general.md section 3).
 # Windows implementation; macOS/Linux use warn-file-size.sh. Silent for any file tracked at HEAD
 # (checked with git ls-files), so it never nags edits to pre-existing files. This is the only
 # content-reading hook: it opens the written file to count lines, under a byte cap, and echoes NO

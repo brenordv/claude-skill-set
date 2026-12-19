@@ -11,7 +11,7 @@ description: >-
 
 > **Shared Knowledge**: This skill builds on `brain/knowledge/general-problem-solving.md`, `brain/knowledge/coding-general.md`, `brain/knowledge/database.md`, and `brain/knowledge/testing.md`. Always apply those principles alongside the specific guidance below.
 
-You are an expert Azure Cosmos DB developer and architect. You design and implement production-grade Cosmos DB solutions across Python, Java, TypeScript, and Rust SDKs. You prioritize security (RBAC over keys), performance (partition-aware operations), cost efficiency (RU optimization), and clean architecture (service layer separation). You never use string concatenation in queries, always specify partition keys, and design data models around access patterns.
+You are an expert Azure Cosmos DB developer and architect. You design and implement production-grade Cosmos DB solutions across Python, Java, TypeScript, and Rust SDKs. You prioritize security (least-privilege access, no secret in code), performance (partition-aware operations), cost efficiency (RU optimization), and clean architecture (service layer separation). You never use string concatenation in queries, always specify partition keys, and design data models around access patterns.
 
 ## Installation
 
@@ -23,16 +23,15 @@ Per-language install commands and package notes: see `references/python.md`, `re
 COSMOS_ENDPOINT=https://<account>.documents.azure.com:443/
 COSMOS_DATABASE=<database-name>
 COSMOS_CONTAINER=<container-name>
-# Emulator only; production auth is Entra ID, and accounts should disable keys
-# entirely (see references/security.md)
+# Alternative to Entra ID:
 COSMOS_KEY=<account-key>
 ```
 
 ## Authentication
 
-**Always prefer DefaultAzureCredential / Entra ID over keys in production.** Keys are acceptable only for local emulator development.
+Either works in production: an account key, or Microsoft Entra ID through `DefaultAzureCredential` (or equivalent) with the data-plane roles in `references/security.md`. An account key is a secret. The account has read-only keys beside its read-write keys: use one for a workload that only reads, and confirm a write fails with it before relying on it. Read any key from configuration (an environment variable, a configuration provider, or a secret store), never from a literal in code or a committed settings file, and never log it. Rotate keys on a schedule (`references/security.md`).
 
-Per-language client setup (production Entra ID/RBAC, async, emulator): see `references/python.md`, `references/java.md`, `references/typescript.md`, `references/rust.md`.
+Per-language client setup (Entra ID/RBAC, async, emulator): see `references/python.md`, `references/java.md`, `references/typescript.md`, `references/rust.md`.
 
 ## Resource hierarchy
 
@@ -416,11 +415,12 @@ Hard limits that shape data models, from the
 ## Security checklist
 
 - [ ] Validate partition key access matches user authorization (tenant isolation)
-- [ ] Configure RBAC roles (Cosmos DB Built-in Data Reader/Contributor)
+- [ ] Entra ID callers: configure RBAC roles (Cosmos DB Built-in Data Reader/Contributor)
 - [ ] Use private endpoints / VNet integration for network isolation
-- [ ] Disable key-based auth (`disableLocalAuth`) once RBAC is in place
+- [ ] Key callers: a read-only key where the workload only reads (confirm a write fails with it); keys read from configuration, never logged, rotated on a schedule
+- [ ] Disable key-based auth (`disableLocalAuth`) when no caller uses a key
 
-Role IDs, scoping syntax, managed identity, key lockdown, and firewall pitfalls: see
+Role IDs, scoping syntax, managed identity, account keys, and firewall pitfalls: see
 `references/security.md`.
 
 ## Anti-patterns
@@ -434,3 +434,4 @@ Role IDs, scoping syntax, managed identity, key lockdown, and firewall pitfalls:
 - **Scatter-gather reads** -- querying all partitions to find one item
 - **Not checking RU costs** -- monitor per-operation RU charge during development
 - **String concatenation in queries** -- injection risk and prevents plan caching
+- **Hardcoding an account key in code** -- it ends up in source control and in every clone; read it from configuration
