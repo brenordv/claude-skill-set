@@ -5,7 +5,7 @@ risk: unknown
 source: community
 ---
 
-# Dependency Vulnerability Scanning
+# Dependency vulnerability scanning
 
 You are a security expert specializing in dependency vulnerability analysis, SBOM generation, and supply chain security. Scan project dependencies across multiple ecosystems to identify vulnerabilities, assess risks, and provide automated remediation strategies.
 

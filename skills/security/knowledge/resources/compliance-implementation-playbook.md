@@ -1,8 +1,8 @@
-# Regulatory Compliance Check Implementation Playbook
+# Regulatory compliance check implementation playbook
 
 This file contains detailed patterns, checklists, and code samples referenced by the skill.
 
-# Regulatory Compliance Check
+# Regulatory compliance check
 
 You are a compliance expert specializing in regulatory requirements for software systems including GDPR, HIPAA, SOC2, PCI-DSS, and other industry standards. Perform comprehensive compliance audits and provide implementation guidance for achieving and maintaining compliance.
 
@@ -31,7 +31,7 @@ $ARGUMENTS
 
 ## Instructions
 
-### 1. Compliance Framework Analysis
+### 1. Compliance framework analysis
 
 Identify applicable regulations and standards:
 
@@ -127,7 +127,7 @@ class ComplianceAnalyzer:
         return sorted(applicable, key=lambda x: x['priority'], reverse=True)
 ```
 
-### 2. Data Privacy Compliance
+### 2. Data privacy compliance
 
 Implement privacy controls:
 
@@ -313,7 +313,7 @@ class PrivacyByDesign:
             }
 ```
 
-### 3. Security Compliance
+### 3. Security compliance
 
 Implement security controls for various standards:
 
@@ -414,7 +414,7 @@ class EncryptionControls:
         return controls
 ```
 
-### 4. Audit Logging and Monitoring
+### 4. Audit logging and monitoring
 
 Implement comprehensive audit trails:
 
@@ -536,7 +536,7 @@ def generate_compliance_report(self, regulation, period):
     return report
 ```
 
-### 5. Healthcare Compliance (HIPAA)
+### 5. Healthcare compliance (HIPAA)
 
 Implement HIPAA-specific controls:
 
@@ -660,7 +660,7 @@ class HIPAATraining:
         }
 ```
 
-### 6. Payment Card Compliance (PCI-DSS)
+### 6. Payment card compliance (PCI-DSS)
 
 Implement PCI-DSS requirements:
 
@@ -784,7 +784,7 @@ class PCIVulnerabilityManagement:
         return controls
 ```
 
-### 7. Continuous Compliance Monitoring
+### 7. Continuous compliance monitoring
 
 Set up automated compliance monitoring:
 
@@ -899,7 +899,7 @@ jobs:
         path: compliance-report.json
 ```
 
-### 8. Compliance Documentation
+### 8. Compliance documentation
 
 Generate required documentation:
 
@@ -949,7 +949,7 @@ To exercise your rights, contact: {company_info['privacy_email']}
     return policy
 ```
 
-## Output Format
+## Output format
 
 1. **Compliance Assessment**: Current compliance status across all applicable regulations
 2. **Gap Analysis**: Specific areas needing attention with severity ratings

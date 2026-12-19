@@ -1,8 +1,8 @@
-# Next.js Testing Guidelines
+# Next.js testing guidelines
 
 Framework-specific testing patterns for Next.js applications. These complement the general testing principles in `brain/knowledge/testing.md`.
 
-## Framework Stack
+## Framework stack
 
 - **Vitest** + **React Testing Library** for unit/integration tests
 - **Playwright** for E2E tests
@@ -53,7 +53,7 @@ it('should create a user and return success', async () => {
 });
 ```
 
-## Mocking External Dependencies
+## Mocking external dependencies
 
 Mock external APIs and database calls at the module boundary. The boundary is the module that
 wraps the external client (`lib/db.ts` for the database, `lib/api.ts` for a remote API):
@@ -78,7 +78,7 @@ vi.mock('@/lib/db', () => ({
 }));
 ```
 
-## Querying Elements
+## Querying elements
 
 Prefer accessible queries (same as React Testing Library best practices):
 
@@ -92,7 +92,7 @@ screen.getByLabelText('Email');
 screen.getByTestId('save-button');
 ```
 
-## Testing with Suspense Boundaries
+## Testing with Suspense boundaries
 
 ```typescript
 import { Suspense } from 'react';
@@ -177,7 +177,7 @@ Rule 3). Reference: Vitest's
 [CLI](https://playwright.dev/docs/test-cli), and
 [TestConfig](https://playwright.dev/docs/api/class-testconfig).
 
-## Key Principles
+## Key principles
 
 - Mock at the data layer (database, API), not at React level
 - Test Server Components as async functions that return JSX

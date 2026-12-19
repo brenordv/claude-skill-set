@@ -21,7 +21,7 @@ client = CosmosClient(url=os.environ["COSMOS_ENDPOINT"], credential=DefaultAzure
 client = CosmosClient(url="https://localhost:8081", credential=EMULATOR_KEY, connection_verify=False)
 ```
 
-### Python Async
+### Python async
 ```python
 from azure.cosmos.aio import CosmosClient
 from azure.identity.aio import DefaultAzureCredential
@@ -31,7 +31,7 @@ async with CosmosClient(endpoint, credential=DefaultAzureCredential()) as client
     container = database.get_container_client("mycontainer")
 ```
 
-## Client Configuration
+## Client configuration
 
 Keep one `CosmosClient` per application lifetime; initialization is heavy and a shared instance
 reuses connections. The Python SDK is gateway-only (`connection_mode` supports only `'Gateway'`).
@@ -59,7 +59,7 @@ The async client (`azure.cosmos.aio`) takes the same kwargs. Prefer `async with 
 outside a context manager you must call `await client.close()` yourself. The async client has no
 `enable_cross_partition_query` flag; queries without a partition key fan out by default.
 
-### Throttling and RU Visibility
+### Throttling and RU visibility
 
 The SDK retries 429s internally up to `retry_total`, and those retries are silent: a
 `CosmosHttpResponseError` with status 429 means retries were already exhausted. When raising retry
@@ -67,7 +67,7 @@ limits, also watch the 429 rate in Azure Monitor, or slowdowns become invisible.
 their RU cost in the `x-ms-request-charge` header (per page for queries, so sum across pages); log
 it together with the status code when handling errors.
 
-## CRUD Operations
+## CRUD operations
 
 ### Create
 ```python
@@ -75,13 +75,13 @@ it together with the status code when handling errors.
 created = container.create_item(body={"id": "1", "pk": "A", "name": "Item"})
 ```
 
-### Read (Point Read - most efficient, 1 RU for 1KB)
+### Read (point read - most efficient, 1 RU for 1KB)
 ```python
 # Python - requires id AND partition key
 item = container.read_item(item="1", partition_key="A")
 ```
 
-### Upsert (Idempotent - prefer over create for retry safety)
+### Upsert (idempotent - prefer over create for retry safety)
 ```python
 # Python
 result = container.upsert_item(body=item)
@@ -94,7 +94,7 @@ container.delete_item(item="1", partition_key="A")
 
 ## Queries
 
-### Parameterized Queries (ALWAYS use parameters - never string concatenation)
+### Parameterized queries (ALWAYS use parameters - never string concatenation)
 ```python
 # Python
 query = "SELECT * FROM c WHERE c.category = @category AND c.price < @max"
@@ -108,13 +108,13 @@ items = container.query_items(
 )
 ```
 
-### Cross-Partition Queries
+### Cross-partition queries
 ```python
 # Python
 items = container.query_items(query=query, parameters=params, enable_cross_partition_query=True)
 ```
 
-## Error Handling
+## Error handling
 
 ```python
 # Python
@@ -129,7 +129,7 @@ except CosmosHttpResponseError as e:
     raise
 ```
 
-## Service Layer Pattern (FastAPI)
+## Service layer pattern (FastAPI)
 
 ```python
 class ItemService:
@@ -154,7 +154,7 @@ class ItemService:
             raise
 ```
 
-## Pydantic Model Pattern
+## Pydantic model pattern
 
 Five-tier model hierarchy for clean API design:
 ```python

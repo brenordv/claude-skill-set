@@ -29,7 +29,7 @@ so it's for local development. A deployed app uses its own identity, as the prod
 below does with `ManagedIdentityCredential`
 ([docs](https://docs.rs/azure_identity/1.0.0/azure_identity/struct.ManagedIdentityCredential.html)).
 
-## Producer: Batch Send
+## Producer: batch send
 
 ```rust
 let batch = producer.create_batch(None).await?;
@@ -43,7 +43,7 @@ producer.send_batch(batch, None).await?;
 `?` alone drops it
 ([EventDataBatch](https://docs.rs/azure_messaging_eventhubs/latest/azure_messaging_eventhubs/struct.EventDataBatch.html)).
 
-## Consumer: Production with Checkpointing
+## Consumer: production with checkpointing
 
 `EventProcessor` + `BlobCheckpointStore`:
 ```rust

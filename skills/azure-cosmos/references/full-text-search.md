@@ -1,4 +1,4 @@
-# Azure Cosmos DB: Full-Text Search
+# Azure Cosmos DB: full-text search
 
 Companion to `../SKILL.md`. Native BM25 full-text search in the NoSQL API: container policy,
 index, and the query functions.
@@ -13,7 +13,7 @@ container you define two things: a full-text policy and a full-text index. Queri
 them but skip the inverted index, costing far more RUs.
 ([Full-text search](https://learn.microsoft.com/azure/cosmos-db/gen-ai/full-text-search))
 
-### Full-Text Policy
+### Full-text policy
 
 Declare the `path` and `language` of every text property to search, using the language codes
 exactly as the docs spell them (`en-US`):
@@ -31,7 +31,7 @@ Multi-language support (`de-DE`, `es-ES`, `fr-FR`, `it-IT`, `pt-PT`, `pt-BR`) is
 it needs enrollment in the "New features for full-text search" portal feature, may not be available
 in all regions, and stopword removal currently works for English only.
 
-### Full-Text Index
+### Full-text index
 
 ```json
 {
@@ -45,7 +45,7 @@ in all regions, and stopword removal currently works for English only.
 }
 ```
 
-## Query Functions
+## Query functions
 
 All take the property path first; search terms can be query parameters (the official hybrid-search
 examples parameterize them as `@searchTerm`).
@@ -80,7 +80,7 @@ WHERE c.tenantId = @tenantId
   AND CONTAINS(c.text, @keyword)
 ```
 
-## Hybrid Queries
+## Hybrid queries
 
 Combine full-text predicates with selective indexed filters (partition key, equality, ranges) in
 the same `WHERE`; predicate text order does not control execution. For fusing BM25 with vector

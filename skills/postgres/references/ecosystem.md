@@ -1,8 +1,8 @@
-# PostgreSQL: ORM Integration and Cloud PostgreSQL
+# PostgreSQL: ORM integration and cloud PostgreSQL
 
 Companion to `postgres/SKILL.md`.
 
-## ORM Integration
+## ORM integration
 
 ### SQLAlchemy (Python)
 
@@ -17,7 +17,7 @@ Companion to `postgres/SKILL.md`.
 - Use two connection strings for pooled environments: `DATABASE_URL` (pooled) and `DIRECT_URL` (direct for migrations).
 - `prisma migrate deploy` for production, `prisma migrate dev` for development.
 
-### General ORM Rules
+### General ORM rules
 
 - Always set connection pool sizes. Default is often too high.
 - Disable implicit `SELECT *` -- select only needed columns.
@@ -32,7 +32,7 @@ Companion to `postgres/SKILL.md`.
 - Use RDS Performance Insights for query analysis.
 - Multi-AZ for HA. Cross-region read replicas for DR.
 
-### Neon (Serverless PostgreSQL)
+### Neon (serverless PostgreSQL)
 
 - Scale to zero, instant branching for dev/preview.
 - Built-in connection pooling via PgBouncer (up to 10K connections to pooler).

@@ -8,7 +8,7 @@ shares text-search's scope model: one configured **base root** holding the proje
 text-search reads them, text-edit can never touch them), refuses secret files via the same
 non-overridable denylist, and round-trips encodings and line endings byte-faithfully.
 
-### ⛔ Hard Rules
+## ⛔ Hard Rules
 
 1. **Never rewrite an existing file's content through a shell.** `sed -i`, `perl -i`, awk-and-redirect,
    PowerShell `-replace` piped to `Set-Content`/`Out-File`, and any loop that writes file content are
@@ -39,7 +39,7 @@ non-overridable denylist, and round-trips encodings and line endings byte-faithf
 (`-i` flags, output redirection onto a source file, `Set-Content`, `Out-File`, `tee`), stop: this
 belongs in a native edit tool or text-edit.
 
-### Capability-gap protocol
+## Capability-gap protocol
 
 Follow the shared protocol in `mcp-operations-protocol.md` (backlog project `text-edit-backlog`,
 name prefix `textedit-gap`; ticket contents scrubbed scope-relative or as `<scope>`). text-edit
@@ -47,7 +47,7 @@ specific: **the fallback that keeps the task moving is the native edit tools, fi
 rewriting stays banned either way. A target outside the configured base root is a configuration
 limit, not a server gap: surface it to the user rather than filing a ticket.
 
-### Dispatch restatement (copy verbatim into every subagent prompt that may edit files)
+## Dispatch restatement (copy verbatim into every subagent prompt that may edit files)
 
 > Use the `text-edit` MCP tools for every bulk or mechanical text mutation (multi-file replace,
 > whitespace/line-ending/BOM normalization); never rewrite file content through a shell (`sed -i`,
@@ -58,7 +58,7 @@ limit, not a server gap: surface it to the user rather than filing a ticket.
 > project (recording the exact input used and the output received, scrubbed) per
 > `brain/knowledge/text-edit-operations.md`.
 
-### Use these instead of shell rewriting
+## Use these instead of shell rewriting
 
 | Instead of                                             | Use                                                      |
 |--------------------------------------------------------|----------------------------------------------------------|
@@ -67,7 +67,7 @@ limit, not a server gap: surface it to the user rather than filing a ticket.
 | hand-rolled backups and rollback scripts               | `list_recent_batches` + `undo_batch` / `undo_last_batch` |
 | orienting in an unknown scope                          | `describe_scope` (base root, scope model, denylist, caps, journal retention) |
 
-### Usage notes
+## Usage notes
 
 - **Scoping with `cwd`**: pass the absolute path of the project being edited. Any directory inside the
   base works, so a subfolder tightens the firewall further, and a deep `cwd` does not shed the project's
@@ -139,7 +139,7 @@ limit, not a server gap: surface it to the user rather than filing a ticket.
   per-file results was dropped this way. The write gate still refuses, as `denied`, any denylisted
   file that reaches it.
 
-### Reading the result envelope
+## Reading the result envelope
 
 Every tool returns `{ results, count, filters_applied, error }` (mutations are single-element
 `results`), and `filters_applied.cwd` echoes the scope base-relative (`.` when `cwd` was omitted),
@@ -163,7 +163,7 @@ and retry; this is a caller error, never a capability gap, so no `textedit-gap` 
 including when the budget ran out after selection (server v1.10.0+; older builds reported that
 case as `InternalError`).
 
-### Common patterns
+## Common patterns
 
 - Rename a config key across one repo: `replace_text` with `cwd: "<absolute path of the repo>"`,
   `glob: "**/*.json"`, `dry_run: true`; inspect the diff; rerun with `expected_match_count` from the

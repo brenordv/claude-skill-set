@@ -1,10 +1,10 @@
-# Azure SQL: Infrastructure as Code
+# Azure SQL: infrastructure as code
 
 Companion to `azure-sql-server/SKILL.md`.
 
 Both templates create the server with Microsoft Entra-only authentication and public network access disabled, and a private endpoint (group ID `sqlServer`) that clients reach it through. The endpoint takes two IDs you must already have: a subnet in the clients' virtual network, and a private DNS zone named `privatelink.database.windows.net` linked to that network ([zone names](https://learn.microsoft.com/azure/private-link/private-endpoint-dns)); the templates create neither. The endpoint must be in the same region and subscription as the virtual network ([private endpoint overview](https://learn.microsoft.com/azure/private-link/private-endpoint-overview)). Clients keep `<server>.database.windows.net` in their connection strings ([Private Link for Azure SQL Database](https://learn.microsoft.com/azure/azure-sql/database/private-endpoint-overview)). To check the setup, run `nslookup <server>.database.windows.net` from a machine in the network: it returns the endpoint's private IP address ([tutorial](https://learn.microsoft.com/azure/private-link/tutorial-private-endpoint-sql-portal)). The Bicep `administrators` block sets the admin on create and on update, but its `azureADOnlyAuthentication` flag applies only when the server is created; an existing server takes that setting through a `Microsoft.Sql/servers/azureADOnlyAuthentications` resource. If public access is enabled instead, add firewall rules for known IP ranges only, never the `0.0.0.0` rule.
 
-## Bicep (Recommended for Azure-native)
+## Bicep (recommended for Azure-native)
 
 ```bicep
 param location string = resourceGroup().location

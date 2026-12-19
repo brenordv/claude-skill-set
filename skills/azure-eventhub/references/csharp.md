@@ -19,11 +19,11 @@ var producer = new EventHubProducerClient(
     fullyQualifiedNamespace, eventHubName, credential);
 ```
 
-## Producer: Batch Send
+## Producer: batch send
 
 Canonical C# batch-send example: see `../SKILL.md` (Producer patterns → Batch send).
 
-### Buffered Producer (C# Only)
+### Buffered producer (C# only)
 
 For high-volume fire-and-forget with automatic background batching:
 
@@ -66,11 +66,11 @@ that, per
 [SendEventBatchFailedEventArgs.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/azure.messaging.eventhubs.producer.sendeventbatchfailedeventargs.cancellationtoken)),
 is parked instead of looping through the buffer forever.
 
-## Consumer: Production with Checkpointing
+## Consumer: production with checkpointing
 
 Canonical C# `EventProcessorClient` example: see `../SKILL.md` (Consumer patterns → Production consumer with checkpointing).
 
-## Error Handling
+## Error handling
 
 ```csharp
 try

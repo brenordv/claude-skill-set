@@ -1,8 +1,8 @@
-# PostgreSQL: Examples
+# PostgreSQL: examples
 
 Companion to `postgres/SKILL.md`.
 
-## Users Table
+## Users table
 
 ```sql
 CREATE TABLE users (
@@ -15,7 +15,7 @@ CREATE UNIQUE INDEX ON users (LOWER(email));
 CREATE INDEX ON users (created_at);
 ```
 
-## Orders with FK Index
+## Orders with FK index
 
 ```sql
 CREATE TABLE orders (
@@ -30,7 +30,7 @@ CREATE INDEX ON orders (created_at);
 CREATE INDEX ON orders (status) WHERE status = 'pending';
 ```
 
-## Queue Processing with SKIP LOCKED
+## Queue processing with SKIP LOCKED
 
 ```sql
 UPDATE jobs
@@ -45,7 +45,7 @@ WHERE id = (
 RETURNING *;
 ```
 
-## Full-Text Search
+## Full-text search
 
 ```sql
 ALTER TABLE articles ADD COLUMN search_vector TSVECTOR

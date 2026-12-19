@@ -1,6 +1,6 @@
-# Git and Development Scripts
+# Git and development scripts
 
-## Git Repository Updater
+## Git repository updater
 ```bash
 #!/bin/bash
 set -euo pipefail
@@ -21,7 +21,7 @@ done
 echo "All repositories updated."
 ```
 
-## Remote Script Execution
+## Remote script execution
 ```bash
 #!/bin/bash
 set -euo pipefail

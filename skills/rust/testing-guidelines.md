@@ -1,8 +1,8 @@
-# Rust Testing Guidelines
+# Rust testing guidelines
 
 Framework-specific testing patterns for Rust projects. These complement the general testing principles in `brain/knowledge/testing.md`.
 
-## Unit Tests
+## Unit tests
 
 Place unit tests at the bottom of each source file:
 
@@ -25,7 +25,7 @@ mod tests {
 }
 ```
 
-## Integration Tests
+## Integration tests
 
 Integration tests exercise the crate through its public API only, the way an external caller would. They live in a top-level `tests/` directory next to `src/`.
 
@@ -41,7 +41,7 @@ Reference: The Rust Programming Language, ch. 11.3 ["Test Organization"](https:/
 
 Do not build a separate test project that mirrors `src/`'s folder layout (the C# and pytest convention). It does not fit Rust: unit tests already sit in-file next to the code, and integration tests are organized by the public behavior they exercise, not by the internal module that implements it. Mirroring `src/foo/bar.rs` into `tests/foo/bar.rs` also breaks discovery, since a file inside a `tests/` subdirectory is not compiled as a test crate.
 
-## File-Based Tests
+## File-based tests
 
 Use `tempfile::tempdir()` for tests that interact with the filesystem:
 
@@ -58,7 +58,7 @@ fn write_output_creates_file_with_content() {
 }
 ```
 
-## Test Fixtures
+## Test fixtures
 
 Use helper functions to build test data:
 
@@ -87,7 +87,7 @@ mod tests {
 }
 ```
 
-## Enum Variant Assertions
+## Enum variant assertions
 
 Use `assert!(matches!(...))` for checking enum variants:
 
@@ -150,7 +150,7 @@ fn complete_order_save_fails_returns_error_and_publishes_nothing() {
 }
 ```
 
-## What to Test
+## What to test
 
 - **Happy paths**: the primary use case works correctly
 - **Error conditions**: invalid input, missing files, network failures
@@ -158,7 +158,7 @@ fn complete_order_save_fails_returns_error_and_publishes_nothing() {
 
 Do **not** add tests purely for coverage numbers. Every test should validate meaningful behavior.
 
-## Running Tests
+## Running tests
 
 While iterating, scope the run to the crate you are changing. This run is for your own feedback
 and is never the verify record's tests row:
@@ -316,7 +316,7 @@ repo-local cargo config all execute on your machine. Point it only at a repo you
 `cargo test` in; for untrusted code, use an isolated environment (the cargo-mutants
 [cautions chapter](https://mutants.rs/cautions.html) covers why).
 
-## Key Principles
+## Key principles
 
 - Keep `#[cfg(test)] mod tests` at the bottom of the file, after all production code
 - Always `use super::*` to bring parent module items into test scope

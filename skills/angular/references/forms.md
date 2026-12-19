@@ -1,4 +1,4 @@
-# Angular Reactive Forms Example
+# Angular reactive forms example
 
 Full reactive form component referenced from SKILL.md §9.
 

@@ -1,10 +1,10 @@
-# Unity Testing Guidelines
+# Unity testing guidelines
 
 Engine-specific testing patterns for Unity projects. These complement the general testing principles in `brain/knowledge/testing.md`.
 
-## Test Modes
+## Test modes
 
-### Edit Mode Tests (Pure Logic)
+### Edit Mode tests (pure logic)
 
 No scene required. Use for testing classes that don't depend on MonoBehaviour lifecycle:
 
@@ -23,7 +23,7 @@ public void CalculateDamage_WithCriticalHit_DoublesBaseDamage()
 }
 ```
 
-### Play Mode Tests (Runtime Behavior)
+### Play Mode tests (runtime behavior)
 
 For testing MonoBehaviour lifecycle, physics, coroutines, and scene interactions. Configure
 serialized-private fields through a public test hook, never through public fields. The
@@ -50,7 +50,7 @@ public IEnumerator PlayerHealth_TakeDamage_TriggersDeathAtZero()
 }
 ```
 
-## Assembly Isolation
+## Assembly isolation
 
 - Test assemblies reference production assemblies (not the other way around)
 - Create separate assembly definitions: `MyGame.Tests.EditMode.asmdef` and `MyGame.Tests.PlayMode.asmdef`
@@ -68,7 +68,7 @@ Assert.That(value, Is.InRange(0f, 1f));
 Assert.Throws<ArgumentException>(() => method.Call(invalidArg));
 ```
 
-## Testing ScriptableObject Data Integrity
+## Testing ScriptableObject data integrity
 
 Load the assets via Addressables (never `Resources.Load` in production):
 
@@ -110,7 +110,7 @@ public IEnumerator LevelConfig_ProgressionOrder_IsSequential()
 }
 ```
 
-## Testing Component Interactions
+## Testing component interactions
 
 Use mock GameObjects to test component relationships. Configure the serialized-private id through
 a public test hook, never through a public field:
@@ -144,7 +144,7 @@ public IEnumerator PickupItem_OnTriggerEnter_AddsToInventory()
 }
 ```
 
-## Performance Considerations
+## Performance considerations
 
 - Profile tests to ensure they don't introduce frame budget issues
 - Play Mode tests run in a real game loop -- keep them fast
@@ -176,7 +176,7 @@ the Unity Test Framework's
 and [LogAssert](https://docs.unity3d.com/Packages/com.unity.test-framework@1.4/manual/reference-custom-assertion.html)
 pages.
 
-## Key Principles
+## Key principles
 
 - Use Edit Mode tests for pure logic (faster, no scene overhead)
 - Use Play Mode tests only when you need MonoBehaviour lifecycle or physics

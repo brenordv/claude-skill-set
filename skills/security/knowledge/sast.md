@@ -10,7 +10,7 @@ metadata:
 risk: unknown
 source: community
 ---
-# SAST Security Plugin
+# SAST security plugin
 
 Static Application Security Testing (SAST) for comprehensive code vulnerability detection across multiple languages, frameworks, and security patterns.
 
@@ -44,7 +44,7 @@ Use for code review security analysis, injection vulnerabilities, hardcoded secr
 - Avoid uploading proprietary code to external services without approval.
 - Require review before enabling auto-fix or blocking releases.
 
-## SAST Tool Selection
+## SAST tool selection
 
 ### Python: Bandit
 
@@ -84,7 +84,7 @@ eslint . --ext .js,.jsx,.ts,.tsx --format json > eslint-security.json
 }
 ```
 
-### Multi-Language: Semgrep
+### Multi-language: Semgrep
 
 ```bash
 pip install semgrep
@@ -152,16 +152,16 @@ rules:
     languages: [python]
 ```
 
-### Other Language Tools
+### Other language tools
 
 **Java**: `mvn spotbugs:check`
 **Ruby**: `brakeman -o report.json -f json`
 **Go**: `gosec -fmt=json -out=gosec.json ./...`
 **Rust**: `cargo clippy -- -W clippy::unwrap_used`
 
-## Vulnerability Patterns
+## Vulnerability patterns
 
-### SQL Injection
+### SQL injection
 
 **VULNERABLE**: String formatting/concatenation with user input in SQL queries
 
@@ -189,7 +189,7 @@ import DOMPurify from 'dompurify';
 element.innerHTML = DOMPurify.sanitize(userInput);
 ```
 
-### Hardcoded Secrets
+### Hardcoded secrets
 
 **VULNERABLE**: Hardcoded API keys, passwords, tokens in source code
 
@@ -200,7 +200,7 @@ API_KEY = os.environ.get('API_KEY')
 PASSWORD = os.getenv('DB_PASSWORD')
 ```
 
-### Path Traversal
+### Path traversal
 
 **VULNERABLE**: Opening files using unsanitized user input
 
@@ -217,7 +217,7 @@ with open(file_path, 'r') as f:
     content = f.read()
 ```
 
-### Insecure Deserialization
+### Insecure deserialization
 
 **VULNERABLE**: pickle.loads(), yaml.load() with untrusted data
 
@@ -229,7 +229,7 @@ import yaml
 config = yaml.safe_load(user_input)  # SECURE
 ```
 
-### Command Injection
+### Command injection
 
 **VULNERABLE**: os.system() or subprocess with shell=True and user input
 
@@ -240,7 +240,7 @@ import shlex
 safe_input = shlex.quote(user_input)  # Input validation
 ```
 
-### Insecure Random
+### Insecure random
 
 **VULNERABLE**: random module for security-critical operations
 
@@ -251,7 +251,7 @@ token = secrets.token_hex(16)
 session_id = secrets.token_urlsafe(32)
 ```
 
-## Framework Security
+## Framework security
 
 ### Django
 
@@ -303,7 +303,7 @@ app.use(cors({ origin: 'https://example.com' }));
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }));
 ```
 
-## Multi-Language Scanner Implementation
+## Multi-language scanner implementation
 
 ```python
 import json
@@ -444,7 +444,7 @@ whether they ran, record failures in `failed_scans`) before their results can co
 exits 0 when it finds issues unless `--error` is passed, so a non-zero exit always means the run
 failed ([Semgrep exit codes](https://docs.semgrep.dev/cli-reference)).
 
-## CI/CD Integration
+## CI/CD integration
 
 ### GitHub Actions
 
@@ -502,7 +502,7 @@ sast:
       sast: bandit.json
 ```
 
-## Best Practices
+## Best practices
 
 1. **Run early and often** - Pre-commit hooks and CI/CD
 2. **Combine multiple tools** - Different tools catch different vulnerabilities

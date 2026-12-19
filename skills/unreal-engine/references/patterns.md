@@ -1,8 +1,8 @@
-# Unreal Engine Reference Patterns
+# Unreal Engine reference patterns
 
 Full implementations referenced from `SKILL.md`. These are load-on-demand; the SKILL body keeps the framework diagrams and "Key rule" lines and links here for the long listings.
 
-## Health Component (Actor-Component Model)
+## Health component (Actor-Component model)
 
 Reusable component attachable to any Actor (SKILL.md §2).
 
@@ -87,7 +87,7 @@ void UHealthComponent::Heal(float HealAmount)
 }
 ```
 
-## Enhanced Input Controller
+## Enhanced Input controller
 
 Player controller wiring the Enhanced Input system (SKILL.md §3).
 

@@ -1,4 +1,4 @@
-# Azure Event Hubs: Infrastructure as Code
+# Azure Event Hubs: infrastructure as code
 
 Companion to `../SKILL.md`. Bicep and Terraform provisioning examples.
 

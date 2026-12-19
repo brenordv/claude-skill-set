@@ -1,13 +1,13 @@
-# C# Testing Guidelines
+# C# testing guidelines
 
 Framework-specific testing patterns for C#/.NET applications. These complement the general testing principles in `brain/knowledge/testing.md`.
 
-## Framework & Assertions
+## Framework & assertions
 
 - **xUnit** as the test framework
 - Use native `Assert` methods (Assert.Equal, Assert.True, Assert.Throws, etc.)
 
-## ⛔ Banned Libraries: Moq & FluentAssertions
+## ⛔ Banned libraries: Moq & FluentAssertions
 
 **Never use Moq or FluentAssertions. No exceptions, ever.**
 
@@ -15,13 +15,13 @@ Framework-specific testing patterns for C#/.NET applications. These complement t
 - Instead of Moq, write a small fake/stub class implementing the interface (see the `BuildSut` example below). Fakes are a few lines, debuggable, and don't hide behavior behind setup expressions.
 - Instead of FluentAssertions, use the native `Assert` equivalent (`result.Should().Be(x)` → `Assert.Equal(x, result)`).
 
-## Comments in Tests
+## Comments in tests
 
 Every test body carries all three AAA markers (`// Arrange`, `// Act`, `// Assert`) and no other comment. The markers are required, not optional: a test written with none of them is as wrong as one with an explanatory comment. They are also the **only** comments allowed. Never add comments explaining what the test is doing or why: the test name states the scenario and expectation, and the test body must be simple enough to read without narration. If a test feels like it needs an explanatory comment, that's a signal to simplify the test, not to comment it.
 
-## Test Structure
+## Test structure
 
-### AAA Pattern with Capitalized Comments
+### AAA pattern with capitalized comments
 
 ```csharp
 [Fact]
@@ -41,7 +41,7 @@ public void CalculateTotal_WithDiscount_ReturnsReducedPrice()
 
 All three markers appear in every test, capitalized, with a space between the comment slashes and the word (`// Arrange`, `// Act`, `// Assert`). A test that omits them is not following this pattern, regardless of how clean the body looks.
 
-### Exception Assertions
+### Exception assertions
 
 The deferred-action local is `var`, never an explicit delegate type (Hard Rule 13). The compiler
 infers the lambda's natural delegate type (C# 10+), so `Func<Task> act = ...` and `Action act = ...`
@@ -139,7 +139,7 @@ call it on a `ServiceCollection`, swap the primary handler for the capturing one
 resolve the Refit interface, and call it. That asserts what your registration produces, which is
 your code rather than framework wiring.
 
-### Test Naming Convention
+### Test naming convention
 
 ```
 {Method}_{Action}_{ExpectedResult}
@@ -150,12 +150,12 @@ Examples:
 - `CreateOrder_WithEmptyCart_ThrowsInvalidOperationException`
 - `CalculateShipping_InternationalAddress_AppliesInternationalRate`
 
-### Test File Naming
+### Test file naming
 
 - Same as the tested file + `Tests.cs`
 - Example: `OrderService.cs` -> `OrderServiceTests.cs`
 
-## Data-Driven Tests
+## Data-driven tests
 
 ### [Theory] with TheoryData<T>
 
@@ -175,7 +175,7 @@ public void Validate_ValidEmail_ReturnsTrue(string email)
 }
 ```
 
-### TheoryDataGenerator Class
+### TheoryDataGenerator class
 
 ```csharp
 public static class TheoryDataGenerator
@@ -191,7 +191,7 @@ public static class TheoryDataGenerator
 
 - If no `TheoryDataGenerator` or `MockDataGenerators` class exists in the test project, place generators under the `#region Test Helpers` region at the end of the test file.
 
-## Realistic Test Data
+## Realistic test data
 
 - Use **Faker** (Bogus library) in `MockDataGenerators` for generating realistic test data
 - Hardcoded test values used more than once should be extracted to a `const` with a meaningful name
@@ -201,7 +201,7 @@ private const string ValidCustomerEmail = "testcustomer@example.com";
 private const decimal StandardShippingRate = 5.99m;
 ```
 
-### Dates & Times
+### Dates & times
 
 Test dates derive from the clock, relative to now (Hard Rule 14). A hard-coded calendar date
 changes scenario as real time passes: what was "issued last month" when the test was written is
@@ -240,7 +240,7 @@ regression); extract it to a `static readonly` field whose name states the reaso
 private static readonly DateTime LeapDayBoundary = new(2024, 2, 29);
 ```
 
-## Test Helpers
+## Test helpers
 
 Place helper methods, fakes, and data generators at the bottom of the test file within a region. Dependencies are satisfied with hand-rolled fakes implementing the interfaces (never Moq):
 
@@ -272,13 +272,13 @@ private sealed class FakeOrderRepository : IOrderRepository
 
 Fakes stay minimal: implement only what the tests exercise, expose captured state through simple properties, and let the test assert on that state with native `Assert`. For `ILogger<T>`, use `NullLogger<T>.Instance` unless log output is the behavior under test.
 
-## Project Structure
+## Project structure
 
 - Mirror the production folder structure in `*.Tests` projects; never flatten every test file into the project root (Hard Rule 11).
 - Example: `src/MyApp.Domain/Services/OrderService.cs` -> `tests/MyApp.Domain.Tests/Services/OrderServiceTests.cs`
 - This holds when you scaffold the test project yourself. An empty project has no folders to copy, which is exactly when files end up at the root by default; create the mirrored folders (`Services/`, and so on) as you add each test file instead.
 
-## Coverage & Quality
+## Coverage & quality
 
 - Target **90%+** code coverage (but consider ROI -- don't test trivial getters/setters)
 - Always run `dotnet test` before handoff and report what it shows. A red test is fixed in the code or reported red; it is never skipped, deleted, or loosened to make the run pass (`brain/knowledge/testing.md` ⛔ Hard Rule 2)

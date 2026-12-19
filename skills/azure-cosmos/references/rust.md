@@ -23,7 +23,7 @@ let client = CosmosClient::new(endpoint, credential.clone(), None)?;
 reconstructing it per request
 ([docs.rs](https://docs.rs/azure_data_cosmos/latest/azure_data_cosmos/struct.CosmosClient.html)).
 
-## CRUD Operations
+## CRUD operations
 
 ### Create
 ```rust
@@ -31,13 +31,13 @@ reconstructing it per request
 container.create_item("partition_value", item, None).await?;
 ```
 
-### Read (Point Read - most efficient, 1 RU for 1KB)
+### Read (point read - most efficient, 1 RU for 1KB)
 ```rust
 // Rust
 let item: Item = container.read_item("A", "1", None).await?.into_model()?;
 ```
 
-### Patch (Partial Update - lower RU than full replace)
+### Patch (partial update - lower RU than full replace)
 ```rust
 // Rust
 let patch = PatchDocument::default()

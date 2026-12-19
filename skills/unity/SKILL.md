@@ -99,7 +99,7 @@ Scripts/Editor/Editor.asmdef               → MyGame.Editor (refs: Core; Editor
 - **RULE 4: Prefer CompareTag over string comparison**. `other.CompareTag("Player")` is fast/no GC.
 - **RULE 5: Use NonAlloc physics queries**. Reuse a preallocated hit buffer.
 
-Code demonstrations for all five rules: see `references/patterns.md` → "Performance-Critical Coding Rules".
+Code demonstrations for all five rules: see `references/patterns.md` → "Performance-critical coding rules".
 
 ### Modern C# features safe for Unity 6.x
 
@@ -269,7 +269,7 @@ public class EnemyDataSO : ScriptableObject
 
 ### Event channels (decoupled communication)
 
-One ScriptableObject event-channel class per payload type (drag-and-drop in the inspector, no hard references). Write `VoidEventSO` once and repeat the pattern per payload type (`IntEventSO`, `FloatEventSO`, …). Channel class + component usage: see `references/patterns.md` → "Event Channels (ScriptableObject)".
+One ScriptableObject event-channel class per payload type (drag-and-drop in the inspector, no hard references). Write `VoidEventSO` once and repeat the pattern per payload type (`IntEventSO`, `FloatEventSO`, …). Channel class + component usage: see `references/patterns.md` → "Event channels (ScriptableObject)".
 
 ### Shared runtime state
 
@@ -292,7 +292,7 @@ public class PlayerRuntimeDataSO : ScriptableObject
 
 ## 4. Object pooling
 
-Pool reusable objects per the pooling rule in `coding-gamedev.md` §4. Unity implementation (`SetActive`-based pool with `Get`/`Return`): see `references/patterns.md` → "Object Pool".
+Pool reusable objects per the pooling rule in `coding-gamedev.md` §4. Unity implementation (`SetActive`-based pool with `Get`/`Return`): see `references/patterns.md` → "Object pool".
 
 ## 5. Rendering pipeline selection
 
@@ -345,7 +345,7 @@ var count = Physics.OverlapSphereNonAlloc(
 
 ## 7. UI Toolkit (recommended over UGUI for Unity 6+)
 
-Runtime UI with USS (like CSS) and UXML (like HTML). Query elements via `root.Q<T>("name")` in `OnEnable`. Full C# controller + UXML + USS listings: see `references/patterns.md` → "UI Toolkit: Runtime UI (UXML / USS)".
+Runtime UI with USS (like CSS) and UXML (like HTML). Query elements via `root.Q<T>("name")` in `OnEnable`. Full C# controller + UXML + USS listings: see `references/patterns.md` → "UI Toolkit: runtime UI (UXML / USS)".
 
 ## 8. ECS / DOTS (Data-Oriented Technology Stack)
 
@@ -509,7 +509,7 @@ Frame-budget allocation is a design concern owned by the `game-developer` skill 
 
 ## 12. Input System (new Input System)
 
-Enable the action map and subscribe action callbacks in `OnEnable`; unsubscribe and disable in `OnDisable` (symmetry prevents leaks and double-fires). Full `PlayerInput` boilerplate: see `references/patterns.md` → "Input System (New Input System)".
+Enable the action map and subscribe action callbacks in `OnEnable`; unsubscribe and disable in `OnDisable` (symmetry prevents leaks and double-fires). Full `PlayerInput` boilerplate: see `references/patterns.md` → "Input System (new Input System)".
 
 ## Best practices summary
 

@@ -1,12 +1,12 @@
-# Security Requirement Extraction Implementation Playbook
+# Security requirement extraction implementation playbook
 
 This file contains detailed patterns, checklists, and code samples referenced by the skill.
 
-# Security Requirement Extraction
+# Security requirement extraction
 
 Transform threat analysis into actionable security requirements.
 
-## When to Use This Skill
+## When to use this skill
 
 - Converting threat models to requirements
 - Writing security user stories
@@ -15,9 +15,9 @@ Transform threat analysis into actionable security requirements.
 - Compliance requirement mapping
 - Security architecture documentation
 
-## Core Concepts
+## Core concepts
 
-### 1. Requirement Categories
+### 1. Requirement categories
 
 ```
 Business Requirements → Security Requirements → Technical Controls
@@ -26,7 +26,7 @@ Business Requirements → Security Requirements → Technical Controls
    data"                                        with KMS key rotation"
 ```
 
-### 2. Security Requirement Types
+### 2. Security requirement types
 
 | Type | Focus | Example |
 |------|-------|---------|
@@ -34,7 +34,7 @@ Business Requirements → Security Requirements → Technical Controls
 | **Non-functional** | How system must perform | "Authentication must complete in <2s" |
 | **Constraint** | Limitations imposed | "Must use approved crypto libraries" |
 
-### 3. Requirement Attributes
+### 3. Requirement attributes
 
 | Attribute | Description |
 |-----------|-------------|
@@ -45,7 +45,7 @@ Business Requirements → Security Requirements → Technical Controls
 
 ## Templates
 
-### Template 1: Security Requirement Model
+### Template 1: security requirement model
 
 ```python
 from dataclasses import dataclass, field
@@ -186,7 +186,7 @@ class RequirementSet:
         return matrix
 ```
 
-### Template 2: Threat-to-Requirement Extractor
+### Template 2: threat-to-requirement extractor
 
 ```python
 from dataclasses import dataclass
@@ -427,7 +427,7 @@ class RequirementExtractor:
         return test_templates.get(category, [])
 ```
 
-### Template 3: Compliance Mapping
+### Template 3: compliance mapping
 
 ```python
 from typing import Dict, List, Set
@@ -541,7 +541,7 @@ class ComplianceMapper:
         return gaps
 ```
 
-### Template 4: Security User Story Generator
+### Template 4: security user story generator
 
 ```python
 class SecurityUserStoryGenerator:
@@ -653,7 +653,7 @@ This epic covers all security requirements related to {domain.value.replace('_',
         return epic
 ```
 
-## Best Practices
+## Best practices
 
 ### Do's
 - **Trace to threats** - Every requirement should map to threats

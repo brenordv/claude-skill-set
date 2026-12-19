@@ -21,7 +21,7 @@ producer = EventHubProducerClient(
 )
 ```
 
-## Producer: Batch Send
+## Producer: batch send
 
 ```python
 with producer:
@@ -36,7 +36,7 @@ with producer:
     producer.send_batch(batch)
 ```
 
-## Consumer: Production with Checkpointing
+## Consumer: production with checkpointing
 
 `EventHubConsumerClient` + `BlobCheckpointStore`:
 ```python

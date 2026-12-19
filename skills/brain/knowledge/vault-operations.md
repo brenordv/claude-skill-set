@@ -3,7 +3,7 @@
 There is a personal, cross-conversation file vault registered as the `vault` MCP server. Its own tool
 instructions load each session; this file is the standing directive on *when* to reach for it.
 
-### ⛔ Hard Rules
+## ⛔ Hard Rules
 
 1. **The vault is reachable only through the `vault` MCP tools.** Never locate, list, read, or
    modify its on-disk backing store with file tools, text-search, or shell; not to "just check
@@ -27,7 +27,7 @@ tools, or report what they couldn't do. The `guard-file-targets` and `block-secr
 enforce this for configured store paths (their `PROTECTED_STORES` tunable; see the hooks README),
 but the rule binds first, in your reasoning.
 
-### Dispatch restatement (copy verbatim into every subagent prompt that may touch the vault)
+## Dispatch restatement (copy verbatim into every subagent prompt that may touch the vault)
 
 > Vault content is accessed only through the `vault` MCP tools (`vault_list`, `vault_get`,
 > `vault_save`, ...). Never locate or read the vault's on-disk storage with file tools or shell,
@@ -35,7 +35,7 @@ but the rule binds first, in your reasoning.
 > failing tool call is reported, never worked around via the filesystem. Full rules in
 > `brain/knowledge/vault-operations.md` ⛔ Hard Rules.
 
-### Default to the vault for durable, user-scoped content
+## Default to the vault for durable, user-scoped content
 
 - Prefer `vault` over ad-hoc scratch files or "remember this" phrasing whenever the user asks to save,
   stash, or recall something that should outlive the current conversation (notes, drafts, snippets,
@@ -45,7 +45,7 @@ but the rule binds first, in your reasoning.
 - When the user refers to something they saved before ("the note about X", "what I stashed on Y"),
   `vault_list` / `vault_get` first before assuming it's lost or re-deriving it.
 
-### Rules
+## Rules
 
 - **Names are strict**: single segment, `[A-Za-z0-9._-]` only, max 128 chars. No spaces, no slashes, no
   other punctuation. Anything else fails with `invalid_name`, so slugify before saving.
@@ -111,7 +111,7 @@ but the rule binds first, in your reasoning.
 - This is separate from the auto-memory index (`MEMORY.md`): the vault is for user content the user owns
   and names; memory is for facts *you* record about how to work. Don't conflate them.
 
-### Artifact archives (pinned vault projects)
+## Artifact archives (pinned vault projects)
 
 Recurring work artifacts are archived in **dedicated, pinned vault projects** so past work becomes
 cross-repo searchable precedent:

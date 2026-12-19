@@ -1,4 +1,4 @@
-# Angular SSR: TransferState Service
+# Angular SSR: TransferState service
 
 Full TransferState service referenced from SKILL.md §7. Use it to avoid refetching on the client data already fetched during server rendering.
 

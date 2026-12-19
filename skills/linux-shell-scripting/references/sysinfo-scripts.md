@@ -1,6 +1,6 @@
-# System Information Scripts
+# System information scripts
 
-## System Info Collector
+## System info collector
 ```bash
 #!/bin/bash
 set -euo pipefail
