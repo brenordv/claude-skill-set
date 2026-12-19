@@ -81,8 +81,8 @@ public:
         Super::StartTest();
 
         APlayerCharacter* Player = GetWorld()->SpawnActor<APlayerCharacter>();
-        TestNotNull(TEXT("Player should spawn"), Player);
-        TestTrue(TEXT("Player should be alive"), Player->IsAlive());
+        AssertIsValid(Player, TEXT("Player should spawn"), this);
+        AssertTrue(Player->IsAlive(), TEXT("Player should be alive"), this);
 
         FinishTest(EFunctionalTestResult::Succeeded, TEXT("Player spawn test passed"));
     }
@@ -161,7 +161,7 @@ Gauntlet enables running automation tests from the command line for CI/CD integr
 
 ## Performance tests
 
-Capture performance metrics with the `PerfFilter` automation flag and latent commands: load the map (`FLoadMap`), wait for streaming (`FWaitForMapToLoad`), capture frame-time stats over N frames (`FCapturePerformanceStats`), and assert the frame time stays within budget.
+Capture performance metrics with the `PerfFilter` automation flag and latent commands: one loads the map, one waits for streaming to finish, and one captures frame-time stats over N frames. Then assert the frame time stays within budget.
 
 ## Test-weakening tells
 

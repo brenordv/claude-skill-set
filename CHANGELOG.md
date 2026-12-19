@@ -1,5 +1,43 @@
 # Changelog
 
+## v37
+- `postgres`, `azure-sql-server`: the sample tables have singular names, as
+  `brain/knowledge/database.md` asks. `orders` is now `sales_order` and `dbo.SalesOrder`, and
+  `users` is `app_user`, because `ORDER` and `USER` are reserved words in both engines. Policy and
+  index names follow their table. Columns, routines, and system catalogs are unchanged. No sample
+  was run.
+- `unreal-engine`: the functional test sample calls `AssertIsValid` and `AssertTrue`, the
+  `AFunctionalTest` methods. The performance paragraph describes its latent commands in words: the
+  three class names it gave are on no Epic page found. The Chaos row names
+  `UGeometryCollectionComponent`.
+- `angular`: the skill states the version it is written against, v22, and tells a reader on an
+  older version to check each API's version label. The `README.md` row follows.
+- `azure-eventhub`: capacity is in throughput units (Basic, Standard), processing units (Premium),
+  or capacity units (a Dedicated cluster).
+- `azure-sql-server`: names Database Hub in Microsoft Fabric for a view across databases, with
+  the extended property a database needs before its data shows. Database watcher retires on
+  April 30, 2027.
+- `observability-engineer`: a run that cannot query the system's telemetry says so, names what it
+  read, and raises a rating that needs a figure it lacks as an expectation question.
+- Not changed: `usp_GetOrdersByCustomer` (a routine, named for the rows it returns), the
+  `users_by_id` and `users_by_email` stores in `nosql-database`, the `users` query in
+  `security/knowledge/sast.md`, and the scaling row at `azure-eventhub/SKILL.md:227`.
+- Sources, each opened 2026-12-19:
+  https://www.postgresql.org/docs/current/sql-keywords-appendix.html,
+  https://learn.microsoft.com/en-us/sql/t-sql/language-elements/reserved-keywords-transact-sql,
+  https://dev.epicgames.com/documentation/unreal-engine/API/Developer/FunctionalTesting/AFunctionalTest,
+  https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Core/FAutomationTestBase,
+  https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Core/EAutomationTestFlags,
+  https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/GeometryCollectionEngine/UGeometryCollectionComponent,
+  https://angular.dev/reference/releases,
+  https://angular.dev/api/core/output,
+  https://angular.dev/api/core/input,
+  https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-scalability,
+  https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-quotas,
+  https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-dedicated-overview,
+  https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-overview,
+  https://learn.microsoft.com/en-us/fabric/database/hub/overview.
+
 ## v36
 - `hooks`: `block-secrets` and `guard-file-targets` match names v33 left out. `*.credentials`;
   anything under `.docker` in a home directory (`~`, `$HOME`, `$env:USERPROFILE`,
