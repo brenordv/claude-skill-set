@@ -13,7 +13,7 @@ description: >-
 > **Shared Knowledge**: This skill builds on `brain/knowledge/general-problem-solving.md`, `brain/knowledge/coding-general.md`, and `brain/knowledge/testing.md`. Always apply those principles alongside the language-specific guidance below.
 > **Language-Specific Testing**: See `testing-guidelines.md` in this skill folder for framework-specific testing patterns.
 
-### ⛔ Hard Rules: Non-Negotiable
+### ⛔ Hard Rules: non-negotiable
 
 These bind every line of Python you add or modify. They are the ONE exception to "match the
 repository's conventions": when the repo itself violates one of them, the rule still wins for the

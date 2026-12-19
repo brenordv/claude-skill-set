@@ -15,7 +15,7 @@ description: >-
 > **Language-Specific Testing**: Read `testing-guidelines.md` in this skill folder before adding or changing any test, however small the task. It is part of this skill, and skipping it skips the skill.
 > **Style & Formatting**: See `style-guidelines.md` in this skill folder for C# formatting, naming, and `.editorconfig` rules.
 
-### ⛔ Hard Rules: Non-Negotiable
+### ⛔ Hard Rules: non-negotiable
 
 These bind every line of C# you add or modify. They are the ONE exception to "the repository is the
 source of truth": when the repo itself violates one of them, the rule still wins for the code you
