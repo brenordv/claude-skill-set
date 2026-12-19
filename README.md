@@ -425,11 +425,12 @@ The rulebase checks itself: `tools/lint-repo.sh` (and its `.ps1` twin) verifies 
 and cross-file references resolve, and that the prose obeys its own em-dash and machine-privacy
 bans. CI runs both implementations on every PR and on pushes to `master` (`.github/workflows/repo-lint.yml`), the
 `.sh` on Linux and the `.ps1` on Windows, so an OS quirk or a drift between the two hand-synced
-scripts fails one job while the other passes. The same workflow also exercises the hooks
+scripts fails one job while the other passes. Each lint job then runs its lint against files
+that must fail it (`tools/test-lint.sh`, `tools/test-lint.ps1`). The same workflow also exercises the hooks
 (`tools/test-hooks.sh` under Ubuntu's bash 5.2 and macOS's bash 3.2, `tools/test-hooks.ps1` under
 Windows PowerShell 5.1, both against the shared `tools/hook-cases.tsv` case table), runs the
 three quality-gate unit suites, and checks the eval runner and its fixtures on Ubuntu and
-Windows. Agents run the lint after editing markdown here.
+Windows. Agents run the lint once before handing off, after editing any file here.
 [`tools/README.md`](tools/README.md) has the what and the why.
 
 ## MCP dependencies

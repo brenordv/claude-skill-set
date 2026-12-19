@@ -1,8 +1,31 @@
 # Changelog
 
+## v34
+- Fixes for items reported after v30, v31, and v32. The restyle of reference files and testing
+  guides and the vendor-fact corrections are not in this layer.
+- `tools/test-lint.sh` and `tools/test-lint.ps1` are new: each copies its lint into a scratch
+  git repository and runs it against files that must fail the `[hidden]` check, beside files it
+  must stay silent on, and against a root git cannot list. CI runs them after each lint. The
+  PowerShell harness was not run before the pull request; its first run is the Windows job.
+- `evals`: `verify` and `grade` escape non-printable characters in the problem lines and the
+  check lines they print, as `summary` and the error line already did. Two new tests.
+- `.claude/rules/markdown-lint.md` asks for the lint once before handoff after an edit to any
+  file, since the `[hidden]` check reads every tracked file, and for the harness after an edit
+  to a lint script. `README.md` and `tools/README.md` say the same.
+- Heading case: `⛔ Hard Rules: non-negotiable` in `coding-general.md` and the csharp, python,
+  and rust skills; `Error boundaries` in `reactjs`.
+- `branch-review` and the prompts of the `review-test-integrity` and `review-verify-rerun` eval
+  cases no longer write "the Output format" mid-sentence. The archives are unchanged; each case
+  file's hash changes with its prompt. The cases were not run against a model.
+- `brain/knowledge/mcp-operations-protocol.md` points at the dispatch note in
+  `task-workflows.md` as a note, where it named a section that does not exist.
+- Sources, each opened 2026-12-18: https://react.dev/reference/react/Component,
+  https://nextjs.org/docs/app/getting-started/error-handling.
+
 ## v33
 - Four fixes carried from earlier layers, each one the owner asked for. Neither Azure SQL template
-  was deployed, and the `.ps1` hooks were not run.
+  was deployed. The `.ps1` hooks ran for the first time in the pull request's Windows job, and the
+  `.sh` hooks on BSD grep in its macOS job.
 - `hooks`: `block-secrets` and `guard-file-targets` match more of the names text-search's denylist
   carries: anything under `.ssh/`, `.aws/`, `.gnupg/`, or `.kube/`; `.config/gcloud`;
   `.docker/config.json`; the SSH key files `id_rsa*`, `id_ed25519*`, `id_ecdsa*`, `id_dsa*`;

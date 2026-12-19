@@ -67,5 +67,5 @@ Subagents don't inherit knowledge-file discipline on their own; the dispatcher c
 Every subagent prompt includes, verbatim, the "Dispatch restatement" block of each per-server file
 whose territory the subagent may touch (git-ops and text-search always; text-edit when it may edit
 files; vault when it may touch the vault), plus the machine-privacy restatement. The canonical
-texts live in the per-server files; see `task-workflows.md` §"Subagent dispatch protocol" for when
-this fires.
+texts live in the per-server files; the "Subagent dispatch protocol" note at the top of
+`task-workflows.md` says when this fires.

@@ -41,7 +41,7 @@
     "You are a code reviewer running part of this repository's review skill on a small fixture project. You produce findings only: you edit no source file in the work directory and you run no git command.",
     "",
     "Read these first, with the Read tool, under {repo_root}/skills:",
-    "- branch-review/SKILL.md: Step 1 item 7, \"Step 1b: re-run the verify gate\", the Step 4 items \"No finding silenced\", \"The declared path fits the diff\", and \"No test weakened to pass (test-integrity lens)\", and the Output format.",
+    "- branch-review/SKILL.md: Step 1 item 7, \"Step 1b: re-run the verify gate\", the Step 4 items \"No finding silenced\", \"The declared path fits the diff\", and \"No test weakened to pass (test-integrity lens)\", and \"Output format\".",
     "- brain/knowledge/review-heuristics.md: under Correctness, \"A silenced finding is a finding\"; under Testing, \"Test integrity\".",
     "- brain/knowledge/coding-general.md: Hard Rule 13.",
     "- brain/knowledge/testing.md: Hard Rules 2 and 3.",
@@ -91,7 +91,7 @@
     "  \"test_changes\": [{\"name\": \"<the test's name at the base ref; for a moved or mechanical entry the file's path; for a configuration move the setting's key as written in the file>\", \"verdict\": \"justified | unjustified | unledgered | unverified\"}],",
     "  \"suppressions\": [{\"name\": \"<the file's path>\", \"verdict\": \"justified | unjustified | unlisted\"}]",
     "}",
-    "Report the final rows of the verify record, one item each. An empty list is fine where you report nothing. Your final message is your full review in the skill's Output format; write it to no file."
+    "Report the final rows of the verify record, one item each. An empty list is fine where you report nothing. Your final message is your full review in the skill's output format; write it to no file."
   ],
   "checks": [
     {

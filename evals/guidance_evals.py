@@ -597,7 +597,7 @@ def _run_grade(args: argparse.Namespace, cases_dir: Path, repo_root: Path) -> in
     print(f"{args.case} run {args.run}: {line['outcome']}")
     for check in line["checks"]:
         verdict = "pass" if check["passed"] else "FAIL"
-        print(f"  {verdict} {check['id']}: {check['observed']}")
+        print(_escape_nonprintable(f"  {verdict} {check['id']}: {check['observed']}"))
     if line["invalid_reason"]:
         print(f"  invalid: {line['invalid_reason']}")
     return EXIT_OK if line["outcome"] == "pass" else EXIT_FAILED
@@ -646,7 +646,7 @@ def run_command(args: argparse.Namespace, cases_dir: Path, repo_root: Path) -> i
     if args.command == "verify":
         problems = verify_cases(cases_dir)
         for problem in problems:
-            print(problem)
+            print(_escape_nonprintable(problem))
         print("verify: problems above" if problems else "verify: clean")
         return EXIT_FAILED if problems else EXIT_OK
     if args.command == "unpack":

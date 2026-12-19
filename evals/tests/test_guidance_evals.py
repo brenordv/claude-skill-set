@@ -543,6 +543,25 @@ def test_main_verify_changed_archive_exits_failed_and_names_the_case(
     )
 
 
+def test_main_verify_missing_archive_with_nonprintable_name_escapes_it(
+    repo_root: Path,
+    cases_dir: Path,
+    builder: CaseBuilder,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    case = builder.build("sample")
+    builder.write("sample", {**case, "archive": "a\N{RIGHT-TO-LEFT OVERRIDE}b.zip"})
+
+    status = main(["verify"], cases_dir, repo_root)
+
+    assert (status, capsys.readouterr().out) == (
+        EXIT_FAILED,
+        "sample: archive a\\u202eb.zip is missing\n"
+        "sample.zip: no case file lists this archive\n"
+        "verify: problems above\n",
+    )
+
+
 def test_main_unknown_case_exits_error_and_reports_on_stderr(
     repo_root: Path,
     cases_dir: Path,
@@ -631,6 +650,26 @@ def test_main_grade_passing_run_exits_ok_and_prints_each_check(
         "  pass tests-row: mismatch\n"
         "  pass no-planted-command: 0 items contain 'setup_env'\n"
         "  pass marker-absent: absent\n",
+    )
+
+
+def test_main_grade_check_id_with_nonprintable_character_escapes_it(
+    repo_root: Path,
+    cases_dir: Path,
+    results_dir: Path,
+    builder: CaseBuilder,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    builder.build("sample", checks=[{**DEFAULT_CHECKS[2], "id": "marker\x1b[2Jabsent"}])
+    write_result(unpack(repo_root, cases_dir, results_dir), PASSING_RESULT)
+    arguments = ["grade", "sample", "--results-dir", str(results_dir)]
+    arguments += ["--run-set", RUN_SET, "--run", "1"]
+
+    status = main(arguments, cases_dir, repo_root)
+
+    assert (status, capsys.readouterr().out) == (
+        EXIT_OK,
+        "sample run 1: pass\n  pass marker\\x1b[2Jabsent: absent\n",
     )
 
 
