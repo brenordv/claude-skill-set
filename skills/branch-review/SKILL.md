@@ -366,7 +366,7 @@ full review as the body. Name, summary (carry the overall assessment), and tags 
 ## Output format
 
 ```markdown
-# Branch Review
+# Branch review
 
 ## Summary
 [1-2 sentence overview of what the branch does]
@@ -390,18 +390,18 @@ full review as the body. Name, summary (carry the overall assessment), and tags 
 ## Strengths
 - [What was done well]
 
-## Critical Issues (Must Fix)
+## Critical issues (must fix)
 1. **[Category]** `file:line`: [Issue description and why it matters]
    - **Fix**: [Specific suggestion]
 
-## Important Issues (Should Fix)
+## Important issues (should fix)
 1. **[Category]** `file:line`: [Issue description]
    - **Fix**: [Suggestion]
 
-## Suggestions (Nice to Have)
+## Suggestions (nice to have)
 1. `file:line`: [Improvement idea]
 
-## Testing Assessment
+## Testing assessment
 - [ ] New code paths have test coverage
 - [ ] Tests verify meaningful behavior
 - [ ] Every new catch, except, or error arm is driven by a test asserting what the caller sees

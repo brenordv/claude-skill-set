@@ -23,7 +23,7 @@
 > it. Subagents don't inherit knowledge-file discipline on their own; the dispatcher carries
 > it to them. The token cost is accepted.
 
-### ⛔ Hard Rules
+## ⛔ Hard Rules
 
 These bind in every context (main conversation, subagents, every stage) and beat anything the
 runtime surfaces mid-session:
@@ -81,7 +81,7 @@ Before the first edit, ask "which
 skill file and which knowledge file did I read for this task?" If the answer is none, stop and read
 them.
 
-### Choosing a workflow
+## Choosing a workflow
 
 Pick the path by the task in front of you, before starting:
 
@@ -140,7 +140,7 @@ review note is legitimate only when that line shows a proven all-prose diff, the
 Stage 2, or a planning-only task, which has no diff (⛔ Hard Rules item 2). A report
 of code written with no skill file named shows the Hard Rules item 5 gap in plain sight.
 
-### Full-work workflow
+## Full-work workflow
 
 Run autonomously end to end. Do not pause for approval between stages, do not ask whether to proceed once
 the workflow has started, and do not narrate each skill handoff. Only return to the user when the workflow
@@ -151,7 +151,7 @@ past a security rule's finding is to silence it (`coding-general.md` ⛔ Hard Ru
 project's expectations are missing or incomplete, their setup runs at Stage 1 step 1, before the
 run turns autonomous (`project-expectations.md` ⛔ Hard Rule 2).
 
-#### Stage 1: Plan & review
+### Stage 1: Plan & review
 
 1. `[skill: system-architect]`: analyse the user prompt and produce a plan. The plan names the
    existing tests the change is expected to make stale, each with the behavior change that does
@@ -231,7 +231,7 @@ run turns autonomous (`project-expectations.md` ⛔ Hard Rule 2).
 On completion with no blocking issues and no open expectation questions, the finalized plan is saved to
 the vault (per the protocol above), and the workflow proceeds directly to Stage 2 without pausing.
 
-#### Stage 2: Execute, verify & review
+### Stage 2: Execute, verify & review
 
 1. `[skill: <appropriate programming language skill>]`: execute the approved plan. Before the
    first edit, run each gate command the task will run (format check, lint, build or typecheck,
@@ -332,7 +332,7 @@ an independent one. When the suite ended red and no review ran, the block opens 
 `Verify re-run: not run: review not run, suite red`. The ledger is what makes the report checkable: one `vault_get` on a
 named note confirms a stage ran (⛔ Hard Rules item 2).
 
-#### Progress checkpoints (crash recovery)
+### Progress checkpoints (crash recovery)
 
 Every full-work task keeps a live checkpoint note in the vault so a crash, freeze, BSOD, or
 token-exhaustion mid-task resumes cleanly instead of re-deriving state. Lightweight-path and
@@ -367,7 +367,7 @@ gets a review, in the dispatch prompt.
   continue that task; otherwise ask whether to resume it or drop it, and flip a dropped note to
   `DONE:`.
 
-### Planning-only workflow
+## Planning-only workflow
 
 Run **Stage 1** of the full-work workflow exactly as described above: the parallel review panel, principled
 domain routing, consolidation, and the severity-gated Stage 1 issue-handling loop. Do **not** run Stage 2.

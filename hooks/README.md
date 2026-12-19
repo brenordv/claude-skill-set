@@ -426,7 +426,7 @@ whoever asked for them:
 
 - **git writes the user owns by default**: the plain `git commit`, `git add`, and `git stash` forms
   (except `stash list` / `stash show`). The rule (`../skills/brain/knowledge/coding-general.md`,
-  Version Control Hygiene) lets the agent run a git write when the user asks in their own message or
+  Version control hygiene) lets the agent run a git write when the user asks in their own message or
   a workflow they started names it. This hook is for a user who wants these three blocked anyway, a
   backstop that doesn't depend on the rule being recalled. A blocked write is reported, never worked
   around. Don't install it if you want an agent that commits.

@@ -27,7 +27,7 @@ EventHubProducerClient producer = new EventHubClientBuilder()
     .buildProducerClient();
 ```
 
-## Producer: Batch Send
+## Producer: batch send
 
 ```java
 EventDataBatch batch = producer.createBatch();
@@ -44,7 +44,7 @@ for (String payload : payloads) {
 if (batch.getCount() > 0) producer.send(batch);
 ```
 
-## Consumer: Production with Checkpointing
+## Consumer: production with checkpointing
 
 `EventProcessorClient`:
 ```java
@@ -127,7 +127,7 @@ the same latch; the callback never calls `stop()`. The enclosing method declares
 from or reports itself: a transient one is a warning, any other an error, since it can recur while
 nothing is consumed.
 
-## Error Handling
+## Error handling
 
 The `processError` handler, with transient errors at warning and the rest at error, is part of the
 production consumer above.

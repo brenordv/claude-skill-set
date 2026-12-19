@@ -12,7 +12,7 @@ widen a call past its root. Two independent layers keep secrets out: a non-overr
 withholds a file whose *content* matches a known secret shape from the read tools (`read_lines`,
 `read_json`, `search_text`, `inspect_files`) even when its name looks innocuous.
 
-### ⛔ Hard Rules
+## ⛔ Hard Rules
 
 1. **Never shell out for read-only text probing.** `grep`/`rg`, `find`, `cat`, `head`, `tail`, `ls -R`,
    `sed -n`, read-only `awk`, `jq` over a file, interpreter one-liners that open one (`python -c`,
@@ -65,7 +65,7 @@ file search, listing, or read (native or MCP) whose target names or globs a secr
 only mean to locate it, and "just finding the file" is the rationalization to reject. The
 `guard-file-targets` hook enforces this on Read/Grep/Glob, but the rule binds first, in your reasoning.
 
-### Capability-gap protocol
+## Capability-gap protocol
 
 Follow the shared protocol in `mcp-operations-protocol.md` (backlog project `text-search-backlog`,
 name prefix `textsearch-gap`; ticket contents scrubbed scope-relative or as `<scope>`). text-search
@@ -73,7 +73,7 @@ specific: **a path outside the base root and every package root is a configurati
 server gap.** Ask the user to adjust the configuration (or use a native tool if the runtime reaches
 the path) instead of filing a ticket.
 
-### Dispatch restatement (copy verbatim into every subagent prompt)
+## Dispatch restatement (copy verbatim into every subagent prompt)
 
 > Use the runtime's native file tools or the `text-search` MCP tools for every read-only file search,
 > listing, read, or encoding inspection; never shell out to grep/rg/find/cat/head/tail/ls -R/jq or their
@@ -84,7 +84,7 @@ the path) instead of filing a ticket.
 > the `text-search-backlog` vault project (recording the exact input used and the output received,
 > scrubbed) per `brain/knowledge/text-search-operations.md`.
 
-### Use these instead of shell probing
+## Use these instead of shell probing
 
 | Instead of                                              | Use                                                        |
 |---------------------------------------------------------|------------------------------------------------------------|
@@ -96,7 +96,7 @@ the path) instead of filing a ticket.
 | `file`, encoding/line-ending guesswork                  | `inspect_files` (encoding + confidence, BOM, endings, counts) |
 | orienting in an unknown scope                           | `describe_scope` (base root, package roots, ignore tiers, denylist, content-scan status, caps; call it first) |
 
-### Usage notes
+## Usage notes
 
 - **Selector (shared by the multi-file tools)**: give exactly one of `glob` (primary), `regex` (over the
   path), or `paths`, or none for everything in the scope; `extensions` ANDs with it. A glob with no `/`
@@ -169,7 +169,7 @@ the path) instead of filing a ticket.
   `machine-privacy.md` purposes and safe to quote in durable artifacts; content still gets the usual
   secret scrub.
 
-### Reading the result envelope
+## Reading the result envelope
 
 Every tool returns `{ results, count, truncated, cursor, skipped_symlinks, filters_applied, error }`,
 and `search_text` in count mode adds `total_match_count`.
@@ -210,7 +210,7 @@ and `search_text` in count mode adds `total_match_count`.
 - `OperationBudgetExceeded` means the call ran past its wall-clock budget. Same fix: narrow, starting
   with a tighter `cwd`.
 
-### Common patterns
+## Common patterns
 
 - "Which files in this repo mention X?": `search_text` with `pattern: "X"`, `files_only: true`, and
   `cwd` set to the repo's absolute path.

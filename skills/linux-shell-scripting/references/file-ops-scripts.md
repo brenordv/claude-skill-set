@@ -1,6 +1,6 @@
-# File Operations Scripts
+# File operations scripts
 
-## Directory Synchronization
+## Directory synchronization
 ```bash
 #!/bin/bash
 set -euo pipefail
@@ -12,7 +12,7 @@ rsync -avz --delete -- "$source_dir/" "$destination_dir/"
 echo "Directories synchronized successfully."
 ```
 
-## Data Cleanup Script
+## Data cleanup script
 ```bash
 #!/bin/bash
 set -euo pipefail
@@ -26,7 +26,7 @@ find "$directory" -type f -mtime +"$days" -exec rm -v {} \;
 echo "Cleanup completed."
 ```
 
-## Folder Size Checker
+## Folder size checker
 ```bash
 #!/bin/bash
 set -euo pipefail

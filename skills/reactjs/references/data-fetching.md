@@ -1,8 +1,8 @@
-# React Data Fetching Examples
+# React data fetching examples
 
 Full examples referenced from SKILL.md §6. The query-key factory and Suspense fetch hook stay in the skill body; the optimistic mutation and API service layer live here.
 
-## Mutations with Optimistic Updates
+## Mutations with optimistic updates
 
 ```typescript
 function useUpdateUser() {
@@ -26,7 +26,7 @@ function useUpdateUser() {
 }
 ```
 
-## API Service Layer
+## API service layer
 
 ```typescript
 // features/users/api/userApi.ts

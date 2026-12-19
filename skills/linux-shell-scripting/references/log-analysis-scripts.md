@@ -1,6 +1,6 @@
-# Log Analysis Scripts
+# Log analysis scripts
 
-## Error Log Extractor
+## Error log extractor
 ```bash
 #!/bin/bash
 set -euo pipefail
@@ -13,7 +13,7 @@ echo "Error log created: $output_file"
 echo "Total errors found: $(wc -l < "$output_file")"
 ```
 
-## Web Server Log Analyzer
+## Web server log analyzer
 ```bash
 #!/bin/bash
 set -euo pipefail

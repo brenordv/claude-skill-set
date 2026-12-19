@@ -1,6 +1,6 @@
-# Automation Scripts
+# Automation scripts
 
-## Automated Package Installation
+## Automated package installation
 ```bash
 #!/bin/bash
 set -euo pipefail
@@ -28,7 +28,7 @@ done
 echo "Package installation completed."
 ```
 
-## Task Scheduler (Cron Setup)
+## Task scheduler (cron setup)
 ```bash
 #!/bin/bash
 set -euo pipefail
@@ -40,7 +40,7 @@ schedule_time="0 2 * * *"  # Run at 2 AM daily
 echo "Task scheduled: $schedule_time $scheduled_task"
 ```
 
-## Service Restart Script
+## Service restart script
 ```bash
 #!/bin/bash
 set -euo pipefail

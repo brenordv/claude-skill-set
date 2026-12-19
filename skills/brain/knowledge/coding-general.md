@@ -437,7 +437,7 @@ detail behind ⛔ Hard Rule 4; they are not a mandate to refactor existing files
 - **Apply least privilege**: Grant only the permissions needed.
 - **Credentials attach at client configuration**: never as call arguments and never in URLs (⛔ Hard Rule 11).
 
-## 9. Version Control Hygiene
+## 9. Version control hygiene
 
 - **Minimal diffs**: Change only what is necessary. Avoid scope creep.
 - **Never commit secrets**: .env, credentials, API keys stay out of version control.

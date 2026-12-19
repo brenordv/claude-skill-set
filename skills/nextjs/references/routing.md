@@ -1,4 +1,4 @@
-# Next.js Advanced Routing Examples
+# Next.js advanced routing examples
 
 Full examples referenced from SKILL.md §2. The route-pattern table stays in the skill body.
 
@@ -26,7 +26,7 @@ export default function DashboardLayout({
 // Each @slot loads independently with its own loading.tsx and error.tsx
 ```
 
-## Intercepting Routes (Modal Pattern)
+## Intercepting Routes (modal pattern)
 
 ```
 app/

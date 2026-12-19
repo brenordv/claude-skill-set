@@ -1,4 +1,4 @@
-# Azure Cosmos DB: Infrastructure as Code
+# Azure Cosmos DB: infrastructure as code
 
 Companion to `../SKILL.md`. Bicep and Terraform provisioning examples.
 

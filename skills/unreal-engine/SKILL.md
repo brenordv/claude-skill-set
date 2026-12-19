@@ -123,7 +123,7 @@ Source/
 
 ### The Actor-Component model
 
-Reusable behavior lives in `UActorComponent` subclasses attachable to any Actor, exposing `UFUNCTION`/`UPROPERTY` members and multicast delegates to Blueprints. Full `UHealthComponent` .h/.cpp pair: see `references/patterns.md` → "Health Component (Actor-Component Model)".
+Reusable behavior lives in `UActorComponent` subclasses attachable to any Actor, exposing `UFUNCTION`/`UPROPERTY` members and multicast delegates to Blueprints. Full `UHealthComponent` .h/.cpp pair: see `references/patterns.md` → "Health component (Actor-Component model)".
 
 ### The Unreal Gameplay Framework
 
@@ -145,7 +145,7 @@ UGameInstance          → Persistent across level loads (save data, settings)
 
 ## 3. Enhanced Input system
 
-Add an `UInputMappingContext` via `UEnhancedInputLocalPlayerSubsystem` in `SetupInputComponent`, then `BindAction` each `UInputAction` to a handler on the `UEnhancedInputComponent`. Full player-controller .h/.cpp: see `references/patterns.md` → "Enhanced Input Controller".
+Add an `UInputMappingContext` via `UEnhancedInputLocalPlayerSubsystem` in `SetupInputComponent`, then `BindAction` each `UInputAction` to a handler on the `UEnhancedInputComponent`. Full player-controller .h/.cpp: see `references/patterns.md` → "Enhanced Input controller".
 
 ## 4. Gameplay Ability System (GAS)
 

@@ -75,7 +75,7 @@ Main (Node)
 
 ### Code style (Godot style guide)
 
-Full player controller demonstrating the style (type hints, `@export`, `@onready`, signals, doc-comments): see `references/patterns.md` → "Player Character Controller".
+Full player controller demonstrating the style (type hints, `@export`, `@onready`, signals, doc-comments): see `references/patterns.md` → "Player character controller".
 
 ### GDScript style rules
 
@@ -230,7 +230,7 @@ func _load_level_async(level_id: int) -> void:
 
 ## 5. State machines
 
-Use a generic node-based state machine: a `StateMachine` owner, a `State` base class, and concrete state nodes (enter/exit/update/physics_update/handle_input). Full implementation (`StateMachine` + `State` + `PlayerIdleState`): see `references/patterns.md` → "State Machine".
+Use a generic node-based state machine: a `StateMachine` owner, a `State` base class, and concrete state nodes (enter/exit/update/physics_update/handle_input). Full implementation (`StateMachine` + `State` + `PlayerIdleState`): see `references/patterns.md` → "State machine".
 
 ## 6. 2D game development
 

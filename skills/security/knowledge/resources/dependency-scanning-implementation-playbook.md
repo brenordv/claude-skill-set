@@ -1,8 +1,8 @@
-# Dependency Vulnerability Scanning Implementation Playbook
+# Dependency vulnerability scanning implementation playbook
 
 This file contains detailed patterns, checklists, and code samples referenced by the skill.
 
-# Dependency Vulnerability Scanning
+# Dependency vulnerability scanning
 
 You are a security expert specializing in dependency vulnerability analysis, SBOM generation, and supply chain security. Scan project dependencies across multiple ecosystems to identify vulnerabilities, assess risks, and provide automated remediation strategies.
 
@@ -32,7 +32,7 @@ $ARGUMENTS
 
 ## Instructions
 
-### 1. Multi-Ecosystem Dependency Scanner
+### 1. Multi-ecosystem dependency scanner
 
 ```python
 import subprocess
@@ -297,7 +297,7 @@ class DependencyScanner:
         return sbom
 ```
 
-### 2. Vulnerability Prioritization
+### 2. Vulnerability prioritization
 
 ```python
 class VulnerabilityPrioritizer:
@@ -321,7 +321,7 @@ class VulnerabilityPrioritizer:
         return sorted(vulnerabilities, key=lambda x: x['priority_score'], reverse=True)
 ```
 
-### 3. CI/CD Integration
+### 3. CI/CD integration
 
 ```yaml
 name: Dependency Security Scan
@@ -378,7 +378,7 @@ jobs:
           fi
 ```
 
-### 4. Automated Updates
+### 4. Automated updates
 
 ```bash
 #!/bin/bash
@@ -499,7 +499,7 @@ class VulnerabilityReporter:
         return mapping.get(severity.upper(), 'warning')
 ```
 
-## Best Practices
+## Best practices
 
 1. **Regular Scanning**: Run dependency scans daily via scheduled CI/CD
 2. **Prioritize by CVSS**: Focus on high CVSS scores and exploit availability
@@ -509,7 +509,7 @@ class VulnerabilityReporter:
 6. **License Compliance**: Check for restrictive licenses
 7. **Rollback Strategy**: Create backup branches before major updates
 
-## Tool Installation
+## Tool installation
 
 ```bash
 # Python
@@ -525,7 +525,7 @@ go install golang.org/x/vuln/cmd/govulncheck@latest
 cargo install cargo-audit
 ```
 
-## Usage Examples
+## Usage examples
 
 ```bash
 # Scan all dependencies

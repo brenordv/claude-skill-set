@@ -1,10 +1,10 @@
-# Angular Testing Guidelines
+# Angular testing guidelines
 
 Framework-specific testing patterns for Angular applications. These complement the general testing principles in `brain/knowledge/testing.md`.
 
-## Unit Testing (Vitest, Jasmine + Karma, or Jest)
+## Unit testing (Vitest, Jasmine + Karma, or Jest)
 
-### TestBed Configuration
+### TestBed configuration
 
 ```typescript
 beforeEach(async () => {
@@ -27,7 +27,7 @@ beforeEach(() => {
 });
 ```
 
-### Testing Signal Components
+### Testing signal components
 
 ```typescript
 // Signal inputs via componentRef.setInput
@@ -88,7 +88,7 @@ afterEach(() => {
 
 `provideHttpClient()` goes before `provideHttpClientTesting()`, which overwrites parts of it, and the reverse order can break the tests ([HTTP testing guide](https://angular.dev/guide/http/testing)). `verify()` fails the test when a request is still outstanding.
 
-### Testing Reactive Forms
+### Testing reactive forms
 
 ```typescript
 it('should validate required fields', () => {
@@ -100,7 +100,7 @@ it('should validate required fields', () => {
 });
 ```
 
-## E2E Testing
+## E2E testing
 
 - **Playwright** (preferred) or Cypress for end-to-end tests
 - In Playwright, locate by role, label, or text first; use `getByTestId` only when none of those can find the element ([Playwright locators](https://playwright.dev/docs/locators))
@@ -172,10 +172,10 @@ Jasmine's [global API](https://jasmine.github.io/api/edge/global); Jest's
 [CLI](https://playwright.dev/docs/test-cli), and
 [TestConfig](https://playwright.dev/docs/api/class-testconfig).
 
-## Key Principles
+## Key principles
 
 - After setting inputs or triggering changes: `await fixture.whenStable()` in a zoneless TestBed, `fixture.detectChanges()` in a zone-based one or where a suite already uses it
 - Mock time with the runner's fake timers (`vi.useFakeTimers()` in Vitest); `fakeAsync` + `tick` only in suites that still run on zone.js
 - Test component behavior through the template (rendered output), not just class methods
 - Test loading, error, and empty states explicitly for every async component
-- Never select by CSS class or DOM structure; follow the e2e tool's own locator guidance (E2E Testing above)
+- Never select by CSS class or DOM structure; follow the e2e tool's own locator guidance (E2E testing above)

@@ -1,4 +1,4 @@
-# Unreal Engine Testing Guidelines
+# Unreal Engine testing guidelines
 
 Engine-specific testing patterns for Unreal Engine projects. These complement the general testing principles in `brain/knowledge/testing.md`.
 
@@ -89,7 +89,7 @@ public:
 };
 ```
 
-## Unit Tests for Pure C++ Logic
+## Unit tests for pure C++ logic
 
 Test pure C++ logic without engine dependencies where possible:
 
@@ -110,7 +110,7 @@ bool FPathfindingTest::RunTest(const FString& Parameters)
 }
 ```
 
-## Blueprint Testing via an Automation Test
+## Blueprint testing via an Automation Test
 
 ```cpp
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBlueprintFunctionTest,
@@ -134,7 +134,7 @@ bool FBlueprintFunctionTest::RunTest(const FString& Parameters)
 }
 ```
 
-## Network Testing
+## Network testing
 
 Test with multiple PIE (Play In Editor) instances:
 
@@ -159,7 +159,7 @@ Gauntlet enables running automation tests from the command line for CI/CD integr
 ./RunUAT.sh RunUnreal -test=UE.TargetAutomation -runtest=Game.Combat.DamageCalculation -project=<path to uproject> -build=<path to packaged game> -platform=<platform> -device=<ip>:<platform>
 ```
 
-## Performance Tests
+## Performance tests
 
 Capture performance metrics with the `PerfFilter` automation flag and latent commands: load the map (`FLoadMap`), wait for streaming (`FWaitForMapToLoad`), capture frame-time stats over N frames (`FCapturePerformanceStats`), and assert the frame time stays within budget.
 
@@ -183,7 +183,7 @@ doesn't happen. Reference:
 and
 [Running Gauntlet tests](https://dev.epicgames.com/documentation/en-us/unreal-engine/running-gauntlet-tests-in-unreal-engine).
 
-## Key Principles
+## Key principles
 
 - Use `IMPLEMENT_SIMPLE_AUTOMATION_TEST` for straightforward tests
 - Use `IMPLEMENT_COMPLEX_AUTOMATION_TEST` for parameterized/data-driven tests

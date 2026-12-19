@@ -1,6 +1,6 @@
-# Backup Scripts
+# Backup scripts
 
-## Basic Directory Backup
+## Basic directory backup
 ```bash
 #!/bin/bash
 set -euo pipefail
@@ -19,7 +19,7 @@ tar -czf "$backup_dir/$backup_file" -- "$source_dir"
 echo "Backup completed: $backup_file"
 ```
 
-## Remote Server Backup
+## Remote server backup
 ```bash
 #!/bin/bash
 set -euo pipefail
@@ -31,7 +31,7 @@ rsync -avz --progress -- "$source_dir" "$remote_server"
 echo "Files backed up to remote server."
 ```
 
-## Backup Rotation Script
+## Backup rotation script
 ```bash
 #!/bin/bash
 set -euo pipefail
@@ -47,7 +47,7 @@ done
 echo "Backup rotation completed."
 ```
 
-## Database Backup Script
+## Database backup script
 ```bash
 #!/bin/bash
 set -euo pipefail

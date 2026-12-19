@@ -369,7 +369,7 @@ Simple reads over HTTP        -> httpResource
 
 TanStack Query caches server state. Its Angular adapter is `@tanstack/angular-query`, the stable package that replaces `@tanstack/angular-query-experimental`, and it needs Angular 20.1 or newer ([installation](https://tanstack.com/query/latest/docs/framework/angular/installation), [migration guide](https://tanstack.com/query/latest/docs/framework/angular/guides/migrating-from-experimental)). `httpResource` is stable since v22.0 and arrived as experimental in 19.2.0 ([API](https://angular.dev/api/common/http/httpResource)). It is for reads; send a POST or PUT through `HttpClient` ([guide](https://angular.dev/guide/http/http-resource)).
 
-See `references/state-management.md` for full examples: Signal Service, NgRx SignalStore, NgRx Store (actions/reducer/effects), and bridging Signals with RxJS.
+See `references/state-management.md` for full examples: signal service, NgRx SignalStore, NgRx Store (actions/reducer/effects), and bridging Signals with RxJS.
 
 ## 9. Forms
 

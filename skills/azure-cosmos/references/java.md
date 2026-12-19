@@ -33,7 +33,7 @@ CosmosAsyncClient asyncClient = new CosmosClientBuilder()
     .buildAsyncClient();
 ```
 
-## Client Configuration and Resilience
+## Client configuration and resilience
 
 `CosmosClient` and `CosmosAsyncClient` are thread-safe; keep a single instance for the application
 lifetime. The builder defaults to direct mode, and `contentResponseOnWriteEnabled` defaults to
@@ -46,7 +46,7 @@ silent: a `CosmosException` with status 429 means they were exhausted, so watch 
 tuning them up. On errors (and on suspiciously slow successes) log `getDiagnostics()` along with
 the status code, sub-status, activity id, and request charge.
 
-### Pagination and Batched Reads
+### Pagination and batched reads
 
 `byPage(continuationToken, pageSize)` continues from a token; pass `null` for the first page, and
 normalize empty strings to `null` before the call (transport layers that default an absent string
@@ -59,7 +59,7 @@ partitions instead of fanning out like an `IN` list spanning partition keys.
 ([CosmosAsyncContainer](https://learn.microsoft.com/java/api/com.azure.cosmos.cosmosasynccontainer))
 Of this skill's languages only Java has `readMany`; elsewhere use bounded parallel point reads.
 
-## CRUD Operations
+## CRUD operations
 
 ### Create
 ```java
@@ -67,7 +67,7 @@ Of this skill's languages only Java has `readMany`; elsewhere use bounded parall
 container.createItem(new Item("1", "A", "Item"));
 ```
 
-### Read (Point Read - most efficient, 1 RU for 1KB)
+### Read (point read - most efficient, 1 RU for 1KB)
 ```java
 // Java
 container.readItem("1", new PartitionKey("A"), Item.class);
@@ -75,14 +75,14 @@ container.readItem("1", new PartitionKey("A"), Item.class);
 
 ## Queries
 
-### Parameterized Queries (ALWAYS use parameters - never string concatenation)
+### Parameterized queries (ALWAYS use parameters - never string concatenation)
 ```java
 // Java
 String query = "SELECT * FROM c WHERE c.status = @status";
 CosmosPagedIterable<Item> results = container.queryItems(query, options, Item.class);
 ```
 
-## Error Handling
+## Error handling
 
 ```java
 // Java

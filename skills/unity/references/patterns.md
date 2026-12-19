@@ -1,8 +1,8 @@
-# Unity Reference Patterns
+# Unity reference patterns
 
 Full implementations referenced from `SKILL.md`. These are load-on-demand; the SKILL body keeps the one-line rules and links here for the long snippets.
 
-## Performance-Critical Coding Rules
+## Performance-critical coding rules
 
 Code demonstrations for the five rules stated inline in SKILL.md §2.
 
@@ -76,7 +76,7 @@ private void CheckHits()
 }
 ```
 
-## Event Channels (ScriptableObject)
+## Event channels (ScriptableObject)
 
 One event-channel class per payload type: drag-and-drop in the inspector, no hard references. Below is the void (no-payload) channel; **repeat the same class per payload type** (e.g. `IntEventSO` with `Raise(int value)` and `Action<int>` listeners, `FloatEventSO`, etc.).
 
@@ -121,7 +121,7 @@ public class Health : MonoBehaviour
 }
 ```
 
-## Object Pool
+## Object pool
 
 Full pool implementation (SKILL.md §4). Pool reusable objects instead of Instantiate/Destroy in gameplay.
 
@@ -164,7 +164,7 @@ public class ObjectPool : MonoBehaviour
 }
 ```
 
-## UI Toolkit: Runtime UI (UXML / USS)
+## UI Toolkit: runtime UI (UXML / USS)
 
 Full listings for SKILL.md §7. Runtime UI with USS (like CSS) and UXML (like HTML).
 
@@ -220,7 +220,7 @@ public class HealthBarController : MonoBehaviour
 }
 ```
 
-## Input System (New Input System)
+## Input System (new Input System)
 
 Full boilerplate for SKILL.md §12. Subscribe in `OnEnable`, unsubscribe in `OnDisable`.
 

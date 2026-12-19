@@ -1,4 +1,4 @@
-# Godot Testing Guidelines
+# Godot testing guidelines
 
 Engine-specific testing patterns for Godot projects. These complement the general testing principles in `brain/knowledge/testing.md`.
 
@@ -6,7 +6,7 @@ Engine-specific testing patterns for Godot projects. These complement the genera
 
 - **GUT** (Godot Unit Test) or **GdUnit4** for automated testing
 
-## Testing Core Game Logic
+## Testing core game logic
 
 Test core game logic independently of the scene tree where possible:
 
@@ -30,7 +30,7 @@ func test_remove_item_decreases_count() -> void:
     assert_eq(inventory.get_item_count("potion"), 2)
 ```
 
-## Signal-Based Tests
+## Signal-based tests
 
 Use `await` for testing signal emissions:
 
@@ -47,7 +47,7 @@ func test_health_depleted_emits_died_signal() -> void:
     character.queue_free()
 ```
 
-## State Machine Transitions
+## State machine transitions
 
 ```gdscript
 func test_state_transitions_from_idle_to_running() -> void:
@@ -67,7 +67,7 @@ func test_state_transitions_from_running_to_jumping() -> void:
     assert_eq(state_machine.current_state, state_machine.jumping_state)
 ```
 
-## Resource Data Loading
+## Resource data loading
 
 ```gdscript
 func test_weapon_resource_loads_correct_stats() -> void:
@@ -79,7 +79,7 @@ func test_weapon_resource_loads_correct_stats() -> void:
     assert_eq(weapon.weapon_type, WeaponResource.Type.MELEE)
 ```
 
-## CI Automation
+## CI automation
 
 - Automate test runs in CI where feasible using headless mode:
   ```bash
@@ -109,7 +109,7 @@ Each is a ledger entry with a disposition and a ground, or it doesn't happen. Re
 [skipping tests](https://godot-gdunit-labs.github.io/gdUnit4/latest/advanced_testing/skip-tests/)
 and [command line tool](https://godot-gdunit-labs.github.io/gdUnit4/latest/advanced_testing/cmd/).
 
-## Key Principles
+## Key principles
 
 - Separate pure logic from scene-tree-dependent behavior for easier testing
 - Use `add_child()` and `queue_free()` for nodes that require the scene tree

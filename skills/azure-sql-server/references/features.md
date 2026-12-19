@@ -1,4 +1,4 @@
-# Azure SQL: Partitioning, Temporal Tables, JSON
+# Azure SQL: partitioning, temporal tables, JSON
 
 Companion to `azure-sql-server/SKILL.md` (Query optimization).
 
@@ -25,7 +25,7 @@ CREATE CLUSTERED INDEX CIX_Orders_OrderDate ON dbo.Orders(OrderDate)
 ON ps_OrderDate(OrderDate);
 ```
 
-## Temporal Tables
+## Temporal tables
 
 ```sql
 CREATE TABLE dbo.Products (
@@ -42,7 +42,7 @@ SELECT ProductId, Name, Price FROM dbo.Products FOR SYSTEM_TIME AS OF '2025-06-1
 SELECT ProductId, Name, Price, ValidFrom, ValidTo FROM dbo.Products FOR SYSTEM_TIME BETWEEN '2025-01-01' AND '2025-12-31';
 ```
 
-## JSON Support
+## JSON support
 
 ```sql
 -- Store and query JSON

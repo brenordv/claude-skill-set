@@ -1,6 +1,6 @@
-# Network Scripts
+# Network scripts
 
-## Network Connectivity Checker
+## Network connectivity checker
 ```bash
 #!/bin/bash
 set -euo pipefail
@@ -18,7 +18,7 @@ for host in "${hosts[@]}"; do
 done
 ```
 
-## Website Uptime Checker
+## Website uptime checker
 ```bash
 #!/bin/bash
 set -euo pipefail

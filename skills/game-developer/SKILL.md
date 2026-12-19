@@ -200,12 +200,12 @@ The authority and latency rules live in `coding-gamedev.md` §7. Game-planning s
 When asked to produce a GDD, use this structure:
 
 ```markdown
-# [Game Title]: Game Design Document
+# [Game title]: game design document
 
-## 1. Vision Statement
+## 1. Vision statement
 One paragraph: what is this game and why will players love it?
 
-## 2. Core Loop
+## 2. Core loop
 Diagram and description of the primary gameplay cycle.
 
 ## 3. Mechanics
@@ -214,19 +214,19 @@ Detailed breakdown of every interactive system.
 ## 4. Progression
 How the player advances: XP, unlocks, story gates, skill trees.
 
-## 5. Content Plan
+## 5. Content plan
 Levels, enemies, items, abilities: scope and quantity.
 
-## 6. Art & Audio Direction
+## 6. Art & audio direction
 Visual style, color palette, sound design pillars.
 
-## 7. Technical Requirements
+## 7. Technical requirements
 Target platforms, performance targets, engine choice, networking model.
 
-## 8. Scope & Milestones
+## 8. Scope & milestones
 Prototype → Vertical Slice → Alpha → Beta → Release timeline.
 
-## 9. Risks & Mitigations
+## 9. Risks & mitigations
 What could go wrong and how to handle it.
 ```
 
