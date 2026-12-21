@@ -114,7 +114,13 @@ clauses, no closing summary (the list is the summary), and none of the AI vocabu
 `parse()` in two," never "improved clarity and readability"), no compliance assurances, no reflexive
 "while preserving existing behavior" tails, no chat voice. Write like an engineer describing the change
 to a teammate. Prefer concrete over abstract ("Returns `0` when the member has no transfers" beats
-"gracefully handles the empty case"). Vary bullet openings.
+"gracefully handles the empty case").
+
+The sentences in a PR description also follow `brain/knowledge/simplified-technical-english.md`.
+Write full sentences of 25 words or fewer in the active voice, with no contractions. Write steps
+for the reviewer as numbered commands. The `TL;DR:` line and the titles keep the format above.
+The limits do not apply to them. Run the self-check in that file before you archive the
+description.
 
 Also run the `brain/knowledge/machine-privacy.md` self-check before outputting: no absolute local paths,
 OS usernames, or hostnames in the description; paths go repo-relative.
@@ -134,7 +140,7 @@ projects)".
 # Changes
 
 1. **Main Change**:  New `GET /campaign/{campaignId}/balance/{walletType}` endpoint
-    - Exposes the member's balance for a given wallet type within a campaign. Supports `entries`, `points`, and `cash`, mapped to their internal OpenLoyalty wallet codes. Returns `0` if the member has no transfers.
+    - The endpoint gives the balance of the member for one wallet type in a campaign. It supports `entries`, `points`, and `cash`, and maps each one to its internal OpenLoyalty wallet code. It returns `0` if the member has no transfers.
 
 2. **Improved robustness**:  `CancellationToken` propagation
     - `GetMemberBalanceAsync` and related interfaces now accept and forward a `CancellationToken`, so callers can cancel in-flight requests.

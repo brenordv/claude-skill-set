@@ -61,13 +61,16 @@ general principle. Distilled from real review findings.
   throat-clearing transitions (Moreover, Furthermore, Additionally, It's worth noting), and the
   AI vocabulary set (delve, leverage, robust, seamless, comprehensive, and the rest of the list in
   `writing-style.md`). A hard-ban violation on a touched line is at minimum Important.
+- **Check instructions and documentation against `simplified-technical-english.md`.** Apply it
+  to the added and changed lines in its scope. Its "Review" section gives the severities.
 - **Commit messages and PR text get the summary-specific checks.** Virtue summaries ("improved clarity
   and readability"), compliance assurances ("ensured adherence to standards"), reflexive "while
   preserving existing behavior" tails, and chat voice ("I hope this helps," "let me know if") per
   `writing-style.md` §Commit messages.
 - **Softer tells are Suggestions.** Tricolon flourishes, uniform sentence rhythm, synonym-cycling for one
   concept, `- **Label:** text` bullet lists, and over-formatting in new docs get flagged as Suggestions,
-  not demands.
+  not demands. Uniform sentence rhythm is not a tell in text under
+  `simplified-technical-english.md`.
 
 ## API design & HTTP semantics
 

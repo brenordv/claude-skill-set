@@ -125,6 +125,7 @@ knowledge files at the start of every conversation:
 8. `machine-privacy.md`: keep machine-identifying details (paths, usernames, hostnames) out of anything durable
 9. `text-search-operations.md`: read-only file search, reading, and inspection via the text-search MCP
 10. `text-edit-operations.md`: bulk text mutation with journaled undo via the text-edit MCP
+11. `simplified-technical-english.md`: the Simplified Technical English writing rules for instructions and documentation
 
 Everything else in `skills/brain/knowledge/` is loaded on demand when a task relates to it. Individual
 skills are surfaced by the Claude Code runtime and applied when their domain comes up.
@@ -360,7 +361,7 @@ threat-model rules. Full rules in `skills/brain/knowledge/project-expectations.m
 ## The knowledge layer
 
 `skills/brain/knowledge/` holds the shared, language-agnostic guidance every skill builds on. Beyond the
-ten always-on files listed above, it covers general coding conventions, testing, code review and its
+eleven always-on files listed above, it covers general coding conventions, testing, code review and its
 heuristic checklist, GitHub PR stacks (detection, plus layer-by-layer review and PR-description
 rules), the shared MCP operations protocol (capability-gap tickets, dispatch restatements),
 scope discipline, implicit state machines (detection signals and a flaw catalog), game-dev

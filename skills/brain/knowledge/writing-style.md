@@ -17,6 +17,13 @@ documented with real examples in Wikipedia's field guide
 [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing); skim it when this
 file feels abstract.
 
+## Instructions and documentation
+
+Instructions, documentation, PR and ticket text, commit message bodies, and review findings also
+follow `simplified-technical-english.md`. For that text, its rules replace four pieces of advice
+in this file: "Vary sentence length", "Vary how items open", "Fragments are fine", and
+"contractions are fine". The hard bans below stay in force for all text.
+
 ## The hard bans
 
 - **No em-dashes (—).** This is the single most obvious tell. Use a period, a comma, parentheses, or a
@@ -67,8 +74,10 @@ writing; the stiff synonym is the tell.
 - **No tricolons / rule-of-three flourishes** ("fast, reliable, and scalable"). Pick the one that matters.
 - **No fake symmetry** ("X does A; Y does B") when the changes aren't actually parallel.
 - **Vary sentence length.** AI writing has a uniform mid-length rhythm. Let some sentences be short. A
-  three-word sentence lands harder than another 20-word one.
+  three-word sentence lands harder than another 20-word one. This advice does not apply to text under
+  `simplified-technical-english.md`.
 - **Vary how items open.** Don't start every bullet with a verb of the same form, or the same word.
+  This advice does not apply to text under `simplified-technical-english.md`.
 - **Don't over-signpost.** Skip "Let's dive in," "Let's explore," "In this section," and reflexive
   "First / Second / Finally" scaffolding when the content doesn't need it.
 - **Don't over-format.** Not every noun needs bold, not every list needs a heading, headings don't need
@@ -132,7 +141,9 @@ spot AI edits from the edit summary alone. The equivalents here:
   where a specific fact should be reads as AI even when no banned word appears. Specificity is the one
   move no tell-list can flag.
 - **Plain past tense and contractions are fine.** "Added X." "Fixed Y." "Doesn't handle Z yet."
-- **Fragments are fine** where they read naturally. Real engineers write them.
+  The advice on contractions does not apply to text under `simplified-technical-english.md`.
+- **Fragments are fine** where they read naturally. Real engineers write them. This advice does not
+  apply to text under `simplified-technical-english.md`.
 - **Active voice, named actor.** "The parser trims each segment," not "each segment is trimmed."
 
 ## Self-check before sending
@@ -142,4 +153,6 @@ Reread once and strip tells. Search your own draft for `—`, for curly quotes a
 `highlighting` at a clause boundary, for `serves as`/`stands as`/`acts as`/`plays a`, for `not just`
 and `it's not`, for `associated with`/`linked to`, for `- **` label bullets, for `while preserving`,
 for `utm_source` in links, and for the vocabulary words above. Cut any sentence that adds no
-information. If a paragraph is all the same sentence length, break the rhythm.
+information. If a paragraph is all the same sentence length, break the rhythm. For
+instructions and documentation, keep the rhythm. Then run the self-check in
+`simplified-technical-english.md`.

@@ -97,6 +97,9 @@ events").
 - Keep it tight. A small ticket doesn't need every heading; drop the ones with nothing to say.
 - Follow `brain/knowledge/writing-style.md`: no em-dashes, no throat-clearing, no "..., ensuring..."
   clauses, none of the AI vocabulary set. Write like an engineer filing an issue for a teammate.
+- Follow `brain/knowledge/simplified-technical-english.md`. Write full sentences of 25 words or
+  fewer, in the active voice, with no contractions. Write the steps to reproduce as numbered
+  commands. Run the self-check in that file before you archive the ticket.
 - Run the `brain/knowledge/machine-privacy.md` self-check before outputting: no absolute local paths,
   OS usernames, or hostnames; paths go repo-relative.
 
