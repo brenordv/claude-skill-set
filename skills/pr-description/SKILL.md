@@ -55,7 +55,19 @@ across the team. Treat them as precedent for *form*, not as facts about the curr
 > [!TIP]
 > TL;DR: <one-sentence summary>
 
-# Changes
+# Summary of changes
+- <one line for one change>
+- <one line for one change>
+
+# Changes in detail
+
+<details>
+<summary>Open to read the changes in detail</summary>
+
+## Changes to `<component>`
+
+<details>
+<summary>Details</summary>
 
 1. **<Category>**:  <Short title>
     - <1–3 sentence explanation>
@@ -63,7 +75,19 @@ across the team. Treat them as precedent for *form*, not as facts about the curr
 2. **<Category>**:  <Short title>
     - <1–3 sentence explanation>
 
-...
+</details>
+
+## Changes to `<component>`
+
+<details>
+<summary>Details</summary>
+
+1. **<Category>**:  <Short title>
+    - <1–3 sentence explanation>
+
+</details>
+
+</details>
 
 # Caveats
 ...
@@ -77,7 +101,23 @@ across the team. Treat them as precedent for *form*, not as facts about the curr
 1. **TL;DR.** One sentence. Lead with the user- or system-visible outcome ("Adds a new X endpoint..."),
    then briefly mention key supporting work if it's load-bearing. No marketing tone.
 
-2. **Categories.** Each numbered item begins with a bolded category, then a colon, then two spaces, then a
+2. **Summary of changes.** This section is the short version that each reviewer reads. Write one
+   bullet for each change. Each bullet is one line: a sentence or a short noun phrase. Name the method, type, endpoint,
+   or file in backticks. Say what the change does to it: adds it, removes it, or changes its
+   behavior. Mention the tests only if the diff adds, removes, or changes tests. Do not explain the
+   change here. The explanation goes in the detail section.
+
+3. **Changes in detail.** One `<details>` block contains the full section, so the description stays
+   short until the reviewer opens the block. In the block, write one `## Changes to` heading for
+   each component that the diff changes. A component is a service, a class, a module, an
+   endpoint, or a file. Put
+   a second `<details>` block below each heading. That block contains the numbered items for the
+   component. Each bullet in the summary has a minimum of one numbered item in this section.
+   Keep an empty line after each `<summary>` line and before each `</details>` line. GitHub does
+   not render the markdown in the block without those empty lines. Do not change the two
+   `<summary>` lines of the format.
+
+4. **Categories.** Each numbered item begins with a bolded category, then a colon, then two spaces, then a
    short title. Use these categories:
    - `Main Change`: the core functionality being delivered (the feature, fix, or new endpoint the PR
      exists for).
@@ -87,21 +127,23 @@ across the team. Treat them as precedent for *form*, not as facts about the curr
    - If a change genuinely fits none of these, invent a short category in the same style. Prefer the
      canonical ones.
 
-3. **Sub-bullet.** Each numbered item has exactly one nested bullet (`    - ...`) with the explanation. Be
+5. **Sub-bullet.** Each numbered item has exactly one nested bullet (`    - ...`) with the explanation. Be
    concrete: name the function, class, type, file, or endpoint involved (in backticks). Include enough
    detail that a reviewer understands the change without reading the diff, but stay tight. Usually 1 to 3
    sentences.
 
-4. **Ordering.** `Main Change` items first (in logical or dependency order), then improvements and
-   refactors.
+6. **Ordering.** Put the components in the sequence of the summary bullets. In each component,
+   put the `Main Change` items first (in logical or dependency order). Then put the improvements
+   and refactors.
+   The numbers start again at 1 in each component.
 
-5. **Formatting details.**
+7. **Formatting details.**
    - Exactly two spaces after the colon following the bold category.
    - Backticks around identifiers, types, paths, endpoints, HTTP verb plus path.
    - Full sentences with terminal periods in the sub-bullets.
    - No emoji, no images, no tables unless asked.
 
-6. **Caveats and Test evidence.** Leave these for the user to fill in. Output `Caveats` with a literal
+8. **Caveats and Test evidence.** Leave these for the user to fill in. Output `Caveats` with a literal
    `...` placeholder on the next line. Output `Test evidence` with nothing after the header. Do not invent
    caveats or test results.
 
@@ -118,8 +160,8 @@ to a teammate. Prefer concrete over abstract ("Returns `0` when the member has n
 
 The sentences in a PR description also follow `brain/knowledge/simplified-technical-english.md`.
 Write full sentences of 25 words or fewer in the active voice, with no contractions. Write steps
-for the reviewer as numbered commands. The `TL;DR:` line and the titles keep the format above.
-The limits do not apply to them. Run the self-check in that file before you archive the
+for the reviewer as numbered commands. The `TL;DR:` line, the titles, and the two `<summary>`
+lines keep the format above. The limits do not apply to them. Run the self-check in that file before you archive the
 description.
 
 Also run the `brain/knowledge/machine-privacy.md` self-check before outputting: no absolute local paths,
@@ -137,13 +179,36 @@ projects)".
 > [!TIP]
 > TL;DR: Adds a new campaign balance endpoint that returns how many entries (or points/cash) a member has earned in a campaign, backed by scroll-paginated point transfer fetching and a shared paginated result abstraction.
 
-# Changes
+# Summary of changes
+- New `GET /campaign/{campaignId}/balance/{walletType}` endpoint in `CampaignController`, and tests for the new behavior.
+- `GetMemberBalanceAsync` in `MemberBalanceService` now accepts a `CancellationToken`, and the tests pass one.
+
+# Changes in detail
+
+<details>
+<summary>Open to read the changes in detail</summary>
+
+## Changes to `CampaignController`
+
+<details>
+<summary>Details</summary>
 
 1. **Main Change**:  New `GET /campaign/{campaignId}/balance/{walletType}` endpoint
     - The endpoint gives the balance of the member for one wallet type in a campaign. It supports `entries`, `points`, and `cash`, and maps each one to its internal OpenLoyalty wallet code. It returns `0` if the member has no transfers.
 
-2. **Improved robustness**:  `CancellationToken` propagation
+</details>
+
+## Changes to `MemberBalanceService`
+
+<details>
+<summary>Details</summary>
+
+1. **Improved robustness**:  `CancellationToken` propagation
     - `GetMemberBalanceAsync` and related interfaces now accept and forward a `CancellationToken`, so callers can cancel in-flight requests.
+
+</details>
+
+</details>
 
 # Caveats
 ...

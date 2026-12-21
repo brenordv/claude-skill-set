@@ -25,6 +25,14 @@
   point to the new file.
 - `pr-description` and `ticket-description` point to the new file. One sample in
   `pr-description` now has full sentences.
+- `pr-description` has a new format. A `Summary of changes` section gives one sentence for each
+  change. A `Changes in detail` section follows, in a `<details>` block that the reviewer opens.
+  In that block, each changed component has a heading and a second `<details>` block with the
+  numbered items of the old `Changes` section.
+- `ticket-description` has a new `Summary` section. The section starts with one sentence of 15
+  words or fewer. Three subsections follow: `What` (what happened and the motivation), `So what`
+  (what the team does about it), and `Now what` (the steps that solve it). The agent omits `What`
+  if it does not have sufficient information.
 - `.gitignore` has an entry for a local copy of the standard, because ASD forbids its
   redistribution.
 - This version adds no eval case, no lint check, and no hook.

@@ -53,6 +53,7 @@ Run one focused round of questions (batch them, don't drip). Cover only what you
 - What's the desired outcome / definition of done?
 - What's in scope, and what's explicitly out?
 - Any constraints, dependencies, or hard requirements?
+- Which steps toward the outcome are already known?
 
 Ask a second round only if the answers leave a real gap. Don't over-interrogate a small ticket.
 
@@ -72,7 +73,16 @@ events").
 
 ```
 ## Summary
-<1–2 sentences: the problem and the desired outcome>
+<one short sentence: the ticket as a soundbite>
+
+### What
+<what happened, and why the work is necessary>
+
+### So what
+<what the team does about it>
+
+### Now what
+<the steps that solve it>
 
 ## Context
 <why this matters, who's affected, any background a reader needs>
@@ -92,9 +102,20 @@ events").
 ```
 
 **Rules:**
+- The Summary is for a reader who reads nothing else. Write the soundbite as one sentence of 15
+  words or fewer. Then write the three subsections in plain English, as short as possible:
+  - `What` gives what happened and the motivation for the work. Write one to three sentences.
+  - `So what` gives what the team does about it. Write one or two sentences.
+  - `Now what` gives the steps that solve it, as a numbered list of commands. Each step is one
+    sentence. Write each step as work toward the outcome, not as an edit to a file. In Mode A,
+    write the steps as a specification of the work.
+- If you do not have sufficient information to write `What`, omit that subsection. Keep `So what`
+  and `Now what`. Do not guess the motivation.
+- Do not repeat the Summary in Context. Context has the background that the Summary does not give.
 - Acceptance criteria must be observable and testable ("Returns `409` on a replayed event"), not vague
   ("handle duplicates properly").
 - Keep it tight. A small ticket doesn't need every heading; drop the ones with nothing to say.
+  The soundbite, `So what`, and `Now what` stay in each ticket.
 - Follow `brain/knowledge/writing-style.md`: no em-dashes, no throat-clearing, no "..., ensuring..."
   clauses, none of the AI vocabulary set. Write like an engineer filing an issue for a teammate.
 - Follow `brain/knowledge/simplified-technical-english.md`. Write full sentences of 25 words or
