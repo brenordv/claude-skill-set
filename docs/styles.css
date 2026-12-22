@@ -716,7 +716,8 @@ h3 {
     grid-column: span 1;
   }
 
-  .bento > .card-wide {
+  .bento > .card-wide,
+  .bento > .card-span {
     grid-column: 1 / -1;
   }
 }

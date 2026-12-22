@@ -57,6 +57,8 @@
               <span class="handoff-tag">example</span>
             </figcaption>
             <ol class="ledger" role="list">
+              <li><span class="k">Failed or skipped:</span> none</li>
+              <li><span class="k">Unverified:</span> none</li>
               <li><span class="k">Path:</span> full-work; review: ran; path check: n/a</li>
               <li><span class="k">Expectations:</span> invoice-api, base none, confirmed 2026-11-30</li>
               <li><span class="k">Plan:</span> invoice-api--retry-webhooks--2026-11-30</li>
@@ -84,7 +86,7 @@
           <li class="card card-wide" data-reveal>
             <p class="tag">Rule</p>
             <h3>It said the tests pass. They never ran.</h3>
-            <p>The agent logs each check it runs with its exit code. The review re-runs the lint, build, and test commands and blocks on a mismatch.</p>
+            <p>The agent logs each check it runs with its exit code and the number of tests that ran. The review re-runs the lint, build, and test commands and blocks on a mismatch. Exit 0 is not enough: a suite that ran tests before and runs zero now is red.</p>
             <div class="mini-verify" aria-hidden="true">
               <span class="mv-head">check</span><span class="mv-head">agent</span><span class="mv-head">review</span><span class="mv-head"></span>
               <span>lint</span><span>exit 0</span><span>exit 0</span><span class="mv-match">match</span>
@@ -110,6 +112,21 @@
             <p class="tags"><span class="tag">Rule</span> <span class="tag tag-hook">Optional hook</span></p>
             <h3>It committed to main.</h3>
             <p>The agent reads git through a read-only tool and stages or commits only when you ask. An optional hook blocks commit, add, and stash outright.</p>
+          </li>
+          <li class="card card-span" data-reveal>
+            <p class="tag">Rule</p>
+            <h3>It ran a script from someone else's branch.</h3>
+            <p>On a checkout that is someone else's, the agent lists the scripts and agent files that the branch changed, and asks once before it runs any of them.</p>
+          </li>
+          <li class="card card-wide" data-reveal>
+            <p class="tag">Rule</p>
+            <h3>It patched the symptom.</h3>
+            <p>On a bug with no known cause, the agent reproduces the failure with one command before it changes code, and tests the cause before the fix. The regression test has to fail without the fix. "Cause not found" is an answer it is allowed to give.</p>
+            <div class="mini-verify" aria-hidden="true">
+              <span class="mv-head">check</span><span class="mv-head">before fix</span><span class="mv-head">after fix</span><span class="mv-head"></span>
+              <span>repro</span><span>fails</span><span>passes</span><span class="mv-match">proven</span>
+              <span>test</span><span>fails</span><span>passes</span><span class="mv-match">proven</span>
+            </div>
           </li>
         </ul>
       </div>
@@ -168,7 +185,7 @@
                   <ol class="flow" role="list">
                     <li class="node">
                       <strong>Plan</strong>
-                      <span>system-architect drafts it</span>
+                      <span>system-architect asks you the decisions that are yours, then drafts it</span>
                     </li>
                     <li class="node in">
                       <strong>Review panel, in parallel</strong>
@@ -218,7 +235,8 @@
                 </div>
                 <div class="node exit in">
                   <strong>Handoff</strong>
-                  <span>Named records, verify results, and the review outcome.</span>
+                  <span>Opens with what failed, was skipped, or is unverified.</span>
+                  <span>Then named records, verify results, and the review outcome.</span>
                 </div>
               </div>
             </li>
