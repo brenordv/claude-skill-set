@@ -84,7 +84,8 @@ silenced to get a green run is not.
    the language or framework being touched (its `SKILL.md` and the reference file it names for the
    work: `testing-guidelines.md` for any test, `style-guidelines.md` where formatting is the task)
    and the knowledge file for the task's topic (`testing.md` for tests, `security.md` for auth or
-   input handling, `database.md` for schema or queries) are read before any code is written,
+   input handling, `database.md` for schema or queries, `debugging.md` for a bug report, a
+   failing test, a crash, or behavior that nobody can explain) are read before any code is written,
    whatever the task's size or workflow path. A test written from habit because "add some tests"
    looked too small to route is the defect this rule names: the habits those files replace (fixed
    calendar dates, invented literal ids, a mocking library the skill bans) are exactly what shows

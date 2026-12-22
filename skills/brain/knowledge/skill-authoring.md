@@ -61,6 +61,20 @@ For failure mode 7, state the intent first and mark the mechanism as one way to 
 the check that comes before it ("read the signature; if the instant is already a parameter, pass
 it"). An example that could be mistaken for a mandate needs the sentence that says it isn't.
 
+## A check before a rule
+
+A written rule works only when the agent reads it and obeys it. A check works each time. For
+a mistake that occurred, use this sequence:
+
+1. If a tool can detect the mistake, a check comes first. The check can be a lint rule, a
+   hook, a test, or an eval case. Add the check when the task includes it. If the task does
+   not include it, propose the check to the user.
+2. Write a rule in prose only for a decision that needs judgment.
+
+A check that you never saw fail proves nothing. Before you trust a new check, run it on a
+broken example and see the failure. `tools/test-lint` does this for the repo lint: it runs
+the lint on files that must fail.
+
 ## Maintenance notes
 
 - A "didn't stick" report is a structural bug, not a wording bug. Adding one more sentence to the same

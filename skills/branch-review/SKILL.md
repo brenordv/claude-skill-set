@@ -427,6 +427,9 @@ full review as the body. Name, summary (carry the overall assessment), and tags 
 ## Expectation questions
 [Open points the project's expectations don't settle, one per line, or "none". They never set the Overall assessment.]
 
+## Checked and cleared
+[Concerns that you examined and found no defect in, one line each with the evidence that cleared it, five at most, or "none".]
+
 ## Notes
 [Any observations about dead code spotted, architectural concerns for future, etc. Concerns the project's expectations rule out, one line each: `<concern> (<heading>: <answer>)`.]
 ```

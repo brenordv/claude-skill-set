@@ -217,6 +217,11 @@ general principle. Distilled from real review findings.
   combinations with the owner's other flags and status and show that every reachable one is
   designed. At minimum Important (`implicit-state-machines.md` S10 and F2;
   `coding-general.md` ⛔ Hard Rule 12); the `state-machine-auditor` skill does the mapping.
+- **A guard added where a defect showed is a finding until the state is shown legitimate.** At
+  minimum Important. A null check, a retry, a clamp, or a caught error at the point of the
+  symptom can hide the defect. Expect the diff or the debugging records to show why the state
+  can occur (`debugging.md` ⛔ Hard Rule 4). Validation of input at a trust boundary is not
+  such a guard.
 
 ## Testing
 
@@ -236,6 +241,9 @@ general principle. Distilled from real review findings.
 - **Sibling tests for the same scenario must assert consistently.** If two tests cover equivalent states,
   they should check the same things unless the difference is intentional and documented. Asymmetric
   assertions silently under-test one branch.
+- **A fix for a defect in behavior with no test that fails without the fix is a finding.** At
+  minimum Important, unless the debugging records name what blocks such a test (`testing.md`
+  §3). A defect that the compiler or a linter reports needs no such test.
 - **A local spelling out a type the compiler could infer is a finding (C#: at minimum Important).**
   The recurring case is the deferred-action local: `Func<Task> act = () => ...` where
   `var act = () => ...` compiles (C# 10+ natural delegate types). csharp Hard Rule 13; the repo
@@ -286,7 +294,8 @@ in the minus lines, and a skip marker only in the plus lines.
   expected answer. Critical whatever the ledger says.
 
 Some moves leave no trace in a diff: a filter on the test command, a partial run reported as
-"tests pass". The control for those is the ledger's exact commands, baseline against final.
+"tests pass", a run that executed zero tests and still exited 0. The control for those is the
+ledger's exact commands, baseline against final, and the runner's counts in the verify record.
 
 How to grade what you find. Each changed pre-existing test gets one verdict:
 
