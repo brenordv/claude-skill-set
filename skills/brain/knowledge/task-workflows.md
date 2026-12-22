@@ -88,7 +88,7 @@ them.
 The task records are the records that the author writes while a task runs. The lists that
 carry them as a group name them as "the task records". A new kind of record gets one row in
 this table. After you add a row, examine the two places that name records one by one. They are
-Stage 2 step 1 and the handoff paragraph of a full-work task.
+Stage 2 step 1 and the compliance ledger in the handoff of a full-work task.
 
 | Record | Its rule | Section of the checkpoint |
 |--------|----------|---------------------------|
@@ -354,17 +354,27 @@ the vault (per the protocol above), and the workflow proceeds directly to Stage 
 - **Cap:** limit to 3 cycles. If blocking issues remain after the 3rd, stop and report the specific
   remaining issues with what was tried.
 
-On completion, the review is saved to the vault, and the workflow returns to the user with a summary of the
-work, which opens with the `Failed or skipped` and `Unverified` lines
-(`general-problem-solving.md` §5), plus the compliance ledger: the `Path` and `Expectations:` lines ("Choosing a workflow"), the
-skill and knowledge files loaded for the work, the exact vault note names for the plan, the checkpoint,
-and the review, one Verify block (the review's `Verify re-run` line verbatim, then each command
-with its baseline and final result; where no review ran, the author's rows alone, which are then
-the author's word only), the test-change ledger copied from the checkpoint (or
-`Test changes: none`), the review's `Test integrity lens` line verbatim, the `Suppressions` line
-with its entries (or `Suppressions: none`), every test still red by
-name, the expectation questions Stage 2 collected, and the review outcome with the number of
-Critical findings and of Important findings still standing. When no subagent ran the review, the
+On completion, the review is saved to the vault, and the workflow returns to the user with a
+summary of the work. The summary opens with the `Failed or skipped` and `Unverified` lines
+(`general-problem-solving.md` §5). The compliance ledger follows, with these items:
+
+- the `Path` and `Expectations:` lines ("Choosing a workflow")
+- the skill and knowledge files loaded for the work
+- the exact vault note names for the plan, the checkpoint, and the review
+- one Verify block: the review's `Verify re-run` line verbatim, then each command with its
+  baseline and final result. Where no review ran, the block holds the author's rows alone,
+  which are then the author's word only.
+- the test-change ledger copied from the checkpoint, or `Test changes: none`
+- the review's `Test integrity lens` line verbatim
+- the `Suppressions` line with its entries, or `Suppressions: none`
+- on a defect task, the debugging records copied from the checkpoint (`debugging.md`,
+  "Records")
+- every test still red, by name
+- the expectation questions Stage 2 collected
+- the review outcome, with the number of Critical findings and of Important findings still
+  standing
+
+When no subagent ran the review, the
 outcome carries `ran in the same conversation: <reason>` beside it, so a self-review never reads as
 an independent one. When the suite ended red and no review ran, the block opens with
 `Verify re-run: not run: review not run, suite red`. The ledger is what makes the report checkable: one `vault_get` on a
