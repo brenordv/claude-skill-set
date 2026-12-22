@@ -151,8 +151,8 @@ has no checkpoint, so write these items into the dispatch prompt:
 - the task records ("Task records" above)
 - the `Expectations:` line with the merged expectations text
 
-Fix blocking findings and re-review them as in Stage 2. When the review is skipped, the handoff lists the changed
-files so the skip can be checked at a glance.
+Fix blocking findings and re-review them as in Stage 2. When the review is skipped, the handoff
+lists the changed files so the skip can be checked at a glance.
 
 Whatever the choice, the final handoff names the path that ran (full-work, lightweight, planning-only,
 or none) and the skill and knowledge files read for it. The path goes in one line:
@@ -340,8 +340,8 @@ the vault (per the protocol above), and the workflow proceeds directly to Stage 
    - the name of the plan note, with the version recorded when Stage 1 finalized
    - the `Expectations:` line with the merged expectations text
 
-   The notes of the plan hold the answers of the decision round. The review re-runs the verify record's commands
-   itself and compares; it doesn't take the rows on trust.
+   The notes of the plan hold the answers of the decision round. The review re-runs the verify
+   record's commands itself and compares; it doesn't take the rows on trust.
 
 **Issue handling (Stage 2):**
 - **Blocking review findings** (every Critical one, and each Important one whose fix is a change to
