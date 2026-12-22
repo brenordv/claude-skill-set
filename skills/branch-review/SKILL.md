@@ -56,7 +56,8 @@ Review the work done in the current branch by comparing it against the base bran
    verdicts inform this pass. Treat them as dated precedent, not current truth; re-verify against the diff.
    See `brain/knowledge/vault-operations.md` §"Artifact archives (pinned vault projects)".
 7. **Collect the ask and the author's records.** When the review runs inside a workflow, the
-   dispatcher hands over the user's original prompt verbatim, the progress checkpoint's note name
+   dispatcher hands over the user's original prompt verbatim, the declared path, the progress
+   checkpoint's note name
    (it holds the verify record, the test-change ledger, the suppression list, and the "Debugging"
    section on a defect task), the plan
    note's name and Stage 1 version (`brain/knowledge/task-workflows.md` Stage 2), and the
