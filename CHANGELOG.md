@@ -35,7 +35,8 @@
   "Debugging" section. "Test integrity" in `brain/knowledge/review-heuristics.md` names a run
   of zero tests. The validation checklist of `system-architect` has one new line.
 - The lists that name what a dispatcher gives the review now name the debugging records. The two
-  lists for a full-work task also name the answers of the decision round. The handoff steps in `brain/knowledge/coding-general.md` §10
+  lists for a full-work task also name the answers of the decision round. The list of what a lightweight handoff
+  contains names the debugging records too. The handoff steps in `brain/knowledge/coding-general.md` §10
   point to the two opening lines.
 - This version adds no eval case, no lint check, no hook, and no `CLAUDE.md` change.
 - Source: an audit on 2026-12-21 of three public skill repositories: pstack, the skills of

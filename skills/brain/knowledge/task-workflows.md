@@ -99,7 +99,8 @@ Pick the path by the task in front of you, before starting:
   as on every other (⛔ Hard Rules item 5). Neither is `branch-review`: see "The diff decides
   whether a review runs" below. Neither is the baseline: run each gate command the task will run
   once before the first edit, and put the baseline, the verify record, the test-change ledger
-  (or `Test changes: none`), the suppression list (or `Suppressions: none`), and any expectation
+  (or `Test changes: none`), the suppression list (or `Suppressions: none`), the debugging records on a defect
+  task (`debugging.md`, "Records"), and any expectation
   questions the review raised in the handoff, since this path has no checkpoint. A ledger entry
   whose disposition is `stale` or `defective` means the change touches behavior: escalate to
   full-work and carry the baseline and the entries already made into its checkpoint
