@@ -558,7 +558,9 @@ Before delivering work:
    has an entry with its disposition and ground (one line per file for `moved` and
    `mechanical`), and so does a changed test command, threshold, or filter. Put the ledger in the summary, or `Test changes: none`
    (`testing.md` ⛔ Hard Rule 3).
-6. Summarize the change, its rationale, and any caveats or warnings.
+6. Summarize the change, its rationale, and any caveats or warnings. The summary opens with the
+   `Failed or skipped` and `Unverified` lines and names the kind of evidence for each claim
+   that the change works (`general-problem-solving.md` §5).
 7. Report which skill files and knowledge files were read and which tools were used; the list is
    the evidence that the routing in Hard Rule 8 happened.
 

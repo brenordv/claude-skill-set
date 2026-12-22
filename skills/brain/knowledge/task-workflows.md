@@ -129,7 +129,8 @@ to run. Everything else gets the review, however small:
 
 "Can't tell" means review. On a lightweight task the review is dispatched as a subagent with the
 user's prompt, the declared path, the verify record (baseline rows included), the test-change
-ledger, the suppression list, and the `Expectations:` line with the merged expectations text
+ledger, the suppression list, the debugging records on a defect task (`debugging.md`,
+"Records"), and the `Expectations:` line with the merged expectations text
 written into the dispatch prompt, since there is no checkpoint to point at; blocking findings are
 fixed and re-reviewed as in Stage 2. When the review is skipped, the handoff lists the changed
 files so the skip can be checked at a glance.
@@ -315,9 +316,10 @@ the vault (per the protocol above), and the workflow proceeds directly to Stage 
    the review runs in the same conversation, its Summary says so in one sentence, and the handoff's
    `Path` line records it as `ran in the same conversation: <reason>`. Hand it the user's original
    prompt verbatim, the declared path, the progress checkpoint's note name (it holds the verify record
-   with its baseline rows, the test-change ledger, and the suppression list), the plan note's name with the
+   with its baseline rows, the test-change ledger, the suppression list, and the "Debugging" section
+   on a defect task), the plan note's name with the
    version recorded when Stage 1 finalized, and the `Expectations:` line with the merged
-   expectations text. The review re-runs the verify record's commands
+   expectations text. The notes of the plan hold the answers of the decision round. The review re-runs the verify record's commands
    itself and compares; it doesn't take the rows on trust.
 
 **Issue handling (Stage 2):**
