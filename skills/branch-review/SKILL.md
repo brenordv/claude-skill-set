@@ -55,18 +55,19 @@ Review the work done in the current branch by comparing it against the base bran
    for earlier reviews of this repo or these files; `vault_get` close matches so recurring issues and prior
    verdicts inform this pass. Treat them as dated precedent, not current truth; re-verify against the diff.
    See `brain/knowledge/vault-operations.md` §"Artifact archives (pinned vault projects)".
-7. **Collect the ask and the author's records.** When the review runs inside a workflow, the
-   dispatcher hands over the user's original prompt verbatim, the declared path, the progress
-   checkpoint's note name
-   (it holds the verify record, the test-change ledger, the suppression list, and the "Debugging"
-   section on a defect task), the plan
-   note's name and Stage 1 version (`brain/knowledge/task-workflows.md` Stage 2), and the
-   project's `Expectations:` line with the merged expectations text. The notes of the plan hold
-   the answers of the decision round. On a
-   lightweight task there is no checkpoint, and the dispatch prompt carries the prompt, the
-   declared path, the verify record, the test-change ledger, the suppression list, the debugging
-   records on a defect task (`brain/knowledge/debugging.md`, "Records"), and the expectations
-   verbatim. Inside a workflow the
+7. **Collect the ask and the author's records.** The author's records are the task records
+   that `brain/knowledge/task-workflows.md` lists under "Task records". When the review runs
+   inside a workflow, the dispatcher hands over these items:
+   - the user's original prompt, verbatim
+   - the declared path
+   - the name of the progress checkpoint note, which holds the task records
+   - the name of the plan note and its Stage 1 version (`brain/knowledge/task-workflows.md`
+     Stage 2)
+   - the project's `Expectations:` line with the merged expectations text
+
+   The notes of the plan hold the answers of the decision round. A lightweight task has no
+   checkpoint. Its dispatch prompt carries the prompt, the declared path, the task records, and
+   the expectations verbatim. Inside a workflow the
    reviewer is a subagent that wrote none of the diff (`brain/knowledge/task-workflows.md` Stage 2
    step 3). Reviewing your own work in the same conversation happens only when the user asks for a
    review outside a workflow, or when the runtime can't spawn a subagent; say which in the Summary.

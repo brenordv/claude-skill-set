@@ -1,5 +1,24 @@
 # Changelog
 
+## v42
+- `brain/knowledge/task-workflows.md` has a new section, "Task records". One table names the
+  four records that the author writes while a task runs: the verify record, the test-change
+  ledger, the suppression list, and the debugging records. Each row gives the rule of the
+  record and its section in the progress checkpoint.
+- Six lists named those records one by one. Each list now says "the task records" and points
+  to the table. Four lists are in `brain/knowledge/task-workflows.md`: the lightweight handoff,
+  the lightweight dispatch of the review, Stage 2 step 3, and the content of the progress
+  checkpoint. Step 1 of `branch-review` has the other two lists.
+- A new kind of record now needs one row in the table. In v41, the debugging records needed an
+  edit in each list, and two later commits added the records to lists that the first commit
+  did not change.
+- The records, the paths, and the items that each list adds are the same as before. The
+  sentences that held a list are now vertical lists or shorter sentences.
+- Not changed: Stage 2 step 1 and the paragraph that gives the handoff of a full-work task.
+  Each of the two names records one by one, because it gives the time or the form of each
+  record. The new section tells the author to examine the two places after a new row.
+- This version adds no eval case, no lint check, no hook, and no `CLAUDE.md` change.
+
 ## v41
 - New knowledge file: `brain/knowledge/debugging.md`. It gives the method for a defect whose
   cause is not known. The agent reproduces the failure with one command before it changes the
