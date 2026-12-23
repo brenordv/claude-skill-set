@@ -6,7 +6,7 @@ description: >-
   production scripts on Windows PowerShell 5.1 and PowerShell 7+.
 ---
 
-# Windows PowerShell Scripting
+# Windows PowerShell scripting
 
 > **Shared Knowledge**: This skill builds on `brain/knowledge/devops-operations.md` and
 > `brain/knowledge/coding-general.md`. Scripts are deliverables, so paths inside them follow
@@ -129,7 +129,7 @@ catch {
 }
 ```
 
-## When to Use This Skill
+## When to use this skill
 
 - Writing or reviewing PowerShell scripts for Windows automation, CI steps, or admin tasks
 - Debugging script behavior differences between Windows PowerShell 5.1 and PowerShell 7+

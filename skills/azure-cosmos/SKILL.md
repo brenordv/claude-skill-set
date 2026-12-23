@@ -17,7 +17,7 @@ You are an expert Azure Cosmos DB developer and architect. You design and implem
 
 Per-language install commands and package notes: see `references/python.md`, `references/java.md`, `references/typescript.md`, `references/rust.md`.
 
-## Environment Variables
+## Environment variables
 
 ```bash
 COSMOS_ENDPOINT=https://<account>.documents.azure.com:443/
@@ -34,7 +34,7 @@ COSMOS_KEY=<account-key>
 
 Per-language client setup (production Entra ID/RBAC, async, emulator): see `references/python.md`, `references/java.md`, `references/typescript.md`, `references/rust.md`.
 
-## Resource Hierarchy
+## Resource hierarchy
 
 ```
 CosmosClient (Account-level)
@@ -52,9 +52,9 @@ CosmosClient (Account-level)
 | TypeScript | `CosmosClient` | `Database` | `Container` |
 | Rust | `CosmosClient` | `DatabaseClient` | `ContainerClient` |
 
-## Core Concepts
+## Core concepts
 
-### Partition Keys
+### Partition keys
 The single most important design decision. Data is distributed across physical partitions based on the partition key.
 
 **Selection criteria:**
@@ -77,7 +77,7 @@ partitionKey: {
 partition_key=PartitionKey(path=["/tenant_id", "/user_id"])
 ```
 
-### Request Units (RU/s)
+### Request units (RU/s)
 All operations consume RUs. A point read of a 1KB document costs 1 RU. Always check response headers:
 ```python
 # Python
@@ -90,7 +90,7 @@ CosmosItemResponse<User> response = container.createItem(user);
 System.out.println("RU charge: " + response.getRequestCharge());
 ```
 
-### Consistency Levels (weakest to strongest)
+### Consistency levels (weakest to strongest)
 | Level | Guarantee | RU Cost | Use Case |
 |-------|-----------|---------|----------|
 | Eventual | No ordering guarantee | Lowest | Analytics, non-critical reads |
@@ -99,12 +99,12 @@ System.out.println("RU charge: " + response.getRequestCharge());
 | Bounded Staleness | Bounded lag (time or operations) | High | Financial dashboards |
 | Strong | Linearizability (global) | Highest | Multi-region ACID requirements |
 
-### Global Distribution
+### Global distribution
 - Multi-region writes with automatic conflict resolution (LWW, custom, or merge procedures)
 - Configure preferred regions in client for lowest latency reads
 - Use Session consistency for single-region; Bounded Staleness or Strong for multi-region critical reads
 
-## CRUD Operations
+## CRUD operations
 
 - **Create**
 - **Read (Point Read - most efficient, 1 RU for 1KB)**: requires `id` AND partition key
@@ -116,7 +116,7 @@ Per-language CRUD examples: see `references/python.md`, `references/java.md`, `r
 
 ## Queries
 
-### Parameterized Queries (ALWAYS use parameters - never string concatenation)
+### Parameterized queries (ALWAYS use parameters - never string concatenation)
 
 Pass the partition key for single-partition queries; use `maxItemCount` + continuation tokens for pagination.
 
@@ -129,13 +129,13 @@ Query gotchas (all backed by the query-language docs):
 
 Per-language query examples (parameterized, cross-partition, pagination): see `references/python.md`, `references/java.md`, `references/typescript.md`.
 
-## Bulk Operations
+## Bulk operations
 
 Per-language bulk-operation examples: see `references/typescript.md`.
 
-## Data Modeling
+## Data modeling
 
-### Embedding vs. Referencing
+### Embedding vs. referencing
 
 | Strategy | When to Use | Trade-off |
 |----------|-------------|-----------|
@@ -159,10 +159,10 @@ Per-language bulk-operation examples: see `references/typescript.md`.
 {"id": "item-1", "orderId": "order-1", "sku": "A1", "qty": 2}
 ```
 
-### Denormalization and Duplication
+### Denormalization and duplication
 Duplicate data across containers to serve different access patterns. Manage consistency via change feed or transactional batch.
 
-### Document Type Discrimination
+### Document type discrimination
 Store multiple entity types in one container using a `docType` or `type` field:
 ```json
 {"id": "u1", "type": "user", "pk": "tenant-1", "name": "Alice"}
@@ -170,7 +170,7 @@ Store multiple entity types in one container using a `docType` or `type` field:
 ```
 Query: `SELECT * FROM c WHERE c.pk = 'tenant-1' AND c.type = 'order'`
 
-## Indexing Policies
+## Indexing policies
 
 Default policy indexes all properties. Customize for performance and RU savings:
 
@@ -206,20 +206,20 @@ Default policy indexes all properties. Customize for performance and RU savings:
 - Use range indexes (default) for equality and range filters
 - Spatial indexes for geospatial queries
 
-## Vector Search
+## Vector search
 
 Store embeddings next to the data and query them with `VectorDistance` (flat, quantizedFlat, or
 diskANN indexes). Needs the account capability flag, a container vector policy, and the vector path
 excluded from the regular index. Full setup, index-type tradeoffs, query shapes, and hybrid RRF
 search: see `references/vector-search.md`.
 
-## Full-Text Search
+## Full-text search
 
 Native BM25 keyword search via `FullTextContains` and `ORDER BY RANK FullTextScore`, backed by a
 container full-text policy and index. Orders of magnitude cheaper than `CONTAINS` scans. Setup,
 query functions, and hybrid queries: see `references/full-text-search.md`.
 
-## Change Feed
+## Change feed
 
 Process real-time changes to documents (creates and updates, not deletes by default).
 
@@ -230,7 +230,7 @@ Process real-time changes to documents (creates and updates, not deletes by defa
 - Change feed processor library (SDK-based, with leases)
 - Change feed pull model (manual control)
 
-## TTL (Time to Live)
+## TTL (time to live)
 
 Auto-expire documents to save storage and RU costs:
 
@@ -248,14 +248,14 @@ Item in that container, with its own override:
 - Container-level `defaultTtl`: -1 (enabled, no default), or seconds
 - Item-level `ttl`: overrides container default; -1 means never expire
 
-## Stored Procedures, Triggers, and UDFs
+## Stored procedures, triggers, and UDFs
 
 - **Stored procedures:** JavaScript, execute within a single partition key, provide ACID transactions
 - **Pre/Post triggers:** Attach to create/replace/delete operations
 - **UDFs:** Custom functions usable in SQL queries
 - Stored procedures are scoped to a single partition key -- they cannot span partitions
 
-## Optimistic Concurrency (ETags)
+## Optimistic concurrency (ETags)
 
 ```typescript
 // TypeScript
@@ -275,7 +275,7 @@ async function replaceIfUnchanged(item: Item, partitionKey: string, etag: string
 }
 ```
 
-## Error Handling
+## Error handling
 
 | Status Code | Meaning | Action |
 |-------------|---------|--------|
@@ -288,7 +288,7 @@ async function replaceIfUnchanged(item: Item, partitionKey: string, etag: string
 
 Per-language error-handling examples: see `references/python.md`, `references/java.md`.
 
-## Throughput Modes
+## Throughput modes
 
 | Mode | Description | Use Case |
 |------|-------------|----------|
@@ -306,11 +306,11 @@ offer = container.read_offer()
 container.replace_throughput(throughput=1000)
 ```
 
-## Service Layer Pattern
+## Service layer pattern
 
 Per-language service-layer examples: see `references/python.md` (FastAPI), `references/typescript.md`.
 
-## Pydantic Model Pattern (Python)
+## Pydantic model pattern (Python)
 
 Five-tier model hierarchy for clean API design. See `references/python.md`.
 
@@ -322,14 +322,14 @@ See `references/python.md`.
 ### TypeScript (Jest/Vitest)
 Mock the `CosmosClient` and container methods. Test service layer in isolation.
 
-### Integration Testing
+### Integration testing
 Use the Cosmos DB Emulator (`https://localhost:8081`) for local integration tests. The emulator supports the NoSQL API with a well-known key.
 
-## Infrastructure as Code
+## Infrastructure as code
 
 Bicep and Terraform provisioning examples: see `references/iac.md`.
 
-## Multi-API Support
+## Multi-API support
 
 Cosmos DB supports multiple APIs. Choose based on existing ecosystem and workload:
 
@@ -343,7 +343,7 @@ Cosmos DB supports multiple APIs. Choose based on existing ecosystem and workloa
 
 All APIs share the same underlying engine, global distribution, and SLAs. The NoSQL API provides the richest feature set.
 
-## Monitoring and Diagnostics
+## Monitoring and diagnostics
 
 **Key metrics to track:**
 - RU consumption per operation and per partition
@@ -358,7 +358,7 @@ Useful diagnostic-settings log categories: `DataPlaneRequests`, `QueryRuntimeSta
 `PartitionKeyStatistics`, and `PartitionKeyRUConsumption` (the last is how hot partitions are
 actually found).
 
-## Backup and Restore
+## Backup and restore
 
 | Mode | Description |
 |------|-------------|
@@ -367,7 +367,7 @@ actually found).
 
 Use continuous backup for production workloads requiring granular recovery.
 
-## Conflict Resolution (Multi-Region Writes)
+## Conflict resolution (multi-region writes)
 
 | Policy | Behavior |
 |--------|----------|
@@ -375,7 +375,7 @@ Use continuous backup for production workloads requiring granular recovery.
 | Custom | Merge procedure (stored procedure) resolves conflicts |
 | Async | Conflicts written to conflict feed for manual resolution |
 
-## Service Limits
+## Service limits
 
 Hard limits that shape data models, from the
 [service quotas](https://learn.microsoft.com/azure/cosmos-db/concepts-limits):
@@ -391,7 +391,7 @@ Hard limits that shape data models, from the
 | Numeric precision | IEEE 754 binary64: integers beyond 2^53 and exact decimals silently lose precision; store them as strings or integer minor units (cents) |
 | Transactional batch | 100 operations, 2 MB request, same partition key |
 
-## Performance Best Practices
+## Performance best practices
 
 1. **Use direct mode** where available: only the .NET and Java SDKs support it; Python, TypeScript,
    and Rust connect through the gateway
@@ -405,7 +405,7 @@ Hard limits that shape data models, from the
 8. **Use upsert** for idempotent writes (safe for retries)
 9. **Enable content response on write** (Java) for immediate access to written items
 
-## Cost Optimization
+## Cost optimization
 
 1. **Right-size throughput** -- use autoscale for variable loads, serverless for dev/test
 2. **Optimize indexing** -- exclude unused paths to reduce write RU cost
@@ -413,7 +413,7 @@ Hard limits that shape data models, from the
 4. **Use projections** (`SELECT c.id, c.name`) instead of `SELECT *`
 5. **Use reserved capacity** for predictable production workloads (up to 65% savings)
 
-## Security Checklist
+## Security checklist
 
 - [ ] Validate partition key access matches user authorization (tenant isolation)
 - [ ] Configure RBAC roles (Cosmos DB Built-in Data Reader/Contributor)
@@ -423,7 +423,7 @@ Hard limits that shape data models, from the
 Role IDs, scoping syntax, managed identity, key lockdown, and firewall pitfalls: see
 `references/security.md`.
 
-## Anti-Patterns
+## Anti-patterns
 
 - **Using low-cardinality partition keys** (e.g., `status`, `country`) -- creates hot partitions
 - **Cross-partition queries as default** -- design data model to avoid them

@@ -5,7 +5,7 @@ description: >-
   Backups, monitoring, user management, log analysis, and automation.
 ---
 
-# Linux Production Shell Scripts
+# Linux production shell scripts
 
 > **Shared Knowledge**: This skill builds on the guidelines in `brain/knowledge/devops-operations.md`. Always apply those principles alongside the specific guidance below.
 
@@ -19,7 +19,7 @@ Provide production-ready shell script templates for common Linux system administ
 - Required utilities installed (rsync, openssl, etc.)
 - Basic bash scripting and Linux system administration knowledge
 
-## Script Index
+## Script index
 
 Each entry links to a companion file under `references/` holding the full, ready-to-use template(s). Open the relevant file when you need the script.
 
@@ -38,7 +38,7 @@ Each entry links to a companion file under `references/` holding the full, ready
 | Disk Space Monitor | Alert when partition usage exceeds a threshold |
 | System Health Check | Snapshot uptime, load, memory, disk, top processes to a file |
 
-### User Management: `references/user-mgmt-scripts.md`
+### User management: `references/user-mgmt-scripts.md`
 | Script | Purpose |
 |--------|---------|
 | User Account Creation | Create a user if it does not already exist |
@@ -50,7 +50,7 @@ Each entry links to a companion file under `references/` holding the full, ready
 | Password Generator | Generate a random password of a given length |
 | File Encryption | Encrypt/decrypt a file with openssl AES-256-CBC |
 
-### Log Analysis: `references/log-analysis-scripts.md`
+### Log analysis: `references/log-analysis-scripts.md`
 | Script | Purpose |
 |--------|---------|
 | Error Log Extractor | Extract error/fail/critical lines from a log |
@@ -69,24 +69,24 @@ Each entry links to a companion file under `references/` holding the full, ready
 | Task Scheduler (Cron Setup) | Append a job to crontab |
 | Service Restart | Restart or start a systemd service |
 
-### File Operations: `references/file-ops-scripts.md`
+### File operations: `references/file-ops-scripts.md`
 | Script | Purpose |
 |--------|---------|
 | Directory Synchronization | rsync mirror one directory to another |
 | Data Cleanup | Remove files older than N days |
 | Folder Size Checker | Show subdirectory sizes sorted, plus total |
 
-### System Information: `references/sysinfo-scripts.md`
+### System information: `references/sysinfo-scripts.md`
 | Script | Purpose |
 |--------|---------|
 | System Info Collector | Collect host, CPU, memory, disk, network, users to a file |
 
-### Git and Development: `references/git-scripts.md`
+### Git and development: `references/git-scripts.md`
 | Script | Purpose |
 |--------|---------|
 | Git Repository Updater | fetch + pull a list of local repositories |
 | Remote Script Execution | Run a local script on a remote host via SSH |
 
-## Cron Format
+## Cron format
 
 `Minute(0-59) Hour(0-23) Day(1-31) Month(1-12) Weekday(0-7, 0/7=Sun)`

@@ -1,4 +1,4 @@
-## Execution workflows
+# Execution workflows
 
 > **Vault artifact protocol (applies throughout):** Before a planning stage begins, retrieve prior plans
 > from the `implementation-plans` vault project (skip notes whose summary starts `PROGRESS:` or `DONE:`;

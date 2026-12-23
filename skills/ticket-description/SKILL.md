@@ -7,7 +7,7 @@ description: >-
   vault. Use when opening a ticket/issue or when asked to write one up.
 ---
 
-# Ticket Description
+# Ticket description
 
 > **Shared Knowledge**: This skill builds on `brain/knowledge/writing-style.md` (a ticket is prose a human
 > reads; apply it in full) and `brain/knowledge/vault-operations.md` §"Artifact archives (pinned vault
@@ -17,13 +17,13 @@ description: >-
 Produce a **title and a description** for a ticket/issue. A ticket describes the *need and the outcome*,
 not a changelog. Write it as a specification of the work, even in retroactive mode.
 
-## When to Use This Skill
+## When to use this skill
 
 - Opening a ticket/issue for work about to be done
 - Writing a ticket after the fact for work already on a branch
 - Asked to "make a ticket / issue for this"
 
-## Step 1: Pick the Mode
+## Step 1: pick the mode
 
 - **Mode A: Retroactive (from the branch).** Work already exists as a diff and needs a ticket to describe
   it. Trigger: there are branch/working changes and the user says "make a ticket for this."
@@ -32,7 +32,7 @@ not a changelog. Write it as a specification of the work, even in retroactive mo
 
 If it's ambiguous which applies, ask one question to settle it before proceeding.
 
-## Step 2: Gather
+## Step 2: gather
 
 **Mode A:**
 1. **Stack check first.** Run `gh stack view --json` per `brain/knowledge/github-pr-stacks.md`. Exit 2,
@@ -56,13 +56,13 @@ Run one focused round of questions (batch them, don't drip). Cover only what you
 
 Ask a second round only if the answers leave a real gap. Don't over-interrogate a small ticket.
 
-## Step 3: Retrieve Similar Past Tickets
+## Step 3: retrieve similar past tickets
 
 `vault_list` with `project: "ticket-descriptions"` (pass it explicitly) and a `query`/`tags` from the
 topic. `vault_get` the closest matches and mirror their structure and phrasing so tickets stay consistent.
 Treat them as precedent for *form*, not facts about this work.
 
-## Step 4: Write the Title and Description
+## Step 4: write the title and description
 
 **Title:** one line, names the outcome or the problem. Concrete, no filler. Prefer an imperative ("Add
 retry/backoff to the payment webhook") or a clear noun phrase ("Duplicate points on replayed transfer
@@ -100,7 +100,7 @@ events").
 - Run the `brain/knowledge/machine-privacy.md` self-check before outputting: no absolute local paths,
   OS usernames, or hostnames; paths go repo-relative.
 
-## Step 5: Archive in the Vault
+## Step 5: archive in the vault
 
 After the ticket is settled, archive it: `vault_save` with `project: "ticket-descriptions"` passed
 explicitly, the title and description as the body. Run the machine-privacy self-check once more before

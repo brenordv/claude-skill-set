@@ -7,7 +7,7 @@ description: >-
   Use for any C# coding task.
 ---
 
-# C# Skill
+# C# skill
 
 ## Instructions
 
@@ -62,14 +62,14 @@ Every other rule and section here still binds Unity C#.
 18. **Credentials attach at client registration, never on a Refit interface.** A Refit method never carries a credential as a `[Header]`, `[HeaderCollection]`, `[Query]`, `[AliasAs("code")]`, or `[Authorize]` parameter, and `[Headers]` never holds a credential literal. A static key is set in the client's registration and a token comes from a handler on its pipeline (§8; `brain/knowledge/coding-general.md` ⛔ Hard Rule 11).
 19. **A state enum is dispatched by a switch expression with no discard arm.** This is `brain/knowledge/coding-general.md` ⛔ Hard Rule 12 in C# terms. A switch you write over a status or state enum is a switch expression that names every member and has no `_` arm, not even one that throws: a discard arm matches every value, so CS8509 never fires and a new member compiles silently. A grouping property (`IsTerminal`) is a switch expression too, never `is Completed or Cancelled`; an existing one-state check a new state joins (`is Locked or Suspended`) is not a grouping property and keeps its inline form. The compiler gives switch statements no exhaustiveness check, so new state dispatch is never a switch statement; an existing one you extend, like an existing switch expression that already has a discard arm, keeps its form, gets the case, and goes in the handoff. Arms that do work call one method each, and the expression's value is what the caller awaits or uses (`await (state switch { ... })`); for synchronous work with no result, each arm names a method group and the caller invokes the delegate the expression yields (`var handle = state switch { State.A => HandleA, ... }; handle();`), with a typed `Action` only where `var` can't infer it (below C# 10, or a handler whose overloads leave its method group without a natural type), per rule 13. An unnamed value, including the `0` that rule 9 reserves for "never assigned", throws at runtime (`SwitchExpressionException` on .NET Core 3.0 and later, `InvalidOperationException` on .NET Framework) instead of reading as a real state. When the project doesn't already suppress CS8524, add `<NoWarn>$(NoWarn);8524</NoWarn>`, since every switch that follows this rule raises it; never add 8509 to `NoWarn`. Raising CS8509 to an error (`<WarningsAsErrors>$(WarningsAsErrors);8509</WarningsAsErrors>`) changes how every switch expression in the project builds, so it goes in the handoff as a recommendation, except in a project file the change creates. A status that transitions is the genuine-mutation case rule 4 allows: a `private set` moved only by the transition method or the guarded write. The shapes that regress are a `switch` statement with `default:` and a `_ =>` arm.
 
-### 1. Prime Directives
+### 1. Prime directives
 
 - Treat the repository as the source of truth **for patterns and structure**; match existing conventions, **except where a Hard Rule above says otherwise. Hard Rules always win over repo conventions.** Below the Hard Rules, a repo convention that contradicts this skill's guidance is not yours to resolve either way: ask the user whether new code matches the repo or uses the modern pattern (`brain/knowledge/coding-general.md` §2, "When the repo and the guidelines disagree"). A deliberate change the user just made outranks both old code and old tests: when it breaks a test or diverges from the code being ported, conform the test to the change. Never revert the change or relax a validation to satisfy a stale test (see `brain/knowledge/general-problem-solving.md` §3, "A deliberate change is the source of truth"). A test is stale only when you can quote the sentence that changed the behavior it asserts; a red test with no ground for one of the other dispositions means the code is wrong, and it is never skipped, deleted, or loosened to pass (`brain/knowledge/testing.md` ⛔ Hard Rules 2 and 3).
 - Follow `.editorconfig` strictly, even when other guidance conflicts. The canonical `.editorconfig` lives in this skill's folder; it must be used as it is, and work in a project never modifies it or the project's copy of it. If the project does not have one, copy it there from the skill folder.
 - Prefer design patterns already present in the repo; do not introduce new ones unless required.
 - Any new code should always follow the prime directives, be testable, and have well-thought-out unit tests.
 
-### 2. Formatting, Style & Naming
+### 2. Formatting, style & naming
 
 Cut to summary; see `style-guidelines.md` for the full formatting, naming, and `.editorconfig` rules.
 
@@ -78,7 +78,7 @@ Cut to summary; see `style-guidelines.md` for the full formatting, naming, and `
 - Always use braces; only one public type per file; place each chained LINQ method on its own line.
 - Follow C# naming conventions: PascalCase types/members, camelCase locals/parameters, `_camelCase` instance fields, `s_camelCase` static fields, `Async` suffix on async methods, `I`/`Attribute`/`T` prefixes.
 
-### 3. Language & Runtime Practices
+### 3. Language & runtime practices
 
 - Use modern C# syntax: pattern matching (`is null`, `is not null`), pattern matching combinators (`is`, `and`, `or`, `not`), `using var`, target-typed `new()`, and collection expressions. (See `style-guidelines.md` for combinator and fully-qualified-name examples.)
 - Pass `CancellationToken` through call chains when available.
@@ -98,7 +98,7 @@ Cut to summary; see `style-guidelines.md` for the full formatting, naming, and `
 - `ConfigureAwait`: async code should be awaited by using `await`.
 - Enabling nullable reference types: they must stay disabled in all projects.
 
-### 5. Exceptions & Error Handling
+### 5. Exceptions & error handling
 
 - Discover the repository's base exception type and use it for custom exceptions.
 - If no base exception exists, introduce a domain-appropriate base and inherit from it.
@@ -164,7 +164,7 @@ public async Task SaveAsync(Order order, CancellationToken cancellationToken)
     - If the method where the error happened has more details to include in the log message, create an error log with the relevant data.
 - Avoid generic error log messages. (I.E: `An error has happened: {ExceptionMessage}`); The error messages must be meaningful and provide insights on what happened.
 
-### 8. Refit External Calls (Default Pattern)
+### 8. Refit external calls (default pattern)
 
 - Define Refit interfaces under the API clients area and use Refit attributes for routes, bodies, and parameters.
 - Register all Refit clients in a single extension method, and wire them in `Program.cs` via `RegisterRefitClients`.
@@ -184,7 +184,7 @@ public async Task SaveAsync(Order order, CancellationToken cancellationToken)
 - Always validate responses with custom methods in the repository, if available. Otherwise, use `EnsureSuccessStatusCode`.
 - Rethrow a domain-appropriate exception carrying the request context, and log only what the error-handling middleware can't see (Hard Rule 17, §7).
 
-### 9. Global Error Handling
+### 9. Global error handling
 
 When an Error Handling Middleware is present:
 - Use single error-handling middleware to capture exceptions and return `ProblemDetails` (dotnet native).
@@ -194,7 +194,7 @@ When an Error Handling Middleware is present:
 - Map known exception types to consistent status codes and titles.
 - Log errors with structured context (method, path, client identifiers) before responding.
 
-### 10. Configuration Validation
+### 10. Configuration validation
 
 - Validate configuration at startup with Options `Validate` + `ValidateOnStart`.
 - Use reusable validation helpers and clear failure messages.
@@ -203,13 +203,13 @@ When an Error Handling Middleware is present:
   follow the repositories pattern to propagate a meaningful error message that will make it clear what is wrong.
 - If the repository doesn't have a pattern, throw a domain-appropriate exception instead.
 
-### 11. Dependency Injection Organization
+### 11. Dependency injection organization
 
 - Register services via extension methods grouped by concern (DI, HTTP clients, options, etc.).
 - Keep `Program.cs` minimal by delegating setup to these extensions.
 - Choose explicit lifetimes (`Singleton`, `Scoped`, `Transient`) based on behavior.
 
-### 12. Documentation Comments (Summary Required)
+### 12. Documentation comments (summary required)
 
 - A summary describes the type or member it sits on: what it represents or does, what its members mean, its constraints. It never says who sends, relays, or consumes it (`brain/knowledge/coding-general.md` ⛔ Hard Rule 9):
 
@@ -247,7 +247,7 @@ public sealed record OrderStatusChanged
 - Use `<remarks>` for important constraints or non-obvious behavior.
 - Keep XML well-formed and place comments directly above the declaration (and above attributes).
 
-### 13. Architecture & Design
+### 13. Architecture & design
 
 - Create domain-specific folders for models, requests, responses, and constants when adding new domains.
 - Prefer extension methods over helper classes; document extension methods with summaries.
@@ -264,7 +264,7 @@ Use xUnit with native `Assert` methods and the AAA (Arrange, Act, Assert) patter
     - On that note, pay attention to the repercussions of moving a package to a more central project, if it doesn't make sense, leave a note on the csproj file explaining why.
     - The only exception to this rule is the following packages: `coverlet.collector`, and `Microsoft.NET.Test.Sdk`. They need to be present on all VSTest-runner test projects (xUnit v2) for the pipelines to work properly. On Microsoft.Testing.Platform (xUnit v3) projects, `coverlet.collector` has no role (coverage comes from an MTP extension) and `Microsoft.NET.Test.Sdk` is optional, with xUnit.net recommending it stay for VSTest and IDE compatibility; see `testing-guidelines.md` §"xUnit v3 and Microsoft.Testing.Platform repos".
 
-### 16. Web API Conventions (When Applicable)
+### 16. Web API conventions (when applicable)
 
 - Controller actions return `IActionResult`.
 - If the API is mature enough to contain an error handling middleware, controllers will orchestrate only; no business logic and no `try/catch`.
@@ -274,13 +274,13 @@ Use xUnit with native `Assert` methods and the AAA (Arrange, Act, Assert) patter
 - `POST` returns `201 Created` with data.
 - Do not return status codes inside response bodies.
 
-### 17. Analyzer & Tooling Expectations
+### 17. Analyzer & tooling expectations
 
 - Respect analyzer severities configured in `.editorconfig`.
 - Projects reference `Roslynator.Analyzers`. In a project the task creates or edits, add it at the latest stable version where it is missing; leave an existing reference's version alone unless the task is an upgrade.
 - No analyzer in this toolchain covers file length: the Roslyn code-style rules in `.editorconfig` have none, and neither does Roslynator (the closest, RCS1060 and RCS0056, cover one-type-per-file and line length, not file length). The canonical `.editorconfig` is deliberately left unchanged on this front. File size is enforced by Hard Rule 16 and the new-code quality gate (§18), not by an analyzer, because a repo-wide analyzer rule would fire on every legacy file.
 
-### 18. Quality Validation
+### 18. Quality validation
 
 Before handing off your work:
 1. **Walk the Hard Rules list (⛔ section at the top) item by item against your diff.** For each rule, scan the changed lines and fix every violation. This step is mandatory even for small changes; these are the rules that keep regressing. Walk the language-agnostic ⛔ block in `brain/knowledge/coding-general.md` the same way.
@@ -292,12 +292,12 @@ Before handing off your work:
 7. When the change added or upgraded a NuGet package, confirm each one is on the latest stable version compatible with the project (`dotnet list package --outdated` shows what is behind), or give the reason in the summary. Skip this step otherwise: packages the task didn't touch are not checked or updated unless the user asked (`brain/knowledge/coding-general.md` §1).
 8. Summarize the change to the user and report any problems, caveats, or warnings with the code change. In the summary, include the skills that were used to solve the request.
 
-### 19. AI Guardrails
+### 19. AI guardrails
 
 - Follow existing repository patterns before introducing new abstractions.
 - If a rule conflicts, follow the order of precedence defined in `style-guidelines.md` (§9 Precedence Order), remembering that the Hard Rules at the top of this skill sit above that entire list.
 
-## When to Use This Skill
+## When to use this skill
 
 - Writing new C# features, services, or Web APIs
 - Refactoring, debugging, or reviewing C# code

@@ -21,7 +21,7 @@ var producer = new EventHubProducerClient(
 
 ## Producer: Batch Send
 
-Canonical C# batch-send example: see `../SKILL.md` (Producer Patterns → Batch Send).
+Canonical C# batch-send example: see `../SKILL.md` (Producer patterns → Batch send).
 
 ### Buffered Producer (C# Only)
 
@@ -68,7 +68,7 @@ is parked instead of looping through the buffer forever.
 
 ## Consumer: Production with Checkpointing
 
-Canonical C# `EventProcessorClient` example: see `../SKILL.md` (Consumer Patterns → Production Consumer with Checkpointing).
+Canonical C# `EventProcessorClient` example: see `../SKILL.md` (Consumer patterns → Production consumer with checkpointing).
 
 ## Error Handling
 

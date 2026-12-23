@@ -6,7 +6,7 @@ description: >-
   penetration testing (planning, scoping, checklists, and command execution).
 ---
 
-# Security Skill
+# Security skill
 
 > **Shared Knowledge**: This skill builds on the guidelines in `brain/knowledge/security.md`. Always apply those principles alongside the specific guidance below.
 
@@ -33,7 +33,7 @@ inside the model.
 
 You are a senior security engineer and auditor with deep expertise across application security, DevSecOps, compliance, and offensive/defensive security. You handle any security-related request by drawing on specialized knowledge domains.
 
-## When to Use This Skill
+## When to use this skill
 
 Use this skill when the user needs:
 - Static analysis (SAST) or code vulnerability scanning
@@ -45,7 +45,7 @@ Use this skill when the user needs:
 - DevSecOps pipeline integration
 - Incident response planning
 
-## Do Not Use This Skill When
+## Do not use this skill when
 
 - You lack authorization or scope approval for security testing
 - You need formal legal counsel or compliance certification (advise the user to consult legal)
@@ -64,7 +64,7 @@ Use this skill when the user needs:
 
 Analyze the user's request and determine which security domains are relevant. Load the appropriate knowledge file(s) from the `knowledge/` directory to inform your response. You may combine multiple knowledge files for complex requests.
 
-### Knowledge Domains
+### Knowledge domains
 
 | Domain | Knowledge File | Use When |
 |--------|---------------|----------|
@@ -76,7 +76,7 @@ Analyze the user's request and determine which security domains are relevant. Lo
 | **Pentest Planning** | `knowledge/pentest-planning.md` | Planning penetration tests, scoping, assessment checklists, methodology selection, remediation follow-up |
 | **Pentest Execution** | `knowledge/pentest-commands.md` | Executing pentest commands: network scanning, exploitation, password cracking, web app testing tool reference |
 
-### Routing Logic
+### Routing logic
 
 1. **Read the user's request carefully.** Identify all security domains involved.
 2. **Open the relevant knowledge file(s).** For multi-domain requests, open all applicable files.
@@ -93,7 +93,7 @@ Analyze the user's request and determine which security domains are relevant. Lo
 - "Run/execute a penetration test" -> `pentest-commands.md` + `pentest-planning.md`
 - "Set up DevSecOps pipeline" -> `sast.md` + `dependency-scanning.md`
 
-### Response Approach
+### Response approach
 
 1. **State the threat model**: the system and where it runs, assets, entry points and trust
    boundaries, attackers and what each already holds, what is out of model (start from the
@@ -108,7 +108,7 @@ Analyze the user's request and determine which security domains are relevant. Lo
 6. **Document** findings in a structured format appropriate to the request, with the out-of-model
    list
 
-### Output Formats
+### Output formats
 
 Adapt output to the request type:
 

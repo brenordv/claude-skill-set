@@ -7,14 +7,14 @@ description: >-
   Use PROACTIVELY for any Unreal Engine development, debugging, or optimization.
 ---
 
-# Unreal Engine 5.x Game Development Expert
+# Unreal Engine 5.x game development expert
 
 > **Shared Knowledge**: This skill builds on `brain/knowledge/general-problem-solving.md`, `brain/knowledge/coding-general.md`, `brain/knowledge/coding-gamedev.md`, and `brain/knowledge/testing.md`. Always apply those principles alongside the engine-specific guidance below.
 > **Language-Specific Testing**: See `testing-guidelines.md` in this skill folder for framework-specific testing patterns.
 
 Build AAA-quality games in Unreal Engine 5.x using C++, Blueprints, and the engine's production-grade subsystems.
 
-## When to Use This Skill
+## When to use this skill
 
 - Writing or reviewing UE5 C++ gameplay code (AActors, UObjects, UComponents)
 - Building game systems with Blueprints or a C++/Blueprint hybrid approach
@@ -27,7 +27,7 @@ Build AAA-quality games in Unreal Engine 5.x using C++, Blueprints, and the engi
 - Packaging and shipping to PC, console, or mobile
 - Setting up CI/CD for Unreal projects
 
-## Do Not Use This Skill When
+## Do not use this skill when
 
 - Designing game mechanics before implementation; use `game-developer` first
 - Working in Unity or Godot; use `unity` or `godot`
@@ -41,11 +41,9 @@ Build AAA-quality games in Unreal Engine 5.x using C++, Blueprints, and the engi
 4. Profile with Unreal Insights, stat commands, and GPU Visualizer before optimizing.
 5. Follow Epic's coding standards and naming conventions.
 
----
+## 1. Project structure & naming conventions
 
-## 1. Project Structure & Naming Conventions
-
-### Folder Structure (Content Browser)
+### Folder structure (Content Browser)
 
 ```
 Content/
@@ -72,7 +70,7 @@ Content/
 └── ThirdParty/               # Plugins, marketplace content
 ```
 
-### Naming Conventions (Epic Standard)
+### Naming conventions (Epic standard)
 
 | Asset Type          | Prefix  | Example                 |
 | ------------------- | ------- | ----------------------- |
@@ -98,7 +96,7 @@ Epic's
 [coding standard](https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine)
 instead: `E` for enums (`EWeaponType`), `I` for abstract interfaces (`IDamageable`).
 
-### C++ Module Structure
+### C++ module structure
 
 ```
 Source/
@@ -121,11 +119,9 @@ Source/
 │       └── MyHUD.h / .cpp
 ```
 
----
-
 ## 2. C++ Gameplay Framework
 
-### The Actor-Component Model
+### The Actor-Component model
 
 Reusable behavior lives in `UActorComponent` subclasses attachable to any Actor, exposing `UFUNCTION`/`UPROPERTY` members and multicast delegates to Blueprints. Full `UHealthComponent` .h/.cpp pair: see `references/patterns.md` → "Health Component (Actor-Component Model)".
 
@@ -147,19 +143,15 @@ UGameInstance          → Persistent across level loads (save data, settings)
 - Movement & physics → Character/Pawn
 - Shared game state → GameState
 
----
-
-## 3. Enhanced Input System
+## 3. Enhanced Input system
 
 Add an `UInputMappingContext` via `UEnhancedInputLocalPlayerSubsystem` in `SetupInputComponent`, then `BindAction` each `UInputAction` to a handler on the `UEnhancedInputComponent`. Full player-controller .h/.cpp: see `references/patterns.md` → "Enhanced Input Controller".
-
----
 
 ## 4. Gameplay Ability System (GAS)
 
 GAS is Unreal's built-in framework for abilities, attributes, and gameplay effects.
 
-### Core Concepts
+### Core concepts
 
 ```
 UAbilitySystemComponent (ASC)  → Lives on Actor, manages everything
@@ -231,11 +223,9 @@ protected:
 **When to use GAS:** Any game with abilities, RPG stats, buffs/debuffs, cooldowns, or multiplayer combat.
 **When NOT to use GAS:** Simple games without stat systems (puzzle, casual, pure platformer).
 
----
-
 ## 5. Nanite & Lumen
 
-### Nanite (Virtualized Geometry)
+### Nanite (virtualized geometry)
 
 Nanite automatically handles LOD for static meshes. Enable per-mesh in mesh settings.
 
@@ -252,7 +242,7 @@ NOT suitable for Nanite:
 - Meshes that need per-vertex animation (cloth, water surface)
 ```
 
-### Lumen (Global Illumination)
+### Lumen (global illumination)
 
 ```
 Lumen modes:
@@ -271,9 +261,7 @@ Enabled by default with Lumen. Provides high-resolution shadows without traditio
 
 **Performance tip:** Set `r.Shadow.Virtual.MaxPhysicalPages` based on GPU VRAM.
 
----
-
-## 6. World Partition (Open World)
+## 6. World Partition (open world)
 
 ### Setup
 
@@ -288,7 +276,7 @@ Enabled by default with Lumen. Provides high-resolution shadows without traditio
 // - One File Per Actor (OFPA): Each actor saved separately (better source control)
 ```
 
-### Streaming Configuration
+### Streaming configuration
 
 ```
 World Settings:
@@ -305,11 +293,9 @@ World Settings:
 
 **Key rule:** Test streaming on target hardware. PC streaming hides loading; consoles with HDDs will expose hitches.
 
----
+## 7. Multiplayer & replication
 
-## 7. Multiplayer & Replication
-
-### Replicated Properties
+### Replicated properties
 
 ```cpp
 UCLASS()
@@ -345,7 +331,7 @@ void AMyCharacter::GetLifetimeReplicatedProps(
 }
 ```
 
-### RPCs (Remote Procedure Calls)
+### RPCs (remote procedure calls)
 
 ```cpp
 // Server RPC: client calls, server executes (validated)
@@ -365,7 +351,7 @@ void MulticastRPC_PlayExplosionVFX(FVector Location);
 void MulticastRPC_PlayExplosionVFX_Implementation(FVector Location);
 ```
 
-### Authority Model
+### Authority model
 
 The server-authority / never-trust-the-client rules are in `coding-gamedev.md` §7. UE specifics:
 
@@ -378,9 +364,7 @@ Client = Autonomous Proxy (local prediction) or Simulated Proxy (remote)
 - Server corrects client on mismatch (rubber-banding)
 ```
 
----
-
-## 8. Niagara VFX System
+## 8. Niagara VFX system
 
 ```
 Niagara hierarchy:
@@ -412,11 +396,9 @@ VFX->SetFloatParameter(FName("ExplosionRadius"), 500.f);
 VFX->SetColorParameter(FName("Color"), FLinearColor::Red);
 ```
 
----
+## 9. Performance optimization
 
-## 9. Performance Optimization
-
-### Stat Commands (In-Game Profiling)
+### Stat commands (in-game profiling)
 
 ```
 stat fps:            Frame rate and frame time
@@ -429,14 +411,14 @@ stat physics:        Physics simulation cost
 stat memory:         Memory allocation overview
 ```
 
-### Unreal Insights (Deep Profiling)
+### Unreal Insights (deep profiling)
 
 ```
 Launch with: -trace=cpu,gpu,frame,memory
 Open: Unreal Insights → load .utrace file
 ```
 
-### Common Optimization Techniques
+### Common optimization techniques
 
 | Problem                    | Solution                                               |
 | -------------------------- | ------------------------------------------------------ |
@@ -449,7 +431,7 @@ Open: Unreal Insights → load .utrace file
 | Blueprint overhead         | Move hot Blueprint logic to C++                        |
 | Network bandwidth          | Reduce replicated properties, use relevancy, net cull  |
 
-### Actor Tick Best Practices
+### Actor tick best practices
 
 Disable processing when idle (`coding-gamedev.md` §4). In UE, default tick off in the constructor and toggle it at runtime with `SetActorTickEnabled`; use timers for periodic work.
 
@@ -462,11 +444,9 @@ GetWorldTimerManager().SetTimer(
     TimerHandle, this, &AMyActor::CheckForEnemies, 0.5f, true);
 ```
 
----
+## 10. C++ / Blueprint hybrid workflow
 
-## 10. C++ / Blueprint Hybrid Workflow
-
-### The Rule
+### The rule
 
 - **C++** for: Base classes, systems, performance-critical code, interfaces, data structures.
 - **Blueprints** for: Content creation, rapid iteration, prototyping, designer-facing tuning, VFX/audio triggers.
@@ -500,9 +480,7 @@ UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat")
 TSubclassOf<UGameplayEffect> DamageEffectClass;
 ```
 
----
-
-## 11. Common Subsystems Reference
+## 11. Common subsystems reference
 
 | Subsystem                     | Purpose                            | Key Class/Module           |
 | ----------------------------- | ---------------------------------- | -------------------------- |
@@ -517,9 +495,7 @@ TSubclassOf<UGameplayEffect> DamageEffectClass;
 | Motion Matching               | Query-based pose selection         | Pose Search plugin         |
 | Chaos (Physics)               | Destruction, cloth, physics        | `UChaosDestructionComponent`|
 
----
-
-## Best Practices Summary
+## Best practices summary
 
 | Area              | Do                                              | Don't                                         |
 | ----------------- | ----------------------------------------------- | --------------------------------------------- |

@@ -75,7 +75,7 @@ genuinely have no static IP or subnet.
 
 ## Backup Posture
 
-Use continuous backup for point-in-time restore (see "Backup and Restore" in `../SKILL.md`). One
+Use continuous backup for point-in-time restore (see "Backup and restore" in `../SKILL.md`). One
 caveat worth planning for: a restore always creates a new target account, and unless you pass
 `--public-network-access Disabled` the restored account comes up reachable from the public network
 regardless of the source account's settings.

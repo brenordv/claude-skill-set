@@ -5,7 +5,7 @@ description: >-
   system issues, performance problems, and service failures.
 ---
 
-# Linux Troubleshooting Workflow
+# Linux troubleshooting workflow
 
 > **Shared Knowledge**: This skill builds on the guidelines in `brain/knowledge/devops-operations.md`. Always apply those principles alongside the specific guidance below.
 
@@ -13,7 +13,7 @@ description: >-
 
 Specialized workflow for diagnosing and resolving Linux system issues including performance problems, service failures, network issues, and resource constraints.
 
-## When to Use This Workflow
+## When to use this workflow
 
 Use this workflow when:
 - Diagnosing system performance issues
@@ -28,9 +28,9 @@ The command blocks below are for the affected host. Handed to the user to run, t
 
 A command that follows (`journalctl -f`, `strace -p`) never returns: the agent runs a bounded form (`journalctl -n 100`), and the follow form is for the user's own terminal.
 
-## Workflow Phases
+## Workflow phases
 
-### Phase 1: Initial Assessment
+### Phase 1: initial assessment
 
 #### Actions
 1. Check system uptime
@@ -47,7 +47,7 @@ hostnamectl
 dmesg | tail -50
 ```
 
-### Phase 2: Resource Analysis
+### Phase 2: resource analysis
 
 #### Actions
 1. Check CPU usage
@@ -64,7 +64,7 @@ df -h
 iostat -x 1 5
 ```
 
-### Phase 3: Process Investigation
+### Phase 3: process investigation
 
 #### Actions
 1. List running processes
@@ -81,7 +81,7 @@ lsof -p PID
 strace -p PID
 ```
 
-### Phase 4: Log Analysis
+### Phase 4: log analysis
 
 #### Actions
 1. Check system logs
@@ -98,7 +98,7 @@ journalctl -p err -b --no-pager
 
 On a host without journald, or for a service that logs only to files under `/var/log/`, read those files as "Where the commands run" says (over SSH, `tail -n 100 <file>` and `grep -i error <file>`).
 
-### Phase 5: Network Diagnostics
+### Phase 5: network diagnostics
 
 #### Actions
 1. Check network interfaces
@@ -115,7 +115,7 @@ curl -v http://target
 dig domain
 ```
 
-### Phase 6: Service Troubleshooting
+### Phase 6: service troubleshooting
 
 #### Actions
 1. Check service status
@@ -131,11 +131,11 @@ journalctl -u service -f
 systemctl restart service
 ```
 
-### Phase 7: Resolution
+### Phase 7: resolution
 
 Follow the gather -> hypothesize -> test -> verify -> document methodology in `brain/knowledge/devops-operations.md` §3 to implement the fix, verify the resolution, monitor stability, and document root cause plus a prevention plan.
 
-## Troubleshooting Checklist
+## Troubleshooting checklist
 
 - [ ] System information gathered
 - [ ] Resources analyzed

@@ -1,6 +1,6 @@
 # Azure SQL: Dynamic Management View (DMV) Diagnostic Queries
 
-Companion to `azure-sql-server/SKILL.md` (Monitoring and Diagnostics).
+Companion to `azure-sql-server/SKILL.md` (Monitoring and diagnostics).
 
 ```sql
 -- Top resource-consuming queries

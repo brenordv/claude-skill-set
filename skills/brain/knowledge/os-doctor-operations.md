@@ -1,4 +1,4 @@
-## OS diagnostics (Windows)
+# OS diagnostics (Windows)
 
 `os-doctor` is a system-diagnostics MCP server for Windows. This file applies only in a session
 where its tools are registered: there, use its structured tools for all local machine inspection
