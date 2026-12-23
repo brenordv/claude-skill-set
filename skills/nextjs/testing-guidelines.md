@@ -21,7 +21,7 @@ vi.mock('@/lib/db', () => ({
 }));
 
 it('should render user profile with fetched data', async () => {
-  const Component = await UserProfile({ params: { id: '1' } });
+  const Component = await UserProfile({ params: Promise.resolve({ id: '1' }) });
   render(Component);
   expect(screen.getByText('Alice')).toBeInTheDocument();
 });
@@ -55,7 +55,11 @@ it('should create a user and return success', async () => {
 
 ## Mocking External Dependencies
 
-Mock external APIs and database calls at the module boundary:
+Mock external APIs and database calls at the module boundary. The boundary is the module that
+wraps the external client (`lib/db.ts` for the database, `lib/api.ts` for a remote API):
+replacing it replaces the dependency, which `brain/knowledge/testing.md` §6 allows. Everything
+between the test and that module (components, Server Actions, validation, helpers) runs for
+real; a `vi.mock` of any of those mocks what you own.
 
 ```typescript
 vi.mock('@/lib/api', () => ({

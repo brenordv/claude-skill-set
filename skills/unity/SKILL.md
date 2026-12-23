@@ -118,8 +118,8 @@ init-only. Keep records out of anything Unity serializes (inspector fields, Scri
 since Unity's serializer doesn't support them. For immutable runtime data, use a `readonly struct`
 with a constructor (RULE 3 in `references/patterns.md`) or a class whose get-only properties a
 constructor sets. Unity doesn't serialize `readonly` fields, and a get-only property's backing field
-is `readonly`, so data the inspector edits stays in `public` or `[SerializeField]` fields. These
-compile as written:
+is `readonly`, so data the inspector edits stays in a `[SerializeField] private` field, and a
+property that returns the field gives other code read access. These compile as written:
 
 ```csharp
 // Pattern matching for state logic
@@ -175,7 +175,7 @@ public class SceneLoader : MonoBehaviour
         while (!op.isDone)
         {
             OnProgress?.Invoke(op.progress);
-            await Awaitable.NextFrameAsync();
+            await Awaitable.NextFrameAsync(destroyCancellationToken);
         }
     }
 
@@ -183,13 +183,14 @@ public class SceneLoader : MonoBehaviour
     public async Awaitable FlashDamageAsync()
     {
         _spriteRenderer.color = Color.red;
-        await Awaitable.WaitForSecondsAsync(0.1f);
+        await Awaitable.WaitForSecondsAsync(0.1f, destroyCancellationToken);
         _spriteRenderer.color = Color.white;
     }
 }
 
-// CAUTION: Awaitables respect destroyCancellationToken automatically
-// No need for manual CancellationToken in most MonoBehaviour async methods
+// Each wait takes an optional CancellationToken. destroyCancellationToken is raised when
+// the MonoBehaviour is destroyed, and the pending wait then throws
+// OperationCanceledException, so the lines after the await don't run
 ```
 
 ### SOLID Principles Applied to Unity
@@ -250,17 +251,25 @@ ScriptableObjects are Unity's most powerful architectural tool. Use them for dat
 public class EnemyDataSO : ScriptableObject
 {
     [Header("Stats")]
-    public int maxHealth = 100;
-    public float moveSpeed = 3.5f;
-    public int attackDamage = 10;
+    [SerializeField] private int _maxHealth = 100;
+    [SerializeField] private float _moveSpeed = 3.5f;
+    [SerializeField] private int _attackDamage = 10;
 
     [Header("Behavior")]
-    public float aggroRange = 15f;
-    public float attackRange = 2f;
-    public float attackCooldown = 1.5f;
+    [SerializeField] private float _aggroRange = 15f;
+    [SerializeField] private float _attackRange = 2f;
+    [SerializeField] private float _attackCooldown = 1.5f;
 
     [Header("Loot")]
-    public LootTableSO lootTable;
+    [SerializeField] private LootTableSO _lootTable;
+
+    public int MaxHealth => _maxHealth;
+    public float MoveSpeed => _moveSpeed;
+    public int AttackDamage => _attackDamage;
+    public float AggroRange => _aggroRange;
+    public float AttackRange => _attackRange;
+    public float AttackCooldown => _attackCooldown;
+    public LootTableSO LootTable => _lootTable;
 }
 ```
 
@@ -390,14 +399,14 @@ public partial struct MovementSystem : ISystem
 // Authoring: bridge between GameObjects and ECS
 public class MoveSpeedAuthoring : MonoBehaviour
 {
-    public float speed = 5f;
+    [SerializeField] private float _speed = 5f;
 
     public class Baker : Baker<MoveSpeedAuthoring>
     {
         public override void Bake(MoveSpeedAuthoring authoring)
         {
             var entity = GetEntity(TransformUsageFlags.Dynamic);
-            AddComponent(entity, new MoveSpeed { Value = authoring.speed });
+            AddComponent(entity, new MoveSpeed { Value = authoring._speed });
         }
     }
 }

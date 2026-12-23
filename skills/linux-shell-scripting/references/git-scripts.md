@@ -3,6 +3,7 @@
 ## Git Repository Updater
 ```bash
 #!/bin/bash
+set -euo pipefail
 git_repos=("/path/to/repo1" "/path/to/repo2")
 
 for repo in "${git_repos[@]}"; do
@@ -23,6 +24,7 @@ echo "All repositories updated."
 ## Remote Script Execution
 ```bash
 #!/bin/bash
+set -euo pipefail
 remote_server="${1:-user@remote-server}"
 remote_script="${2:-/path/to/remote/script.sh}"
 

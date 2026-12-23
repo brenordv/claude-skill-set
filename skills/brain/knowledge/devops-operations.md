@@ -1,10 +1,8 @@
-# DevOps & Operations Best Practices
+# DevOps & operations best practices
 
 These guidelines apply to infrastructure, scripting, monitoring, and operational skills.
 
----
-
-## 1. Scripting Standards
+## 1. Scripting standards
 
 - **Always use a shebang**: `#!/bin/bash` or appropriate interpreter.
 - **Quote variables**: Prevent word splitting and glob expansion.
@@ -14,11 +12,9 @@ These guidelines apply to infrastructure, scripting, monitoring, and operational
 - **Idempotency**: Scripts should be safe to run multiple times without side effects.
 - **Test in non-production first**: Always validate in a safe environment.
 
----
+## 2. Monitoring & observability
 
-## 2. Monitoring & Observability
-
-### Three Pillars
+### Three pillars
 
 | Pillar | Purpose | Key Tools |
 |--------|---------|-----------|
@@ -26,23 +22,21 @@ These guidelines apply to infrastructure, scripting, monitoring, and operational
 | **Metrics** | Numeric measurements over time | Prometheus, Grafana, Datadog |
 | **Traces** | Request flow across services | Jaeger, Tempo, X-Ray |
 
-### SLI/SLO Discipline
+### SLI/SLO discipline
 
 - Define Service Level Indicators (measurable signals of user experience).
 - Set Service Level Objectives (targets for those indicators).
 - Alert on SLO burn rate, not individual errors.
 - Maintain error budgets; invest in reliability only when budgets are depleted.
 
-### Alerting Principles
+### Alerting principles
 
 - Alert on symptoms (user-facing impact), not causes.
 - Every alert must be actionable; if there's nothing to do, remove it.
 - Reduce noise: group, deduplicate, route to the right team.
 - Include runbook links in alert notifications.
 
----
-
-## 3. Troubleshooting Methodology
+## 3. Troubleshooting methodology
 
 1. **Gather information**: System state, recent changes, error messages.
 2. **Form hypothesis**: Based on evidence, not assumptions.
@@ -50,17 +44,13 @@ These guidelines apply to infrastructure, scripting, monitoring, and operational
 4. **Verify resolution**: Confirm the fix, monitor stability.
 5. **Document**: Root cause, fix, prevention plan.
 
----
-
-## 4. Automation Principles
+## 4. Automation principles
 
 - **Automate repetitive tasks**: Backups, deployments, monitoring checks.
 - **Version control scripts**: Treat infrastructure-as-code like application code.
 - **Log execution**: Track what ran, when, and the result.
 - **Graceful degradation**: Scripts should handle partial failures without leaving systems in broken states.
 - **Secrets handling**: Never store credentials in scripts; use secret managers.
-
----
 
 ## 5. Reliability
 
@@ -70,9 +60,7 @@ These guidelines apply to infrastructure, scripting, monitoring, and operational
 - **Rollback plans**: Always have a way to revert changes.
 - **Capacity planning**: Monitor trends, plan for growth.
 
----
-
-## 6. Security in Operations
+## 6. Security in operations
 
 - **Principle of least privilege**: Minimal permissions for scripts and services.
 - **Audit trails**: Log administrative actions.

@@ -1,6 +1,6 @@
 # C# Style Guidelines
 
-These rules reflect the `.editorconfig` and formatting conventions for C# projects. Follow them strictly; they take precedence over all other guidance when in conflict.
+These rules reflect the `.editorconfig` and formatting conventions for C# projects. Follow them strictly. When they conflict with other guidance, §9 (Precedence Order) decides: the Hard Rules in `SKILL.md`, repository conventions with the `.editorconfig`, and local file patterns rank above this guide, and this guide ranks above skill-level guidance.
 
 ---
 
@@ -100,7 +100,7 @@ These rules reflect the `.editorconfig` and formatting conventions for C# projec
 ## 6. Code Organization
 
 - Classes holding extension methods live inside an `Extensions` folder.
-- Code projects live under `src/`, test projects under `src/tests/`.
+- Code projects live under `src/`, test projects under `tests/`.
 - Inside a test project, mirror the source folder structure: a test for `Services/OrderService.cs` goes under `Services/`, never at the project root, and this holds for test projects you create from scratch (Hard Rule 11).
 - Declare fields and properties before methods, so the class's data is visible before its behavior.
 - Organize code to improve readability and reduce nesting.

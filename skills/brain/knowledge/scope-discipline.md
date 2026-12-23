@@ -1,4 +1,4 @@
-# Scope Discipline
+# Scope discipline
 
 Concrete, checkable patterns for keeping planned work aimed at what was actually asked. These sit under
 the review dimensions in `code-review.md` the way `review-heuristics.md` does, but at a different altitude:
@@ -10,8 +10,6 @@ it to a finished diff.
 The rule under all of it: measure against the original prompt, not the plan. The plan is one person's
 interpretation of the ask, and interpretation is where scope quietly grows. Keep the user's own words as
 the yardstick.
-
----
 
 ## The ground check
 
@@ -96,8 +94,6 @@ The work is being handled at the wrong weight.
   That is over-process; drop it to the lightweight path.
 - Something touching data, security, or multiple systems pushed down the lightweight path. That is
   under-process; escalate per `task-workflows.md`.
-
----
 
 ## What is NOT scope creep
 

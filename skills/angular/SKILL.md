@@ -59,11 +59,12 @@ effect(() => {
 ### Signal Inputs, Outputs, and Model
 
 ```typescript
-import { Component, input, output, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, model } from '@angular/core';
 
 @Component({
   selector: 'app-user-card',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h3>{{ name() }}</h3>
     <span>{{ role() }}</span>
@@ -114,6 +115,7 @@ All new components should be standalone. No NgModule required.
 @Component({
   selector: 'app-header',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
     <header>
@@ -518,6 +520,7 @@ Use `@defer` for: analytics charts, comment sections, chat widgets, below-fold c
 ```typescript
 @Component({
   selector: 'app-card',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="card">
       <div class="header">
@@ -538,6 +541,7 @@ export class CardComponent {}
 @Component({
   selector: 'app-button',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [
     { directive: TooltipDirective, inputs: ['tooltip: title'] },
   ],

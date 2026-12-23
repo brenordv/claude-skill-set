@@ -137,7 +137,7 @@ public class ObjectPool : MonoBehaviour
     {
         for (var i = 0; i < _initialSize; i++)
         {
-            AddToPool(CreateInstance());
+            _pool.Enqueue(CreateInstance());
         }
     }
 

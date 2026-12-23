@@ -1,8 +1,6 @@
-# General Coding Best Practices
+# General coding best practices
 
 These guidelines apply to all coding skills regardless of language or framework. They define the quality bar for production code.
-
----
 
 ## ⛔ Hard Rules: Non-Negotiable
 
@@ -37,7 +35,7 @@ silenced to get a green run is not.
    and put that story in the handoff summary or commit message. This bites hardest when fixing
    code: the urge to annotate the fix at the fix site is exactly the pattern banned here.
 4. **New code respects the file-size tiers; never mass-refactor to hit them.** The per-language tier
-   table in §3 (File Organization) sets a warn threshold and a hard cap per language (Python warn 800,
+   table in §3 (File organization) sets a warn threshold and a hard cap per language (Python warn 800,
    C#/Rust warn 700; cap 1,500 for all three, comparisons inclusive). A file you create, or a
    pre-existing file your change grows across the cap, must not sail past it: split the new code into a
    new cohesive module on a real boundary. New code that pushes a file past "worth reviewing" is the
@@ -263,9 +261,7 @@ silenced to get a green run is not.
     moved to pass is the same defect with its own record, the test-change ledger
     (`testing.md` ⛔ Hard Rule 3); nothing is entered in both.
 
----
-
-## 1. Core Principles
+## 1. Core principles
 
 ### SOLID
 
@@ -293,7 +289,7 @@ silenced to get a green run is not.
 - Readability is more important than being clever or terse.
 - If a colleague cannot understand your code in 30 seconds, simplify it.
 
-### Clean Code & Anti-Over-Engineering
+### Clean code & anti-over-engineering
 
 - **Think before coding**: Pause and reason about the problem. Understand the full picture before touching code. This prevents both duplication and over-engineering.
 - **Readability over cleverness**: Always. A clear 10-line solution beats a clever 3-line one that requires a comment to explain.
@@ -305,7 +301,7 @@ silenced to get a green run is not.
 - **A deliberate change outranks stale tests and legacy code**: When behavior changes on purpose, conform failing tests and old assumptions to it; never revert it, relax a validation, or weaken code to satisfy a test or to match the code it replaced. Full statement in `general-problem-solving.md` §3.
 - **A red test outranks the wish for a green suite**: "Stale" needs a quoted sentence that changed the behavior. A red test with no ground for one of the other dispositions means the code is wrong; never delete, skip, or loosen the test to pass. Full rule in `testing.md` ⛔ Hard Rules 2 and 3.
 
-### Modern Language Features & Hygiene
+### Modern language features & hygiene
 
 - **Use the latest stable language syntax**: When the language offers a cleaner, more expressive way to write something (pattern matching, destructuring, collection expressions, etc.), prefer it over the older equivalent. And never the withdrawn one: deprecated/obsolete APIs are banned outright (⛔ Hard Rule 2).
 - **Use imports, not fully-qualified names**: Always add an import/using directive and reference types by their short name. Never inline fully-qualified type names (e.g., `Namespace.TypeName`) when an import would suffice.
@@ -313,9 +309,7 @@ silenced to get a green run is not.
 - **Dependencies are current where you touch them**: a dependency you add or upgrade, and every dependency of a project you create, goes in at the latest stable version compatible with the project's runtime and its other pins. Take the version from the package registry or the package manager's own query, never from memory; pin that exact version and let the package manager update the lockfile. When you pick an older one, say why in the handoff: a peer constraint, a known regression, a license change, a release published too recently to trust, an open advisory. Dependencies the task doesn't touch stay where they are: checking or upgrading them is its own task, done when the user asks for it. An outdated one you happen to notice is reported, not upgraded.
 - **Remove unnecessary imports/usings**: Do not leave behind unused import statements. Run the language's formatter or linter to clean them up.
 
----
-
-## 2. Planning Before Coding
+## 2. Planning before coding
 
 Before writing any code:
 
@@ -348,25 +342,23 @@ conventions this skill set has since moved past. Who wins is not yours to decide
 - **When you can't ask** (an autonomous workflow stage, a subagent), follow the repo's pattern
   for consistency and flag the conflict prominently in the handoff so the user can overturn it.
 
----
+## 3. Code organization
 
-## 3. Code Organization
-
-### Functions & Methods
+### Functions & methods
 
 - Keep functions short and focused (~50 lines max).
 - Limit parameters to 5 or fewer. If more are needed, evaluate whether the function does too much or group them into a well-named data structure.
 - Use guard clauses for early returns to reduce nesting.
 - Extract complex conditionals into named helper functions.
 
-### Classes & Modules
+### Classes & modules
 
 - Keep classes small and focused on a single responsibility.
 - Favor composition over deep inheritance chains.
 - Prefer interfaces/abstractions to concretions.
 - Organize code logically by domain/feature, not by technical type.
 
-### File Organization
+### File organization
 
 - One primary public type per file (exceptions: tightly coupled small types).
 - Group related functionality together.
@@ -396,8 +388,6 @@ detail behind ⛔ Hard Rule 4; they are not a mandate to refactor existing files
 - The new-code quality gate in each language skill (`scripts/*_quality_gate.py`) enforces the cap on
   new and cap-crossing production files, warns earlier, and leaves test files warn-only.
 
----
-
 ## 4. Naming
 
 - **Be descriptive**: Names should reveal intent without needing comments.
@@ -406,9 +396,7 @@ detail behind ⛔ Hard Rule 4; they are not a mandate to refactor existing files
 - **Follow the language's conventions**: snake_case, PascalCase, camelCase (whatever the ecosystem dictates).
 - **Be consistent**: Match the naming patterns already in the codebase.
 
----
-
-## 5. Error Handling
+## 5. Error handling
 
 - **Use specific exceptions/errors**: Never catch or throw generic exceptions when a specific one exists.
 - **Provide meaningful error messages**: Include context: what failed, what was the input, why it matters.
@@ -417,9 +405,7 @@ detail behind ⛔ Hard Rule 4; they are not a mandate to refactor existing files
 - **Use resource management patterns**: Context managers, try-with-resources, `using`, RAII (whatever the language provides).
 - **When a method returning a collection finds nothing, return empty, not null**: Unless null carries distinct semantic meaning. A failure is never an empty collection (⛔ Hard Rule 10).
 
----
-
-## 6. Code Clarity
+## 6. Code clarity
 
 - **Comments explain "why", not "what"**: The code itself should be readable enough to explain "what."
   The "why" is the why of the *code* (a constraint, an invariant, a non-obvious domain fact), never the
@@ -434,9 +420,7 @@ detail behind ⛔ Hard Rule 4; they are not a mandate to refactor existing files
 - **Keep nesting shallow**: Use early returns and extraction to keep code flat.
 - **Never reference separate documentation from code; explain inline instead**: Code comments, docstrings, READMEs, and summaries must never point at ADRs, design docs, wikis, planning docs, or tickets ("see ADR-012", "as described in the architecture document"). Those artifacts don't ship with the code and rot independently of it. When the reader needs that context, briefly explain the relevant decision or constraint in one or two sentences right there, in place of the pointer. "Right there" means the code that acts on the decision, never the summary of a type that code merely uses (⛔ Hard Rule 9). This applies to every artifact you write: source files, XML docs/docstrings, READMEs, and handoff summaries.
 
----
-
-## 7. Performance Mindset
+## 7. Performance mindset
 
 - **Profile before optimizing**: Never optimize without evidence of a bottleneck.
 - **Choose appropriate data structures**: Sets for membership, maps for lookup, queues for FIFO.
@@ -444,9 +428,7 @@ detail behind ⛔ Hard Rule 4; they are not a mandate to refactor existing files
 - **Prefer parallel fetching over sequential**: When making independent calls (I/O, network), run them concurrently.
 - **Cache expensive computations**: But only when the cost is proven and the cache invalidation strategy is clear.
 
----
-
-## 8. Security Basics
+## 8. Security basics
 
 - **Never trust user input**: Validate and sanitize at system boundaries.
 - **Use parameterized queries**: Never concatenate user input into queries or commands.
@@ -454,8 +436,6 @@ detail behind ⛔ Hard Rule 4; they are not a mandate to refactor existing files
 - **Never log sensitive data**: Passwords, tokens, PII must never appear in logs.
 - **Apply least privilege**: Grant only the permissions needed.
 - **Credentials attach at client configuration**: never as call arguments and never in URLs (⛔ Hard Rule 11).
-
----
 
 ## 9. Version Control Hygiene
 
@@ -482,9 +462,7 @@ detail behind ⛔ Hard Rule 4; they are not a mandate to refactor existing files
   (⛔ Hard Rule 5).
 - **Follow existing commit conventions**: Match the repo's style.
 
----
-
-## 10. Handoff Discipline
+## 10. Handoff discipline
 
 Before delivering work:
 
@@ -533,7 +511,7 @@ Before delivering work:
 1. Read-only inspection goes through the git-ops MCP (`./git-readonly-operations.md`), never shell git.
 2. Git writes follow §9, "Git writes are the user's by default".
 
-## 12. Shell & Tooling Hygiene
+## 12. Shell & tooling hygiene
 
 - **Never rewrite source files through a shell text pipeline** (piping file content through string
   replacement and writing it back). Shell string handling is encoding-lossy: Windows PowerShell 5.1

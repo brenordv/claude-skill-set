@@ -20,7 +20,7 @@ CREATE INDEX ON users (created_at);
 ```sql
 CREATE TABLE orders (
   order_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  user_id BIGINT NOT NULL REFERENCES users(user_id),
+  user_id BIGINT NOT NULL REFERENCES users(user_id) ON DELETE RESTRICT,
   status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','paid','shipped','canceled')),
   total NUMERIC(10,2) NOT NULL CHECK (total > 0),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -55,7 +55,7 @@ ALTER TABLE articles ADD COLUMN search_vector TSVECTOR
 
 CREATE INDEX ON articles USING GIN (search_vector);
 
-SELECT *, ts_rank(search_vector, query) AS rank
+SELECT title, ts_rank(search_vector, query) AS rank
 FROM articles, to_tsquery('english', 'postgresql & performance') query
 WHERE search_vector @@ query
 ORDER BY rank DESC;

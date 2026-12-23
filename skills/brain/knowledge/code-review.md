@@ -1,10 +1,8 @@
-# Code Review Best Practices
+# Code review best practices
 
 These guidelines apply to code review processes regardless of language or project.
 
----
-
-## 1. Review Mindset
+## 1. Review mindset
 
 - **Be constructive**: Frame feedback as opportunities to improve, not criticisms.
 - **Be specific**: Reference exact files, lines, and provide examples.
@@ -14,9 +12,7 @@ These guidelines apply to code review processes regardless of language or projec
 - **Stay objective**: Focus on code quality, not personal preferences.
 - **Remember Lessons learned**: Query the lessons vault (`vault_list` with `project: "lessons"`, topic tags from the diff) for problems already faced and how they were fixed, per `general-remembering-lessons.md`.
 
----
-
-## 2. Review Dimensions
+## 2. Review dimensions
 
 > For concrete, checkable patterns under each dimension below, work through `review-heuristics.md`; it
 > turns these categories into specific things to flag.
@@ -70,9 +66,7 @@ These guidelines apply to code review processes regardless of language or projec
 - Did the diff delete, skip, or loosen an existing test, or move a threshold or filter? Each one
   needs a ground (`review-heuristics.md` §Testing, "Test integrity").
 
----
-
-## 3. Review Outcomes
+## 3. Review outcomes
 
 | Outcome | Criteria |
 |---------|----------|
@@ -85,9 +79,7 @@ its fix is a change to the diff or to the author's records. An Important finding
 or a question for the user starts none: it goes to the handoff, and the review may end at
 CONCERNS (`task-workflows.md` Stage 2). Suggestions are optional.
 
----
-
-## 4. Feedback Structure
+## 4. Feedback structure
 
 ```
 ## Critical (Must Fix)
@@ -100,9 +92,7 @@ CONCERNS (`task-workflows.md` Stage 2). Suggestions are optional.
 1. [Improvement idea]
 ```
 
----
-
-## 5. Anti-Patterns in Reviews
+## 5. Anti-patterns in reviews
 
 - Nitpicking style when a formatter should handle it.
 - Blocking on personal preferences vs. actual issues.

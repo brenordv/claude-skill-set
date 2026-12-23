@@ -1,4 +1,4 @@
-# Security Best Practices
+# Security best practices
 
 These guidelines apply to all security-related skills, covering application security, DevSecOps, and operational security.
 
@@ -144,9 +144,7 @@ precondition, the asset, and the place in the code? Does the attacker hold that 
 without already holding the asset? What are the two ratings, and what do they make it under rule 6?
 If any answer is missing, the finding isn't ready.
 
----
-
-## 1. Core Mindset
+## 1. Core mindset
 
 - **Threat model first**: no finding and no control before the model is stated (⛔ Hard Rules above).
 - **Defense in depth**: layer controls on the paths the threat model names (⛔ Hard Rule 8).
@@ -156,24 +154,22 @@ If any answer is missing, the finding isn't ready.
 - **Assume breach**: design for containment across the model's boundaries. Limit blast radius.
 - **Shift left**: integrate security into development as well as deployment.
 
----
+## 2. Application security
 
-## 2. Application Security
-
-### Input Validation
+### Input validation
 
 - Validate all user input at system boundaries (type, length, format, range).
 - Use allowlists over denylists when possible.
 - Never trust client-side validation alone; always validate server-side.
 
-### Injection Prevention
+### Injection prevention
 
 - **SQL Injection**: Parameterized queries, prepared statements. Never string concatenation.
 - **Command Injection**: Avoid shell execution with user input. Use safe APIs.
 - **XSS**: Escape output by context (HTML, JS, URL). Use framework auto-escaping.
 - **SSRF**: Validate and allowlist outbound URLs.
 
-### Authentication & Authorization
+### Authentication & authorization
 
 - Use established frameworks/libraries; never roll your own crypto.
 - Store passwords with strong hashing (bcrypt, argon2, scrypt).
@@ -181,7 +177,7 @@ If any answer is missing, the finding isn't ready.
 - Implement RBAC or ABAC at the application layer.
 - Enforce MFA for sensitive operations.
 
-### Secrets Management
+### Secrets management
 
 - Never hardcode secrets in source code.
 - Use environment variables, vaults (HashiCorp Vault, Azure Key Vault, AWS Secrets Manager).
@@ -204,31 +200,27 @@ If any answer is missing, the finding isn't ready.
   or master key. A credential shipped in browser or native-client code is not a secret (same page:
   "don't distribute shared secrets in a public app").
 
----
+## 3. Secure development lifecycle
 
-## 3. Secure Development Lifecycle
-
-### Static Analysis (SAST)
+### Static analysis (SAST)
 
 - Integrate SAST tools into CI/CD (Semgrep, SonarQube, Bandit, Roslyn analyzers).
 - Fix in-model findings rated blocking before merge (⛔ Hard Rule 6); a scanner's severity is input
   to the rating.
 - Map findings to CWE for consistent categorization.
 
-### Dependency Scanning
+### Dependency scanning
 
 - Scan dependencies for known vulnerabilities (Dependabot, Snyk, OWASP Dependency-Check).
 - Generate SBOM (Software Bill of Materials) for supply chain visibility.
 - Pin dependency versions; review updates before applying.
 
-### Code Review
+### Code review
 
 - Review security-sensitive code changes with extra scrutiny.
 - Check for: hardcoded secrets, injection vectors, broken auth, excessive permissions.
 
----
-
-## 4. Infrastructure Security
+## 4. Infrastructure security
 
 - Encrypt data at rest and in transit (TLS 1.2+).
 - Network segmentation: isolate workloads, use private endpoints.
@@ -236,9 +228,7 @@ If any answer is missing, the finding isn't ready.
 - Rate limiting and throttling on public endpoints.
 - WAF (Web Application Firewall) for public-facing services.
 
----
-
-## 5. Monitoring & Incident Response
+## 5. Monitoring & incident response
 
 - Log security-relevant events (auth failures, permission denials, anomalies).
 - Never log sensitive data (passwords, tokens, PII).
@@ -246,18 +236,14 @@ If any answer is missing, the finding isn't ready.
 - Have an incident response plan: roles, communication, containment, recovery.
 - Conduct post-incident reviews to improve defenses.
 
----
-
-## 6. Compliance Awareness
+## 6. Compliance awareness
 
 - Understand which regulations apply (GDPR, HIPAA, SOC2, PCI-DSS, ISO 27001).
 - Data classification: know what data you handle and its sensitivity level.
 - Data minimization: collect only what's needed, retain only as long as required.
 - Document security decisions and controls for audit readiness.
 
----
-
-## 7. Threat Modeling
+## 7. Threat modeling
 
 The ⛔ Hard Rules at the top of this file are the binding part. The method behind them is the four
 questions of the [Threat Modeling Manifesto](https://www.threatmodelingmanifesto.org/):

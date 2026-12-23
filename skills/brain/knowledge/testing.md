@@ -1,4 +1,4 @@
-# Testing Best Practices
+# Testing best practices
 
 These guidelines apply to all coding and game development skills regardless of language or framework. They define the quality bar for test code. Read this file before adding or changing any test, whatever the size of the task, together with the routed language skill's `testing-guidelines.md`.
 
@@ -88,9 +88,7 @@ user's, or the plan's traced to the ask) or evidence you can point at, the code 
 writing "tests pass", ask "same command as the baseline, and is every changed test in the
 ledger?"
 
----
-
-## 1. Testing Philosophy
+## 1. Testing philosophy
 
 - **Tests are first-class code**: Maintain them with the same standards as production code.
 - **Test behavior, not implementation**: Tests should verify *what* the code does, not *how* it does it internally.
@@ -99,9 +97,7 @@ ledger?"
 - **Tests serve the intended behavior, not the reverse**: When a change deliberately alters behavior, the tests that asserted the old behavior are stale. Update them, or delete the ones whose behavior is gone; never revert the change or weaken the code to keep an obsolete test green. A test is not a veto over an intentional change (see `general-problem-solving.md` §3).
 - **And the code doesn't get a veto over the tests**: "Stale" is a diagnosis with a ground, a quoted sentence that changed the behavior, never a label for a test that is in the way. A red test with no ground for one of the other dispositions means the code is wrong (⛔ Hard Rules 2 and 3).
 
----
-
-## 2. Test Structure: Arrange-Act-Assert (AAA)
+## 2. Test structure: Arrange-Act-Assert (AAA)
 
 Every test follows three phases:
 
@@ -122,31 +118,27 @@ Every test follows three phases:
 
 Keep each section clearly separated. One logical assertion per test (multiple `assert` calls for the same logical verification are fine).
 
----
+## 3. What to test
 
-## 3. What to Test
-
-### Always Test
+### Always test
 
 - **Happy path**: The normal, expected behavior.
 - **Error conditions**: What happens when things go wrong (invalid input, failures). Every failure arm the change adds is driven by its own test (⛔ Hard Rule 1).
 - **Boundary values**: Edge cases at the limits (empty collections, zero, max values, off-by-one).
 
-### Test Judiciously
+### Test judiciously
 
 - **Edge cases within reason**: Don't test extreme scenarios unless explicitly needed.
 - **Integration points**: Where your code talks to external systems.
 - **Complex business logic**: Where bugs would have the highest impact.
 
-### Don't Test
+### Don't test
 
 - **Framework/library internals**: Trust that they work.
 - **Simple getters/setters**: Unless they contain logic.
 - **Private methods directly**: Test them through their public interface.
 
----
-
-## 4. Test Quality
+## 4. Test quality
 
 ### Independence
 
@@ -183,9 +175,7 @@ Keep each section clearly separated. One logical assertion per test (multiple `a
 - Isolate slow tests (I/O, network) into integration test suites.
 - Fast feedback loop enables running tests frequently.
 
----
-
-## 5. Test Naming
+## 5. Test naming
 
 Tests should be named to clearly communicate:
 - What is being tested (method/behavior)
@@ -200,18 +190,14 @@ Good patterns:
 Bad patterns:
 - `test1`, `testMethod`, `testItWorks`
 
----
-
-## 6. Mocking & Test Doubles
+## 6. Mocking & test doubles
 
 - **Mock external dependencies**: Database, HTTP, file system, third-party APIs.
 - **Don't mock what you own**: Prefer testing through the real implementation for internal code.
 - **Minimal mocking**: Only mock what's necessary for the test. Over-mocking makes tests brittle.
 - **Verify interactions sparingly**: Prefer verifying outputs over verifying that specific methods were called.
 
----
-
-## 7. Test Coverage
+## 7. Test coverage
 
 - **Aim for meaningful coverage**: 80%+ for critical business logic paths.
 - **Coverage is a guide, not a goal**: 100% coverage with bad tests is worse than 80% with good tests.
@@ -219,27 +205,21 @@ Bad patterns:
 - **Don't test purely for coverage numbers**: Every test should verify meaningful behavior.
 - **A threshold, exclusion, or gate flag changed to pass is a weakening move**: it goes in the ledger with its ground like any other (⛔ Hard Rule 3).
 
----
-
-## 8. Parametrized / Data-Driven Tests
+## 8. Parametrized / data-driven tests
 
 When multiple test cases share the same logic but differ in input/output:
 - Use parametrized tests (pytest.mark.parametrize, [Theory], test.each, etc.).
 - Group related test data logically.
 - Avoid creating nearly-identical tests that differ only in data.
 
----
-
-## 9. Test Organization
+## 9. Test organization
 
 - **Mirror production structure**: Test files map to source files.
 - **Separate test helpers**: Fixtures, factories, and builders in dedicated locations.
 - **Group by behavior**: Tests for the same feature/method grouped in the same describe/class.
 - **Run frequently**: Integrate into development workflow and CI/CD.
 
----
-
-## 10. Integration & E2E Tests
+## 10. Integration & E2E tests
 
 - **Integration tests** verify components work together (database queries, API calls).
 - **E2E tests** verify critical user journeys through the full stack.
@@ -247,9 +227,7 @@ When multiple test cases share the same logic but differ in input/output:
 - **Stable selectors**: follow the test framework's official locator guidance, which the framework skill names. Where it has none, use semantic locators (role, label) over implementation details (CSS class, DOM structure).
 - **Test the happy path and critical error paths**: Don't E2E-test every edge case.
 
----
-
-## 11. Anti-Patterns
+## 11. Anti-patterns
 
 | Anti-Pattern | Problem | Better Approach |
 |---|---|---|

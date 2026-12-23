@@ -429,7 +429,7 @@ stat memory:         Memory allocation overview
 
 ```
 Launch with: -trace=cpu,gpu,frame,memory
-Open: UnrealInsights.exe → load .utrace file
+Open: Unreal Insights → load .utrace file
 ```
 
 ### Common Optimization Techniques

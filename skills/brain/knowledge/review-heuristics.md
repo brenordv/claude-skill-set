@@ -1,12 +1,10 @@
-# Review Heuristics
+# Review heuristics
 
 Concrete, checkable patterns to look for when reviewing or writing code. These sit under the dimensions in
 `code-review.md` §2 and give them teeth. Language-agnostic unless noted; the C# examples illustrate a
 general principle. Distilled from real review findings.
 
----
-
-## Infrastructure & Configuration
+## Infrastructure & configuration
 
 - **Verify external resource names against the target system.** When a script or config references a
   secret, key vault entry, connection string, or env var by name, confirm the exact name exists. Similar
@@ -71,7 +69,7 @@ general principle. Distilled from real review findings.
   concept, `- **Label:** text` bullet lists, and over-formatting in new docs get flagged as Suggestions,
   not demands.
 
-## API Design & HTTP Semantics
+## API design & HTTP semantics
 
 - **Use semantically correct status codes.** `408`/`504` for timeouts (client vs upstream), `502` when an
   upstream API errored, `204` for success-with-no-content. Returning `200` for an empty result or `500`
@@ -85,7 +83,7 @@ general principle. Distilled from real review findings.
   reward already used for {IndividualClientId}"` names the condition. And if a structured parameter is
   always the same value (it sits inside an `if` that already pins it), drop it or inline the literal.
 
-## Frontend & Motion
+## Frontend & motion
 
 - **Animating layout-triggering properties is a finding.** A transition or animation on
   `top`/`left`/`width`/`height`/`margin`/`padding`, or a continuous animation of `filter` or

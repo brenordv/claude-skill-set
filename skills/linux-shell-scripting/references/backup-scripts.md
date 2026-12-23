@@ -3,6 +3,7 @@
 ## Basic Directory Backup
 ```bash
 #!/bin/bash
+set -euo pipefail
 backup_dir="/path/to/backup"
 source_dir="/path/to/source"
 
@@ -14,6 +15,7 @@ echo "Backup completed: backup_$(date +%Y%m%d_%H%M%S).tar.gz"
 ## Remote Server Backup
 ```bash
 #!/bin/bash
+set -euo pipefail
 source_dir="/path/to/source"
 remote_server="user@remoteserver:/path/to/backup"
 
@@ -25,6 +27,7 @@ echo "Files backed up to remote server."
 ## Backup Rotation Script
 ```bash
 #!/bin/bash
+set -euo pipefail
 backup_dir="/path/to/backups"
 max_backups=5
 
@@ -40,13 +43,14 @@ echo "Backup rotation completed."
 ## Database Backup Script
 ```bash
 #!/bin/bash
+set -euo pipefail
 database_name="your_database"
 db_user="username"
-db_pass="password"
 output_file="database_backup_$(date +%Y%m%d).sql"
 
-# Perform database backup using mysqldump
-mysqldump -u "$db_user" -p"$db_pass" "$database_name" > "$output_file"
+# Perform database backup using mysqldump.
+# mysqldump reads the password from the [client] or [mysqldump] group of ~/.my.cnf (chmod 600).
+mysqldump -u "$db_user" "$database_name" > "$output_file"
 gzip "$output_file"
 echo "Database backup created: $output_file.gz"
 ```

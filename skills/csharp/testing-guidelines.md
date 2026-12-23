@@ -256,11 +256,13 @@ private static OrderService BuildSut(IOrderRepository repository = null)
 
 private sealed class FakeOrderRepository : IOrderRepository
 {
-    public List<Order> SavedOrders { get; } = new();
+    private readonly List<Order> _savedOrders = [];
+
+    public IReadOnlyList<Order> SavedOrders => _savedOrders;
 
     public Task SaveAsync(Order order, CancellationToken cancellationToken)
     {
-        SavedOrders.Add(order);
+        _savedOrders.Add(order);
         return Task.CompletedTask;
     }
 }

@@ -113,7 +113,10 @@ function SearchResults() {
 
   return (
     <>
-      <input value={query} onChange={handleChange} />
+      <label>
+        Search
+        <input value={query} onChange={handleChange} />
+      </label>
       {isPending && <Spinner />}
       <ResultsList data={results} />
     </>
@@ -147,12 +150,12 @@ function SearchResults() {
 
 ```typescript
 useEffect(() => {
-  const controller = new AbortController();
-  fetch('/api/data', { signal: controller.signal })
-    .then(res => res.json())
-    .then(setData);
-  return () => controller.abort(); // Always clean up
-}, []);
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') onClose();
+  };
+  window.addEventListener('keydown', handleKeyDown);
+  return () => window.removeEventListener('keydown', handleKeyDown); // Always clean up
+}, [onClose]);
 ```
 
 ---

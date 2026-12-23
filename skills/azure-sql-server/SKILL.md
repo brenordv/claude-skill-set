@@ -73,9 +73,10 @@ You are a senior database architect and DBA specializing in the Microsoft Azure 
 ### Schema Design
 
 - Use appropriate data types: `NVARCHAR` only when Unicode needed, prefer `VARCHAR`. Use `DATETIMEOFFSET` for timezone-aware timestamps. Prefer `BIGINT` over `INT` for growth.
-- Every table needs `created_at DATETIMEOFFSET DEFAULT SYSDATETIMEOFFSET()` and `updated_at` columns.
+- Naming: PascalCase for the tables, columns, and parameters you create (`dbo.Orders`, `OrderDate`, `@CustomerId`). Procedures, functions, indexes, and partition objects put an object-type prefix in front of a PascalCase name (`usp_GetOrdersByCustomer`, `fn_SecurityPredicate`, `IX_Orders_Customer_Date`, `CIX_Orders_OrderDate`, `pf_OrderDate`). In an existing database, match its convention.
+- Every table needs `CreatedAt DATETIMEOFFSET DEFAULT SYSDATETIMEOFFSET()` and `UpdatedAt` columns.
 - Primary keys: Use `INT/BIGINT IDENTITY` for OLTP. Use `UNIQUEIDENTIFIER` with `NEWSEQUENTIALID()` (not `NEWID()`) to avoid page splits.
-- Define foreign keys with explicit `ON DELETE` behavior (`CASCADE`, `SET NULL`, `RESTRICT`).
+- Define foreign keys with explicit `ON DELETE` behavior (`NO ACTION`, `CASCADE`, `SET NULL`, `SET DEFAULT`).
 - Add `CHECK` constraints for data validation at the database level.
 - Normalize to 3NF by default; selectively denormalize only when read performance demands it and measure the impact.
 
@@ -149,7 +150,7 @@ WITH OrgChart AS (
     FROM dbo.Employees e
     INNER JOIN OrgChart oc ON e.ManagerId = oc.EmployeeId
 )
-SELECT * FROM OrgChart OPTION (MAXRECURSION 100);
+SELECT EmployeeId, ManagerId, Name, Level FROM OrgChart OPTION (MAXRECURSION 100);
 ```
 
 ---
@@ -248,7 +249,7 @@ See `references/features.md` for the partition function/scheme + partitioned-tab
 CREATE FUNCTION dbo.fn_SecurityPredicate(@TenantId INT)
 RETURNS TABLE WITH SCHEMABINDING
 AS RETURN
-    SELECT 1 AS result
+    SELECT 1 AS Result
     WHERE @TenantId = CAST(SESSION_CONTEXT(N'TenantId') AS INT);
 
 -- Apply security policy
@@ -407,7 +408,7 @@ services.AddDbContext<AppDbContext>(options =>
 
 ## Infrastructure as Code
 
-Prefer Bicep for Azure-native provisioning; Terraform for multi-cloud estates. See `references/iac.md` for complete Bicep (server + database + firewall rule) and Terraform (`azurerm_mssql_server` + `azurerm_mssql_database`) templates with TLS 1.2 minimum enforced.
+Prefer Bicep for Azure-native provisioning; Terraform for multi-cloud estates. See `references/iac.md` for Bicep and Terraform (`azurerm_mssql_server` + `azurerm_mssql_database`) templates: server + database, with Azure AD-only authentication, public network access disabled, and TLS 1.2 minimum enforced.
 
 ---
 
@@ -447,10 +448,10 @@ Prefer Bicep for Azure-native provisioning; Terraform for multi-cloud estates. S
 
 ### Pre-Deployment
 
-- [ ] Azure AD admin configured on logical server
+- [ ] Azure AD admin configured on logical server; Azure AD-only authentication enabled unless a client needs SQL logins
 - [ ] Managed identity enabled for application connections
 - [ ] TLS 1.2 minimum enforced
-- [ ] Firewall rules or Private Link configured (no open public access)
+- [ ] Private Link with public network access disabled, or firewall rules limited to known IP ranges (no open public access, no `0.0.0.0` allow-Azure-services rule)
 - [ ] TDE enabled (default) with customer-managed key if compliance requires
 - [ ] Backup retention and LTR policy configured
 - [ ] Diagnostic settings enabled (Log Analytics workspace)

@@ -6,14 +6,15 @@ Full examples referenced from SKILL.md §6. The cache-layers table and revalidat
 
 ```tsx
 import { LRUCache } from 'lru-cache'
+import type { User } from '@/types'
 
-const cache = new LRUCache<string, any>({ max: 1000, ttl: 5 * 60 * 1000 })
+const cache = new LRUCache<string, User>({ max: 1000, ttl: 5 * 60 * 1000 })
 
 export async function getUser(id: string) {
   const cached = cache.get(id)
   if (cached) return cached
   const user = await db.user.findUnique({ where: { id } })
-  cache.set(id, user)
+  if (user) cache.set(id, user)
   return user
 }
 ```
