@@ -32,7 +32,7 @@ COSMOS_KEY=<account-key>
 
 **Always prefer DefaultAzureCredential / Entra ID over keys in production.** Keys are acceptable only for local emulator development.
 
-Per-language client setup (production AAD/RBAC, async, emulator): see `references/python.md`, `references/java.md`, `references/typescript.md`, `references/rust.md`.
+Per-language client setup (production Entra ID/RBAC, async, emulator): see `references/python.md`, `references/java.md`, `references/typescript.md`, `references/rust.md`.
 
 ## Resource Hierarchy
 
@@ -362,7 +362,7 @@ actually found).
 
 | Mode | Description |
 |------|-------------|
-| Periodic | Automatic backups at configured intervals (default: 4hrs, 8 copies) |
+| Periodic | Automatic backups at configured intervals (default: every 4 hours, latest 2 copies kept) |
 | Continuous | Point-in-time restore to any second within retention period (7 or 30 days) |
 
 Use continuous backup for production workloads requiring granular recovery.

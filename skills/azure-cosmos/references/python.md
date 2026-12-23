@@ -14,7 +14,7 @@ pip install azure-cosmos azure-identity
 from azure.cosmos import CosmosClient
 from azure.identity import DefaultAzureCredential
 
-# Production (AAD/RBAC)
+# Production (Entra ID/RBAC)
 client = CosmosClient(url=os.environ["COSMOS_ENDPOINT"], credential=DefaultAzureCredential())
 
 # Emulator (local dev only)

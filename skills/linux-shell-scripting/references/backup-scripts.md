@@ -6,10 +6,11 @@
 set -euo pipefail
 backup_dir="/path/to/backup"
 source_dir="/path/to/source"
+backup_file="backup_$(date +%Y%m%d_%H%M%S).tar.gz"
 
 # Create a timestamped backup of the source directory
-tar -czf "$backup_dir/backup_$(date +%Y%m%d_%H%M%S).tar.gz" "$source_dir"
-echo "Backup completed: backup_$(date +%Y%m%d_%H%M%S).tar.gz"
+tar -czf "$backup_dir/$backup_file" "$source_dir"
+echo "Backup completed: $backup_file"
 ```
 
 ## Remote Server Backup

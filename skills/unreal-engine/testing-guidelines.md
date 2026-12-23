@@ -110,7 +110,7 @@ bool FPathfindingTest::RunTest(const FString& Parameters)
 }
 ```
 
-## Blueprint Testing via Automation Specs
+## Blueprint Testing via an Automation Test
 
 ```cpp
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBlueprintFunctionTest,
