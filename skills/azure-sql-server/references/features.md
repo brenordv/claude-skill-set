@@ -12,12 +12,14 @@ AS RANGE RIGHT FOR VALUES ('2024-01-01', '2025-01-01', '2026-01-01');
 CREATE PARTITION SCHEME ps_OrderDate
 AS PARTITION pf_OrderDate ALL TO ([PRIMARY]);
 
--- Create partitioned table
+-- Create partitioned table. A unique index partitioned with the table carries the partitioning
+-- column in its key, so this key is unique on the pair, not on OrderId alone.
 CREATE TABLE dbo.SalesOrder (
-    OrderId BIGINT IDENTITY PRIMARY KEY NONCLUSTERED,
+    OrderId BIGINT IDENTITY NOT NULL,
     OrderDate DATETIMEOFFSET NOT NULL,
     CustomerId INT NOT NULL,
-    TotalAmount DECIMAL(12,2) NOT NULL
+    TotalAmount DECIMAL(12,2) NOT NULL,
+    CONSTRAINT PK_SalesOrder PRIMARY KEY NONCLUSTERED (OrderId, OrderDate)
 ) ON ps_OrderDate(OrderDate);
 
 -- Clustered index on partition key for partition elimination

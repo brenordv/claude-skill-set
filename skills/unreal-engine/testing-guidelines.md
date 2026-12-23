@@ -81,7 +81,11 @@ public:
         Super::StartTest();
 
         APlayerCharacter* Player = GetWorld()->SpawnActor<APlayerCharacter>();
-        AssertIsValid(Player, TEXT("Player should spawn"), this);
+        if (!AssertIsValid(Player, TEXT("Player should spawn"), this))
+        {
+            FinishTest(EFunctionalTestResult::Failed, TEXT("Player did not spawn"));
+            return;
+        }
         AssertTrue(Player->IsAlive(), TEXT("Player should be alive"), this);
 
         FinishTest(EFunctionalTestResult::Succeeded, TEXT("Player spawn test passed"));
