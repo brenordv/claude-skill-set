@@ -5,28 +5,21 @@
   names every member and ends in a discard arm that throws. The exception carries the value.
   The discard arm is only for a value that no member names.
 - The rule no longer tells the agent to add `<NoWarn>$(NoWarn);8524</NoWarn>`. The rule now
-  bans each way to silence CS8524 or IDE0072: `NoWarn`, `#pragma warning disable`,
-  `[SuppressMessage]`, and a changed severity. The suppression ground in §18 step 2 is gone.
-- The canonical `skills/csharp/.editorconfig` makes two diagnostics errors. CS8524 rejects a
-  switch expression that names every enum member and has no arm for the other values. IDE0072
-  rejects a switch expression that misses a member, with or without a discard arm.
+  bans each way to silence CS8524: `NoWarn`, `#pragma warning disable`, `[SuppressMessage]`,
+  and a changed severity. The suppression ground in §18 step 2 is gone.
+- The canonical `skills/csharp/.editorconfig` makes CS8524 an error. CS8524 rejects a switch
+  expression that names every enum member and has no arm for the other values.
 - The old shape had no discard arm. With CS8524 as an error, the old shape does not build.
 - The compiler does not report a missed member behind a discard arm, because CS8509 never
-  fires there. IDE0072 reports the missed member. `dotnet format --verify-no-changes` reports
-  IDE0072 in every project, and that check is the gate. The build reports it only where the
-  project sets `EnforceCodeStyleInBuild`. The rule does not ask for that property.
-- IDE0072 checks only a switch whose input is the enum value. It does not check a tuple or a
-  property pattern. The rule permits that switch. The agent compares its arms with the enum
-  and names the switch in the handoff as compile-unchecked.
-- `dotnet format` fills a missing arm with `=> throw new NotImplementedException()`, in every
-  file of the project. In a switch that the agent wrote, the agent replaces that arm with the
-  handling of the member. In a switch that the change did not write, the agent reverts the
-  edit and names the file in the handoff. §18 step 2 has the search for those arms.
-- The two diagnostics fire on every enum switch expression in a project, and not only on a
-  state enum. A finding in code that the change does not touch stays and goes in the handoff.
-  For a few members of an enum that is not a state, the rule gives `is` or an if chain.
+  fires there. The missed member reaches the discard arm and throws at run time. The agent
+  compares each state switch with its enum before handoff.
+- The canonical `.editorconfig` sets IDE0072 to `suggestion`. IDE0072 shows a missed member
+  in the editor and fails no check. As a warning or an error, it fails the format check on a
+  switch over a non-state enum whose discard arm returns a value.
+- CS8524 fires on every enum switch expression in a project, and not only on a state enum.
+  A finding in code that the change does not touch stays and goes in the handoff.
 - An existing `NoWarn` entry for 8524 stops the CS8524 error. A project can also have an old
-  copy of the `.editorconfig` without the two lines. The agent names each case in the
+  copy of the `.editorconfig` without the CS8524 line. The agent names each case in the
   handoff, and the owner of the project makes the change.
 - The delegate sample in the rule now uses a typed `Action` local. The `var` form did not
   compile (CS8506).

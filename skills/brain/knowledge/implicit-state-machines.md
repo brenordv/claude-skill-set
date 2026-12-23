@@ -202,17 +202,17 @@ from the top and stop at the first rung that does it.
    - Python: a `match` or if-chain whose last branch calls `typing.assert_never` (3.11+), checked
      by the project's type checker.
    - C#: a switch expression that names every member and ends in a discard arm that throws on
-     a value no member names. The csharp skill's `.editorconfig` makes two
-     diagnostics errors. CS8524 ("involving an unnamed enum value") rejects a switch that names
-     every member and has no such arm. IDE0072 rejects one that misses a member ("When an enum
-     switch expression is missing cases for one or more enum members"), but only when the
-     input of the switch is the enum value. A switch on a tuple or a property pattern gets no
-     check, so the author compares its arms with the enum. A discard arm
-     matches every value, so CS8509 ("does not handle all possible values") never fires behind
-     one, and IDE0072 is what reports the next member. Microsoft Learn's switch-expression page
-     gives the discard arm as the way "to guarantee that a `switch` expression handles all
-     possible input values". Neither diagnostic is ever silenced (csharp Hard Rule 19). Neither
-     checks a switch statement, so the state dispatch has to be a switch expression.
+     a value no member names. The csharp skill's `.editorconfig` makes CS8524
+     ("involving an unnamed enum value") an error. It rejects a switch that names every member
+     and has no such arm. A discard arm matches every value, so CS8509 ("does not handle all
+     possible values") never fires behind one. No build check reports a member that the switch
+     misses: the author compares the arms with the enum, and the discard arm throws on that
+     member at run time. IDE0072 ("When an enum switch expression is missing cases for one or
+     more enum members") shows the missed member in the editor, as a suggestion. Microsoft
+     Learn's switch-expression page gives the discard arm as the way "to guarantee that a
+     `switch` expression handles all possible input values". CS8524 is never silenced (csharp
+     Hard Rule 19). It does not check a switch statement, so the state dispatch has to be a
+     switch expression.
 3. Representation changes, as Suggestions, and in review mode only on code the change touches:
    - collapse exclusive flags into one status value and derive the booleans from it (Nystrom,
      Dodds);
