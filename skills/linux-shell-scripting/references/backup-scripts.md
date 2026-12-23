@@ -9,7 +9,7 @@ source_dir="/path/to/source"
 backup_file="backup_$(date +%Y%m%d_%H%M%S).tar.gz"
 
 # Create a timestamped backup of the source directory
-tar -czf "$backup_dir/$backup_file" "$source_dir"
+tar -czf "$backup_dir/$backup_file" -- "$source_dir"
 echo "Backup completed: $backup_file"
 ```
 

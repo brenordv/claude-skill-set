@@ -27,7 +27,7 @@ These guidelines apply to infrastructure, scripting, monitoring, and operational
 - Define Service Level Indicators (measurable signals of user experience).
 - Set Service Level Objectives (targets for those indicators).
 - Alert on SLO burn rate, not individual errors.
-- Maintain error budgets; invest in reliability only when budgets are depleted.
+- Maintain error budgets, and let the budget decide when reliability work comes before features. Rate every reliability or observability problem found as critical when it takes the system outside the project's expectations (`project-expectations.md`) or will exhaust the error budget before a follow-up could land, and as a follow-up otherwise. A critical problem is fixed in the current work, or the handoff says plainly that it is open and why. Follow-ups are listed for later and never block. The rating never replaces a security rating (`security.md`), a code review's scale (`code-review.md`), or a failing test or verify gate.
 
 ### Alerting principles
 

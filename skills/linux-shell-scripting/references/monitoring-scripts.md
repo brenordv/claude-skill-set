@@ -15,7 +15,10 @@ sleep 1
 read -r _ user nice system idle iowait irq softirq steal _ < /proc/stat
 busy_2=$((user + nice + system + irq + softirq + steal))
 total_2=$((busy_2 + idle + iowait))
-cpu_usage=$((100 * (busy_2 - busy_1) / (total_2 - total_1)))
+cpu_usage=0
+if [ "$total_2" -gt "$total_1" ]; then
+    cpu_usage=$((100 * (busy_2 - busy_1) / (total_2 - total_1)))
+fi
 
 if [ "$cpu_usage" -gt "$threshold" ]; then
     echo "ALERT: High CPU usage detected: $cpu_usage%"

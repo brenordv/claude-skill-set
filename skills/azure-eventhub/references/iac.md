@@ -19,6 +19,15 @@ resource eventHub 'Microsoft.EventHub/namespaces/eventhubs@2024-01-01' = {
 
 ## Terraform
 ```hcl
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "rg" {
+  name     = "myResourceGroup"
+  location = "West Europe"
+}
+
 resource "azurerm_eventhub_namespace" "eh" {
   name                = "myNamespace"
   location            = azurerm_resource_group.rg.location
