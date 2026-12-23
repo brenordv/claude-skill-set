@@ -1,5 +1,31 @@
 # Changelog
 
+## v35
+- Headings in the files v24 and v32 left are in sentence case: 354 headings in 65 reference files,
+  testing guides, and security knowledge files. Product names, acronyms, and code identifiers keep
+  their capitals. The `visual-design` references and the `startup-founder` knowledge files already
+  matched.
+- The report templates the agent copies follow the same rule: `# Branch review`,
+  `## Critical issues (must fix)`, `# Delivery lead review`, the game design document and ADR
+  skeletons, and the feedback skeleton in `brain/knowledge/code-review.md`. Notes written before
+  this keep their old titles.
+- `csharp/style-guidelines.md` loses its nine thematic breaks.
+- Six knowledge files (`git-readonly-operations`, `os-doctor-operations`, `task-workflows`,
+  `text-edit-operations`, `text-search-operations`, `vault-operations`) no longer skip from a
+  level-1 heading to level 3: 35 headings move up one level.
+- `coding-general.md` section 9, "Version Control Hygiene", is now "Version control hygiene". The
+  `block-vcs-writes` deny message and `hooks/README.md` name it that way. An installed copy of
+  `block-vcs-writes` keeps the old wording until the hook is reinstalled; what it blocks is the
+  same. The `.ps1` hook was not run before the pull request.
+- Reference pointers that quote a renamed heading follow it, in `angular`, `godot`, `unity`,
+  `unreal-engine`, and `csharp`.
+- Left as written: markdown inside Python strings in the security playbooks; the script tables in
+  `linux-shell-scripting/SKILL.md` and three label bullets in `azure-cosmos/SKILL.md`, which still
+  show the old capitals; the C4 level names; and a few product terms whose vendor pages disagree.
+- Sources, opened 2026-12-19 for the product terms: pages on angular.dev, nextjs.org, react.dev,
+  learn.microsoft.com, postgresql.org, neon.com, docs.unity3d.com, dev.epicgames.com, c4model.com,
+  owasp.org, sqlmap.org, and wireshark.org.
+
 ## v34
 - Fixes for items reported after v30, v31, and v32. The restyle of reference files and testing
   guides and the vendor-fact corrections are not in this layer.

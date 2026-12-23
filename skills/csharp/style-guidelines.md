@@ -1,8 +1,6 @@
-# C# Style Guidelines
+# C# style guidelines
 
-These rules reflect the `.editorconfig` and formatting conventions for C# projects. Follow them strictly. When they conflict with other guidance, §9 (Precedence Order) decides: the Hard Rules in `SKILL.md`, repository conventions with the `.editorconfig`, and local file patterns rank above this guide, and this guide ranks above skill-level guidance.
-
----
+These rules reflect the `.editorconfig` and formatting conventions for C# projects. Follow them strictly. When they conflict with other guidance, §9 (Precedence order) decides: the Hard Rules in `SKILL.md`, repository conventions with the `.editorconfig`, and local file patterns rank above this guide, and this guide ranks above skill-level guidance.
 
 ## 1. Formatting
 
@@ -21,23 +19,17 @@ These rules reflect the `.editorconfig` and formatting conventions for C# projec
 - When the constructor only assigns arguments to private fields, use the Primary Constructor.
 - Organize code to improve readability and reduce nesting.
 
----
-
-## 2. LINQ Usage
+## 2. LINQ usage
 
 - LINQ Query syntax is **forbidden**. Only LINQ Methods are allowed (`Where`, `Select`, `GroupBy`, etc.).
 - This reduces complexity and improves readability.
 
----
-
-## 3. Object Initialization
+## 3. Object initialization
 
 - Whenever possible, use collection initialization instead of `new {}` statements.
 - When instantiating an object and setting properties right after, use object initializer: do it all at once.
 
----
-
-## 4. Immutability, Types & Magic Values
+## 4. Immutability, types & magic values
 
 - When creating a class that will only hold data, prefer `record` over `class`.
 - **Default every property to `init`** (or get-only/`readonly`). Reach for `set` only when post-construction mutation is a genuine requirement of the flow; mutable-by-default is a defect, not a style choice (Hard Rule 4). This binds new properties only: in a class full of `set` properties, add yours with `init` and leave the existing ones untouched (Hard Rule 12: no scope creep).
@@ -67,9 +59,7 @@ These rules reflect the `.editorconfig` and formatting conventions for C# projec
   }
   ```
 
----
-
-## 5. Naming Conventions
+## 5. Naming conventions
 
 | Element | Convention | Example |
 |---------|-----------|---------|
@@ -86,7 +76,7 @@ These rules reflect the `.editorconfig` and formatting conventions for C# projec
 | Async methods | Suffix with `Async` | `GetUserAsync` |
 | Constants | PascalCase | `MaxRetryCount` |
 
-### Naming Rules
+### Naming rules
 
 - Avoid consecutive underscores in identifiers.
 - Avoid obscure abbreviations; prefer clear, descriptive names.
@@ -95,9 +85,7 @@ These rules reflect the `.editorconfig` and formatting conventions for C# projec
 - Respect naming conventions from `.editorconfig` and existing code.
 - Always prefer `var` over explicit types. The type is already visible from the right-hand side or IDE tooling. This is Hard Rule 13 and covers delegate-typed locals: `var act = () => sut.DoAsync(...)`, never `Func<Task> act = ...`, even in a repo that spells types out.
 
----
-
-## 6. Code Organization
+## 6. Code organization
 
 - Classes holding extension methods live inside an `Extensions` folder.
 - Code projects live under `src/`, test projects under `tests/`.
@@ -105,9 +93,7 @@ These rules reflect the `.editorconfig` and formatting conventions for C# projec
 - Declare fields and properties before methods, so the class's data is visible before its behavior.
 - Organize code to improve readability and reduce nesting.
 
----
-
-## 7. Nullable Handling
+## 7. Nullable handling
 
 - When dealing with nullable types, prefer safe guarding and asserting you have all you need early, instead of multiple null-coalescing checks during execution.
 - **Check strings with `string.IsNullOrWhiteSpace`, never `string.IsNullOrEmpty`** (Hard Rule 8). A whitespace-only string is almost never a meaningful value; `IsNullOrEmpty` lets `"   "` slip through as valid. Use `IsNullOrEmpty` only when whitespace-only is explicitly documented as valid for that field.
@@ -116,9 +102,7 @@ These rules reflect the `.editorconfig` and formatting conventions for C# projec
 - Don't use `?.` on a value the surrounding control flow already guarantees non-null (e.g. inside `if (error != null)`). It implies a null case that can't happen. Use direct member access.
 - Since nullable reference types are disabled project-wide, don't annotate reference types with `?` (e.g. `string?`); a reference type is already nullable, so it's just noise. The canonical `.editorconfig` enforces this as a build error (`dotnet_diagnostic.CS8632.severity = error`): a stray `?` annotation fails the build instead of slipping through.
 
----
-
-## 8. Modern Syntax & Qualifications
+## 8. Modern syntax & qualifications
 
 - Use pattern matching combinators (`is`, `and`, `or`, `not`) over boolean operators when checking a single variable against multiple values or ranges:
   ```csharp
@@ -152,9 +136,7 @@ These rules reflect the `.editorconfig` and formatting conventions for C# projec
   lambda has a natural delegate type, so `var act = () => ...` compiles and the explicit
   `Func<Task>`/`Action` form is the violation.
 
----
-
-## 9. Precedence Order
+## 9. Precedence order
 
 If rules conflict, the order of precedence is:
 0. **Hard Rules (⛔ section in `SKILL.md`): above everything, including repository conventions.** A repo that violates a Hard Rule never licenses new code to violate it.

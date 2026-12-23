@@ -82,13 +82,13 @@ CONCERNS (`task-workflows.md` Stage 2). Suggestions are optional.
 ## 4. Feedback structure
 
 ```
-## Critical (Must Fix)
+## Critical (must fix)
 1. [Issue with file:line reference and fix suggestion]
 
-## Important (Should Fix)
+## Important (should fix)
 1. [Issue with reasoning]
 
-## Suggestions (Nice to Have)
+## Suggestions (nice to have)
 1. [Improvement idea]
 ```
 

@@ -1,4 +1,4 @@
-# React Forms Example
+# React forms example
 
 Full React Hook Form + Zod form referenced from SKILL.md §10.
 

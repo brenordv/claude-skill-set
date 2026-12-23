@@ -53,7 +53,7 @@ You will. The tiebreak: correctness, data-safety, and in-model security findings
 ## Output format
 
 ```markdown
-# Delivery Lead Review
+# Delivery lead review
 
 ## The ask (one line)
 [What the user requested and what "done" looks like]

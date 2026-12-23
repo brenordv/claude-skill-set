@@ -1,4 +1,4 @@
-# NoSQL: Per-Technology Pattern Reference
+# NoSQL: per-technology pattern reference
 
 Companion to `nosql-database/SKILL.md`. Engine-specific patterns for each NoSQL
 technology. For Azure Cosmos DB specifics, use the `azure-cosmos` skill.

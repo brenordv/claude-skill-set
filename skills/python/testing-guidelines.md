@@ -1,4 +1,4 @@
-# Python Testing Guidelines
+# Python testing guidelines
 
 Framework-specific testing patterns for Python applications. These complement the general testing principles in `brain/knowledge/testing.md`.
 
@@ -9,7 +9,7 @@ Framework-specific testing patterns for Python applications. These complement th
 The samples below leave their imports out. The typed ones need `Iterator` from
 `collections.abc`, `Path` from `pathlib`, and `MockerFixture` from `pytest_mock`.
 
-## Test Layout
+## Test layout
 
 Mirror the source package structure under a top-level `tests/` directory; never dump every test file flat at the `tests/` root. A test for `src/myapp/services/order.py` lives at `tests/services/test_order.py`, and you create the `services/` folder to hold it. This holds when you scaffold the suite yourself: a fresh, empty `tests/` is exactly where files pile up at the root by default, so build the mirrored folders as you add each file.
 
@@ -17,7 +17,7 @@ Mirror the source package structure under a top-level `tests/` directory; never 
 - pytest discovers `test_*.py` (or `*_test.py`) files; keep the `test_` prefix on files and functions.
 - **Mirroring gotcha (`__init__.py`):** test folders need no `__init__.py` by default, with one exception, and it is the one mirroring creates: two test files sharing a basename in different folders (`tests/orders/test_service.py` and `tests/users/test_service.py`) collide under pytest's default import mode. Add an empty `__init__.py` to each such test folder so pytest imports them as `tests.orders.test_service` and `tests.users.test_service` instead of clashing on `test_service`.
 
-## Test Naming Convention
+## Test naming convention
 
 ```
 test_<behavior>_<scenario>_<expected>
@@ -47,7 +47,7 @@ def db_session(tmp_path: Path) -> Iterator[Session]:
     session.close()
 ```
 
-## Parametrized Tests
+## Parametrized tests
 
 Use `@pytest.mark.parametrize` for data-driven testing:
 
@@ -111,7 +111,7 @@ def test_complete_order_save_fails_raises_and_publishes_nothing(
     assert publisher.published == []
 ```
 
-## Integration Tests
+## Integration tests
 
 Mark tests that run against a real (test) database as integration tests, for selective
 execution:
@@ -295,13 +295,13 @@ suite itself all execute on your machine, and the repo under test produces the v
 judges it by. The gate's checks defend against careless code, not hostile code. Point it only at
 a repo you would run `pytest` in; for untrusted code, use an isolated environment.
 
-## Test Data
+## Test data
 
 - Use realistic test data that resembles production values
 - Avoid magic numbers/strings without explanation
 - Use factories or fixtures for complex object creation
 
-## Key Principles
+## Key principles
 
 - Test behavior, not implementation details
 - Each test should test one thing and have a clear assertion

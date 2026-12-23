@@ -8,7 +8,7 @@ diagnose with the operating system's own commands, and don't report the server's
 fault. A registered server that failed to connect is still reported. The file-probing and
 secret-file rules in `text-search-operations.md` hold for those commands as for any other.
 
-### Use these instead of shell probing
+## Use these instead of shell probing
 
 | Instead of                                                    | Use                                            |
 |---------------------------------------------------------------|------------------------------------------------|
@@ -20,7 +20,7 @@ secret-file rules in `text-search-operations.md` hold for those commands as for 
 | temps / fan / voltage sensors                                 | `get_sensor_data`, `start_sensor_monitoring`   |
 | uptime / boot times                                           | `get_boot_history`                             |
 
-### Rules
+## Rules
 
 - Call `get_capabilities` first when unsure what this machine exposes; not every sensor/source exists on
   every box. Call `list_log_sources` before `query_system_log`.

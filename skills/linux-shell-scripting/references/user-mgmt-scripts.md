@@ -1,6 +1,6 @@
-# User Management Scripts
+# User management scripts
 
-## User Account Creation
+## User account creation
 ```bash
 #!/bin/bash
 set -euo pipefail
@@ -16,7 +16,7 @@ else
 fi
 ```
 
-## Password Expiry Checker
+## Password expiry checker
 ```bash
 #!/bin/bash
 set -euo pipefail

@@ -1,6 +1,6 @@
-# Security Scripts
+# Security scripts
 
-## Password Generator
+## Password generator
 ```bash
 #!/bin/bash
 set -euo pipefail
@@ -11,7 +11,7 @@ password=$(openssl rand -base64 48 | tr -dc 'a-zA-Z0-9!@#$%^&*' | head -c"$lengt
 echo "Generated password: $password"
 ```
 
-## File Encryption Script
+## File encryption script
 ```bash
 #!/bin/bash
 set -euo pipefail

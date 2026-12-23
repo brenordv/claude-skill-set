@@ -1,6 +1,6 @@
-# System Monitoring Scripts
+# System monitoring scripts
 
-## CPU Usage Monitor
+## CPU usage monitor
 ```bash
 #!/bin/bash
 set -euo pipefail
@@ -26,7 +26,7 @@ if [ "$cpu_usage" -gt "$threshold" ]; then
 fi
 ```
 
-## Disk Space Monitor
+## Disk space monitor
 ```bash
 #!/bin/bash
 set -euo pipefail
@@ -41,7 +41,7 @@ if [ "$disk_usage" -gt "$threshold" ]; then
 fi
 ```
 
-## System Health Check
+## System health check
 ```bash
 #!/bin/bash
 set -euo pipefail

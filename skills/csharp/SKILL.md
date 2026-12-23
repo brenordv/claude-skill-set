@@ -295,7 +295,7 @@ Before handing off your work:
 ### 19. AI guardrails
 
 - Follow existing repository patterns before introducing new abstractions.
-- If a rule conflicts, follow the order of precedence defined in `style-guidelines.md` (§9 Precedence Order), remembering that the Hard Rules at the top of this skill sit above that entire list.
+- If a rule conflicts, follow the order of precedence defined in `style-guidelines.md` (§9 Precedence order), remembering that the Hard Rules at the top of this skill sit above that entire list.
 
 ## When to use this skill
 

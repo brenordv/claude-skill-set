@@ -5,7 +5,7 @@ risk: unknown
 source: community
 ---
 
-# Security Requirement Extraction
+# Security requirement extraction
 
 Transform threat analysis into actionable security requirements.
 

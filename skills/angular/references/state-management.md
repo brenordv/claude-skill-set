@@ -1,8 +1,8 @@
-# Angular State Management Examples
+# Angular state management examples
 
 Full examples for the patterns summarized in SKILL.md §8. See the selection criteria there to choose a pattern.
 
-## Pattern 1: Signal Service
+## Pattern 1: signal service
 
 ```typescript
 @Injectable({ providedIn: 'root' })
@@ -67,7 +67,7 @@ export const ProductStore = signalStore(
 );
 ```
 
-## Pattern 3: NgRx Store (Global)
+## Pattern 3: NgRx Store (global)
 
 ```typescript
 // Actions

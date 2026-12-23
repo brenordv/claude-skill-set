@@ -1,8 +1,8 @@
-# Next.js Caching: Niche Patterns
+# Next.js caching: niche patterns
 
 Full examples referenced from SKILL.md §6. The cache-layers table and revalidation patterns stay in the skill body.
 
-## Cross-Request LRU Caching
+## Cross-request LRU caching
 
 ```tsx
 import { LRUCache } from 'lru-cache'
@@ -19,7 +19,7 @@ export async function getUser(id: string) {
 }
 ```
 
-## Non-Blocking Post-Response Work
+## Non-blocking post-response work
 
 ```tsx
 import { after } from 'next/server'

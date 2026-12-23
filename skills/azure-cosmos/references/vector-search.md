@@ -1,9 +1,9 @@
-# Azure Cosmos DB: Vector Search
+# Azure Cosmos DB: vector search
 
 Companion to `../SKILL.md`. Covers the integrated vector store in the NoSQL API: enabling the
 feature, container vector policies, vector indexes, and `VectorDistance` queries.
 
-## Enable the Feature
+## Enable the feature
 
 Vector indexing and search must be enabled on the account before any vector feature works
 (portal: Settings > Features > "Vector Search for NoSQL API", or CLI):
@@ -19,7 +19,7 @@ Registration is auto-approved but can take about 15 minutes to take effect. Not 
 accounts with shared (database-level) throughput, and once enabled on a container it cannot be
 disabled. ([Vector search](https://learn.microsoft.com/azure/cosmos-db/vector-search))
 
-## Container Vector Policy
+## Container vector policy
 
 Each vector property needs an entry in the container's vector embedding policy. The policy cannot
 be changed in place: you can add or remove path configurations, but to change a path's settings you
@@ -44,7 +44,7 @@ drop the policy or index entry and add it back.
 - `distanceFunction`: `cosine` (default), `dotproduct`, or `euclidean`.
 - `dimensions`: length of every vector at that path (default 1536).
 
-## Vector Indexes
+## Vector indexes
 
 Add a `vectorIndexes` entry to the indexing policy, and exclude the vector path from the regular
 index. Without the exclusion every insert also indexes the raw vector array as ordinary paths,
@@ -94,7 +94,7 @@ Run it through the SDK's parameterized-query API shown in each language referenc
 dimensions, and `TOP N`; check the request charge on responses while tuning policy and index
 choices. ([VectorDistance](https://learn.microsoft.com/cosmos-db/query/vectordistance))
 
-## Hybrid Search (Vector + Full-Text)
+## Hybrid search (vector + full-text)
 
 Combine `VectorDistance` with BM25 scoring through the `RRF` system function in an
 `ORDER BY RANK` clause; an optional weights array biases the fusion:

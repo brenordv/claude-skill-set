@@ -1,8 +1,8 @@
-# React State Management Examples
+# React state management examples
 
 Full store examples referenced from SKILL.md §5. See the selection criteria and state placement rules there.
 
-## Zustand (Recommended for Client State)
+## Zustand (recommended for client state)
 
 ```typescript
 import { create } from 'zustand';
@@ -33,7 +33,7 @@ export const useUIStore = create<UIState>()(
 const theme = useUIStore((state) => state.theme);
 ```
 
-## Jotai (Atomic State)
+## Jotai (atomic state)
 
 ```typescript
 import { atom } from 'jotai';

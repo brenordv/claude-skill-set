@@ -1,4 +1,4 @@
-# Next.js Deployment & next.config.js
+# Next.js deployment & next.config.js
 
 Full examples referenced from SKILL.md §18 (Deployment) and §20 (next.config.js). The Vercel workflow and caching/revalidation rules stay in the skill body.
 
@@ -36,7 +36,7 @@ Enable standalone output in `next.config.js`:
 module.exports = { output: 'standalone' }
 ```
 
-## Quick Reference: next.config.js
+## Quick reference: next.config.js
 
 ```js
 /** @type {import('next').NextConfig} */

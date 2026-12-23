@@ -17,7 +17,7 @@ import { DefaultAzureCredential } from "@azure/identity";
 const producer = new EventHubProducerClient(namespace, eventHubName, new DefaultAzureCredential());
 ```
 
-## Producer: Batch Send
+## Producer: batch send
 
 ```typescript
 let batch = await producer.createBatch();
@@ -34,7 +34,7 @@ await producer.sendBatch(batch);
 await producer.close();
 ```
 
-## Consumer: Production with Checkpointing
+## Consumer: production with checkpointing
 
 `EventHubConsumerClient` + `BlobCheckpointStore`:
 ```typescript

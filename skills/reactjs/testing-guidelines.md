@@ -1,22 +1,22 @@
-# React Testing Guidelines
+# React testing guidelines
 
 Framework-specific testing patterns for React applications. These complement the general testing principles in `brain/knowledge/testing.md`.
 
-## Framework Stack
+## Framework stack
 
 - **Vitest** + **React Testing Library** for component tests
 - **Storybook** + **Chromatic** for visual regression testing
 - **axe-core** for accessibility testing
 - **Playwright** for E2E critical user journeys
 
-## Core Philosophy
+## Core philosophy
 
 - Test **user behavior**, not implementation details
 - Never test internal state or lifecycle methods
 - Mock external APIs, not React internals
 - Tests should resemble how users interact with the app
 
-## Querying Elements
+## Querying elements
 
 Prefer queries in this priority order:
 
@@ -37,7 +37,7 @@ screen.getByTestId('submit-btn');
 container.querySelector('.btn-primary');
 ```
 
-## User Interactions
+## User interactions
 
 Prefer `userEvent` over `fireEvent`:
 
@@ -59,7 +59,7 @@ it('should submit the form when clicking submit', async () => {
 });
 ```
 
-## Testing States
+## Testing states
 
 Always test error, loading, and empty states:
 
@@ -82,7 +82,7 @@ it('should show empty state when no users exist', async () => {
 });
 ```
 
-## Accessibility Testing
+## Accessibility testing
 
 ```typescript
 import { axe, toHaveNoViolations } from 'jest-axe';
@@ -138,7 +138,7 @@ Each is a ledger entry with a disposition and a ground, or it doesn't happen. Re
 [CLI](https://playwright.dev/docs/test-cli), and
 [TestConfig](https://playwright.dev/docs/api/class-testconfig).
 
-## Key Principles
+## Key principles
 
 - Never test internal state (`component.state`) or lifecycle methods
 - Mock at the network boundary (MSW), not at the component/hook level

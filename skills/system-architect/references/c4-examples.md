@@ -1,4 +1,4 @@
-# C4 Model Diagram Examples
+# C4 model diagram examples
 
 Always produce diagrams in Mermaid syntax.
 

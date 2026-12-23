@@ -1,8 +1,8 @@
-# Godot Reference Patterns
+# Godot reference patterns
 
 Full implementations referenced from `SKILL.md`. These are load-on-demand; the SKILL body links here rather than inlining the listings.
 
-## Player Character Controller (CharacterBody3D)
+## Player character controller (CharacterBody3D)
 
 Canonical player controller; also demonstrates the GDScript style (type hints, `@export`, `@onready`, signals, doc-comments). The 2D variant is the same pattern with `Input.get_axis` and `Vector2` velocity.
 
@@ -81,7 +81,7 @@ func _physics_process(delta: float) -> void:
         $Sprite2D.flip_h = direction < 0
 ```
 
-## State Machine
+## State machine
 
 Generic, reusable node-based state machine: a `StateMachine` owner, a `State` base class, and one concrete example state (`PlayerIdleState`).
 

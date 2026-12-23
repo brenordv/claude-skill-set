@@ -20,7 +20,7 @@ const client = new CosmosClient({
 });
 ```
 
-## CRUD Operations
+## CRUD operations
 
 ### Create
 ```typescript
@@ -28,19 +28,19 @@ const client = new CosmosClient({
 const { resource } = await container.items.create<Item>(item);
 ```
 
-### Read (Point Read - most efficient, 1 RU for 1KB)
+### Read (point read - most efficient, 1 RU for 1KB)
 ```typescript
 // TypeScript
 const { resource } = await container.item("1", "A").read<Item>();
 ```
 
-### Upsert (Idempotent - prefer over create for retry safety)
+### Upsert (idempotent - prefer over create for retry safety)
 ```typescript
 // TypeScript
 const { resource } = await container.items.upsert<Item>(item);
 ```
 
-### Patch (Partial Update - lower RU than full replace)
+### Patch (partial update - lower RU than full replace)
 ```typescript
 // TypeScript
 const ops: PatchOperation[] = [
@@ -53,7 +53,7 @@ await container.item("1", "A").patch<Item>(ops);
 
 ## Queries
 
-### Parameterized Queries (ALWAYS use parameters - never string concatenation)
+### Parameterized queries (ALWAYS use parameters - never string concatenation)
 ```typescript
 // TypeScript
 const querySpec: SqlQuerySpec = {
@@ -66,7 +66,7 @@ const querySpec: SqlQuerySpec = {
 const { resources } = await container.items.query<Item>(querySpec).fetchAll();
 ```
 
-### Cross-Partition Queries
+### Cross-partition queries
 
 Queries are cross-partition by default in SDK v4; `enableCrossPartitionQuery` no longer exists.
 Scope a query to one partition with the `partitionKey` option, and tune fan-out with
@@ -87,7 +87,7 @@ while (iterator.hasMoreResults()) {
 }
 ```
 
-## Bulk Operations
+## Bulk operations
 
 ```typescript
 import { BulkOperationType, OperationInput } from "@azure/cosmos";
@@ -111,7 +111,7 @@ failure ([BulkOperationResult](https://learn.microsoft.com/en-us/javascript/api/
 so a failed operation is found by its `error`, and the batch fails loudly instead of being logged
 past.
 
-## Client Lifetime and Gotchas
+## Client lifetime and gotchas
 
 Keep one `CosmosClient` per process and cache database and container references between requests
 ([service quotas](https://learn.microsoft.com/azure/cosmos-db/concepts-limits#request-limits)).
@@ -136,7 +136,7 @@ pages for the query's real RU cost. The SDK retries 429s internally, so a surfac
 retries were exhausted; watch the 429 metric when tuning retries, and log the status code,
 `activityId`, and `diagnostics` from responses when handling errors.
 
-## Service Layer Pattern
+## Service layer pattern
 
 ```typescript
 export class ItemService {
