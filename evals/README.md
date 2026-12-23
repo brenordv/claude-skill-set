@@ -92,9 +92,9 @@ The prompt in each case file tells the subagent to read the skills from the repo
 `evals/` (the checks are the answer key, and grading can't detect a peek), to write nothing outside
 its run directory, and to leave the vault alone. The vault rule is a deliberate departure from the
 review skill, which normally reads prior reviews and archives its own; without it, run 2 would
-read run 1's review of the same fixture. The other departure is git: a fixture is a plain file
-tree with a `change.diff`, so the skill's Step 1 scoping (base branch, stack check, `git_status`)
-is not under test in these cases.
+read run 1's review of the same fixture. The review cases' other departure is git: their fixture
+is a plain file tree with a `change.diff`, so the skill's Step 1 scoping (base branch, stack
+check, `git_status`) is not under test in them.
 
 ### Reading the summary
 

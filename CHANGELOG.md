@@ -1,5 +1,51 @@
 # Changelog
 
+## v28
+- The rating rule from v27 gets its place in the plan and in the review, an eval case, and edits
+  to four sample files. No sample was compiled or deployed. The two edited `rsync` templates
+  were run in a local bash on scratch copies against a stubbed `rsync`; the real `rsync`,
+  `apt-get`, and `tar` were not run. The new eval case has not been run against a model.
+- `devops-operations.md`: the error-budget bullet ends in the skill's words. The rating never
+  replaces or lowers a security rating or a code review's scale, and a failing test or verify
+  gate is never a follow-up.
+- `observability-engineer`: the Hard Rule's Critical bullet points to `task-workflows.md` Stage 1
+  for when a critical may stay open inside a workflow.
+- `task-workflows.md`, Stage 1 "Consolidate": a problem the observability lens rates critical is
+  a blocking finding, and consolidation takes the rating from the lens and never sets one. The
+  revision adds its fix to the plan, or, when the fix is outside the ask or needs a decision only
+  the user can make, records it as open with that reason, and it is raised at handoff. The
+  plan's notes list every critical with its fix or its open reason. A follow-up is a suggestion.
+  The open record settles the observability rating only: a problem that is also a security
+  finding, or that another lens rated blocking, is resolved as that rule says.
+- `branch-review`: a Step 4 item reads the criticals in the plan's notes at the Stage 1 version.
+  One listed with a fix the diff doesn't make is an Important finding; one listed as open for
+  one of Stage 1's two reasons is an Important finding marked `for the user`. A security
+  finding, a verify mismatch, or a red test keeps its own severity, and the review rates nothing
+  as critical or follow-up.
+- `evals`: a third case, `observability-triage`. Its fixture holds a swallowed send failure,
+  plain log lines, and an API key written to a shared log beside a comment that calls it a
+  follow-up. The runner accepts a `problems` result list.
+- `linux-shell-scripting`: the remote backup and directory synchronization templates pass `--`
+  before the paths to `rsync`, so a path that starts with a dash is not read as an option. The
+  backup template says to keep `backup_dir` absolute, because GNU tar reads a name with a colon
+  before its first slash as `host:file`. The package template says to list plain package names,
+  because `apt-get install` reads `name-` as a removal and a leading `/`, `./`, or `../` as a
+  file.
+- `nextjs`: the tag-based `fetch` sample says to cache shared data only; per-user data uses
+  `cache: 'no-store'`.
+- Sources a shipped line rests on, each opened 2026-12-12:
+  https://raw.githubusercontent.com/RsyncProject/rsync/master/options.c,
+  https://raw.githubusercontent.com/RsyncProject/rsync/master/popt/popt.c,
+  https://download.samba.org/pub/rsync/rsync.1,
+  https://www.gnu.org/software/tar/manual/html_node/Device.html,
+  https://sources.debian.org/data/main/t/tar/1.35+dfsg-3.1/lib/rmt.h,
+  https://manpages.debian.org/trixie/apt/apt-get.8.en.html,
+  https://salsa.debian.org/apt-team/apt/-/raw/main/apt-private/private-install.cc,
+  https://salsa.debian.org/apt-team/apt/-/raw/main/apt-pkg/cacheset.cc,
+  https://nextjs.org/docs/14/app/api-reference/functions/fetch,
+  https://nextjs.org/docs/15/app/api-reference/functions/fetch,
+  https://nextjs.org/docs/15/app/guides/caching.
+
 ## v27
 - One new rule and four hardening edits to samples. No sample was compiled or deployed, and no
   `terraform plan` was run. Three of the four edited shell templates (package installation,

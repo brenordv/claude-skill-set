@@ -4,6 +4,8 @@
 ```bash
 #!/bin/bash
 set -euo pipefail
+# Plain package names only: apt-get reads "name-" as a request to remove name, and an entry that
+# starts with "/", "./", or "../" as a file to install.
 packages=("vim" "htop" "curl" "wget" "git")
 
 echo "Installing packages..."

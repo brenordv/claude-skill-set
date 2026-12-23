@@ -19,7 +19,8 @@ pull to treat every gap as urgent.
 
 - **Critical**: the problem takes the system outside the project's expectations, or
   will exhaust the error budget before a follow-up could land. A critical problem is fixed in the
-  current work, or the handoff says plainly that it is open and why.
+  current work, or the handoff says plainly that it is open and why. Inside a workflow,
+  `brain/knowledge/task-workflows.md` Stage 1 says when it may stay open.
 - **Follow-up**: everything else. Follow-ups are listed for later and never block.
 
 The expectations are the project's own (`brain/knowledge/project-expectations.md`); a subagent
