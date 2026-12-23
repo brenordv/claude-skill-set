@@ -56,6 +56,7 @@ These guidelines apply to code review processes regardless of language or projec
 - Does the diff re-implement logic that already exists elsewhere in the repo? See
   `coding-general.md` ⛔ Hard Rules and `review-heuristics.md` §Maintainability.
 - Does comment/doc prose pass `writing-style.md`? (Concrete greps: `review-heuristics.md` §Prose.)
+- Do instructions and documentation in the diff follow `simplified-technical-english.md`?
 
 ### Testing
 

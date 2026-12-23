@@ -236,6 +236,9 @@ For every changed file, evaluate it across the review dimensions defined in `bra
   markdown block in the diff against the hard bans; the Prose section of
   `brain/knowledge/review-heuristics.md` has the concrete greps. A hard-ban violation on a touched line
   is at minimum an Important finding; on untouched lines it's a Note, never a refactor demand.
+- [ ] **Instructions and documentation follow `simplified-technical-english.md`.** Check the
+  added and changed lines in the scope of that file. Its "Review" section gives the severities.
+  When the diff has no lines in scope, record `n/a` with the reason in Notes.
 - [ ] **No machine-identifying details (blocking).** Run the `machine-privacy.md` self-check over the
   diff. Any absolute local path, OS username, or hostname on an added/modified line is a Critical
   finding, and the overall outcome cannot be APPROVED while one exists. On unchanged context lines it's

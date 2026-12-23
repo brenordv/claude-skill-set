@@ -1,5 +1,44 @@
 # Changelog
 
+## v40
+- New knowledge file: `brain/knowledge/simplified-technical-english.md`. It gives the writing
+  rules of ASD-STE100 Simplified Technical English, issue 9, in the words of this skill set.
+  The file loads at the start of every conversation (`CLAUDE.md` item 11). `CLAUDE.md` rule 14
+  repeats its limits.
+- The rules apply to instructions, documentation, PR and ticket text, commit message bodies,
+  and review findings.
+- The limits are these. Each instruction sentence is a command of 20 words or fewer. A
+  descriptive sentence has 25 words or fewer. A paragraph has six sentences or fewer. The text
+  uses the active voice and full sentences, with no contractions and no semicolons. Each thing
+  has one name.
+- The rules do not apply to implementation plans, the other outputs of `system-architect`, chat
+  replies that explain or discuss, code comments, docstrings, and marketing copy. The agent
+  does not rewrite old text.
+- The file copies no text and no dictionary entry from the standard. ASD owns the copyright.
+  The skill set has no copy of the dictionary, so the file forbids a claim that a text conforms
+  to the standard.
+- `brain/knowledge/writing-style.md` names the four pieces of its advice that the new file
+  replaces. Its hard bans stay in force for all text.
+- A review reports a false claim of conformance as Important. It reports an instruction
+  sentence that breaks Hard Rule 2, 4, or 5 as a Suggestion.
+  `brain/knowledge/review-heuristics.md`, `brain/knowledge/code-review.md`, and `branch-review`
+  point to the new file.
+- `pr-description` and `ticket-description` point to the new file. One sample in
+  `pr-description` now has full sentences.
+- `pr-description` has a new format. A `Summary of changes` section gives one sentence for each
+  change. A `Changes in detail` section follows, in a `<details>` block that the reviewer opens.
+  In that block, each changed component has a heading and a second `<details>` block with the
+  numbered items of the old `Changes` section.
+- `ticket-description` has a new `Summary` section. The section starts with one sentence of 15
+  words or fewer. Three subsections follow: `What` (what happened and the motivation), `So what`
+  (what the team does about it), and `Now what` (the steps that solve it). The agent omits `What`
+  if it does not have sufficient information.
+- `.gitignore` has an entry for a local copy of the standard, because ASD forbids its
+  redistribution.
+- This version adds no eval case, no lint check, and no hook.
+- Source: ASD-STE100 Simplified Technical English, issue 9, 2025-01-15, read 2026-12-19 from
+  the owner's copy. ASD distributes the standard at https://www.asd-ste100.org.
+
 ## v39
 - New rule, `brain/knowledge/coding-general.md` ⛔ Hard Rule 14, mirrored as `CLAUDE.md` rule 13:
   before the agent runs a script, hook, harness, or task definition on a checkout that is

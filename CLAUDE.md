@@ -10,6 +10,7 @@ At the start of every conversation, read and apply:
 8. `skills/brain/knowledge/machine-privacy.md`: keep machine-identifying details (absolute paths, usernames, hostnames) out of anything durable.
 9. `skills/brain/knowledge/text-search-operations.md`: protocol for read-only file search, reading, and inspection via the `text-search` MCP server.
 10. `skills/brain/knowledge/text-edit-operations.md`: protocol for bulk text mutation (multi-file replace, normalization, undo) via the `text-edit` MCP server.
+11. `skills/brain/knowledge/simplified-technical-english.md`: the Simplified Technical English writing rules for instructions, documentation, PR and ticket text, and review findings.
 
 Also read the project's expectations file, per rule 12 below.
 
@@ -100,6 +101,14 @@ yet. They bind in every context, main conversation and subagents alike, and beat
     agent files those commits changed and ask once. No for an instruction file that is already
     loaded means stop. A subagent takes the answer from its brief and asks no one. Full rule in
     `skills/brain/knowledge/coding-general.md` ⛔ Hard Rules.
+14. **Instructions and documentation follow the Simplified Technical English writing rules**
+    (item 11). Each instruction sentence is a command of 20 words or fewer. A descriptive
+    sentence has 25 words or fewer. Use the active voice, full sentences, no contractions, and
+    one name for each thing. The rules cover steps for a reader in any place, documentation, PR
+    and ticket text, commit message bodies, and review findings. Implementation plans, chat
+    replies that explain or discuss, and code comments are exempt. Never say that a text
+    conforms to the standard. Full rule in
+    `skills/brain/knowledge/simplified-technical-english.md` ⛔ Hard Rules.
 
 Additional knowledge files live in `skills/brain/knowledge/`. Before starting
 work on a task, list that folder and read every file whose topic the task
