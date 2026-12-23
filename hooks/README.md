@@ -244,11 +244,11 @@ A command is denied only when all three hold: it names a secret-file pattern, it
 
 | Command | Verdict |
 |---|---|
-| `cat .env`, `Get-Content secrets.yaml`, `sed -n 1p .env`, `head master.key`, `sort < .env`, `cat config/secrets.toml`, `cat ~/.ssh/config`, `cat keys/id_ed25519`, `cat .npmrc`, `cat .envrc`, `cat infra/prod.tfvars`, `cat deploy/credentials`, `cat config/secrets*` | deny (reads a secret) |
+| `cat .env`, `Get-Content secrets.yaml`, `sed -n 1p .env`, `head master.key`, `sort < .env`, `cat config/secrets.toml`, `cat ~/.ssh/config`, `cat keys/id_ed25519`, `cat .npmrc`, `cat .envrc`, `cat infra/prod.tfvars`, `cat deploy/credentials`, `cat config/secrets*`, `cat deploy/app.credentials`, `cat ~/.docker/daemon.json`, `cat credentials`, `cat secrets`, `cat config/secrets`, `cat deploy/credentials-prod`, `cat config/app_secrets.toml` | deny (reads a secret) |
 | `echo KEY=x \| tee .env`, `cp secrets.json ...`, `cat .env > out`, `curl -d @credentials.json`, `. ./secrets.env`, `cp credentials.yml out`, `cp ~/.kube/config /tmp/k` | deny (write / copy / redirect / source / exfil) |
 | `node -e "console.log(credentials.token)" > out` | deny (accepted false denial) |
 | `cat .env.example`, `cat config.sample.json`, `echo x \| tee .env.example` | **allow** (sample/template) |
-| `grep FOO .env`, `git status`, `cat application.json`, `dotnet build \| tee build.log`, `python3 -c "import secrets; ..." > out`, `pytest tests/test_credentials.py > out.txt`, `ssh -i ~/.ssh/id_ed25519 host uptime`, `cat .aws-sam/build/template.yaml`, `cat docs/credentials-rotation.md` | **allow** (no secret content touched) |
+| `grep FOO .env`, `git status`, `cat application.json`, `dotnet build \| tee build.log`, `python3 -c "import secrets; ..." > out`, `pytest tests/test_credentials.py > out.txt`, `ssh -i ~/.ssh/id_ed25519 host uptime`, `cat .aws-sam/build/template.yaml`, `cat docs/credentials-rotation.md`, `cat .docker/nginx/Dockerfile`, `cat src/secrets/loader.py`, `python3 -c "import os, secrets" > out` | **allow** (no secret content touched) |
 
 `grep .env` passes this hook (grep is not a content-read here); the routing hook handles `grep`
 separately, and `text-search` itself withholds secret content.
@@ -264,16 +264,33 @@ The pattern also carries names from text-search's denylist: anything under `.ssh
 `.gnupg/`, or `.kube/`; `.config/gcloud`; `.docker/config.json`; `id_rsa*`, `id_ed25519*`,
 `id_ecdsa*`, `id_dsa*`; `.npmrc`, `.netrc`, `_netrc`, `.pypirc`, `.git-credentials`, `.envrc`; the
 extensions `*.tfvars`, `*.tfstate`, `*.p8`, `*.pk8`, `*.asc`, `*.gpg`, `*.jwk`, `*.jwks`,
-`*.pkcs12`, `*.ppk`; `*.settings.json`; a `credentials` file with no extension, when the name
-starts the target or follows a path separator; and `secrets*` / `credentials*` globs. A
+`*.pkcs12`, `*.ppk`; `*.settings.json`; a `secrets` or `credentials` file with no extension, when
+the name starts the target or follows a path separator, and the same name with a `-` or `_` suffix
+and no extension (`deploy/credentials-prod`, `**/credentials-*`); either name, bare or suffixed,
+straight after `cat`, `head`, `tail`, `less`, `bat`, `cp`, `tee`, `base64`, `xxd`, `strings`,
+`Get-Content`, or `gc` (`cat secrets`, `cp credentials /tmp/x`); a bare `credentials` after a
+space, a double quote, or `=` when it ends the command or stands before a pipe, a redirect, `&`,
+`;`, or `)`; `*.credentials`; a name that ends in `secrets` or `credentials` with a config
+extension (`.yml`, `.toml`, `.ini`, `.cfg`, `.conf`, `.config`, `.properties`, `.xml`, `.txt`,
+`.csv`, `.enc`, `.bak`, or `.*`), whatever precedes it (`app_secrets.toml`); `secrets*` /
+`credentials*` globs; and anything under `.docker` in a home directory, which means under `~`,
+`$HOME` (also `${HOME}` and `"$HOME"`), `$env:USERPROFILE`, `%USERPROFILE%`, or an absolute
+`/home/<name>`, `/Users/<name>`, or `/root` that starts the target or follows a space, a double
+quote, `=`, `<`, `>`, `(`, or `:`. A project's own `.docker/` passes, and so does a path that only
+holds `users/` or `root/` further in (`services/users/api/.docker/Dockerfile`). A
 dot-directory matches only as a whole name, so `.aws-sam/` and `.github/workflows/aws.yml` pass.
 `block-secrets` still needs a read, write, or copy construct, so `ssh -i ~/.ssh/id_ed25519 host
 uptime` and `terraform plan -var-file=prod.tfvars` run as long as the command carries no reader
 word, redirect, or `tee`.
 
-Accepted false denials, both hooks: a directory named `credentials` given as a bare path
-(`Grep(path:"src/credentials")`, `pytest tests/credentials > out.txt`) reads as the extensionless
-file, and a trailing slash (`src/credentials/`) clears it; a committed, secret-free `.npmrc` is
+Accepted false denials, both hooks: a directory named `secrets` or `credentials` given as a bare
+path (`Grep(path:"src/credentials")`, `Grep(path:"src/secrets")`,
+`pytest tests/credentials > out.txt`) reads as the extensionless file, and a trailing slash
+(`src/credentials/`) clears it; an extensionless file or directory whose name starts `secrets-`,
+`secrets_`, `credentials-`, or `credentials_` (`docs/credentials-howto`) is denied, and a
+directory is cleared the same way; a data file that only carries the name
+(`src/user_secrets.txt`, `fixtures/test_credentials.xml`) is denied; a committed, secret-free
+`.npmrc` is
 denied like any other; a source file that carries a matched name (`src/id_rsa_helper.py`,
 `src/app.settings.json`) is denied; and `.asc` is also an AsciiDoc extension.
 
@@ -282,30 +299,72 @@ carries a reader word, a redirect, or `tee`: `scp -i ~/.ssh/key ...` (`scp` ends
 `ssh -i ~/.ssh/key host 'tail ...'`, `kubectl --kubeconfig ~/.kube/config ... | head -5`,
 `terraform plan -var-file=prod.tfvars | tee plan.log`, `echo id_rsa >> .gitignore`, the apt setup
 line `curl ... | sudo tee /etc/apt/keyrings/docker.gpg`, a URL whose path ends in `/credentials`
-with a redirect, and prose with `**Secrets**` or `*credentials*` written through a redirect.
+with a redirect, and prose with `**Secrets**` or `*credentials*` written through a redirect; a
+command whose last word before a pipe, a redirect, `&&`, or the end is `credentials`
+(`echo rotate credentials > notes.txt`, `git log --grep credentials | head -5`,
+`git commit -m "rotate credentials" && git log | head -3`); inline code where a bare `credentials`
+stands before `)` or `;` (`python3 -c "c = Client(url, credentials)" > out.txt`,
+`Client(credentials=credentials)` in a heredoc, `return credentials;`); a `.credentials` member
+read or a filter that ends in `.Credentials`
+(`dotnet test --filter Auth.Credentials | tee test.log`); a URL, mount, id, or module path that
+ends in `/secrets` (`gh api repos/<owner>/<repo>/actions/secrets > out.json`,
+`docker run -v ./secrets:/run/secrets:ro ... cat ...`,
+`aws secretsmanager get-secret-value --secret-id prod/secrets > out.json`,
+`echo 'import { load } from "./secrets";' > src/app.ts`); a git ref or URL slug that starts with
+either name and a hyphen after a slash
+(`git push origin feature/credentials-rotation 2>&1 | tail -5`,
+`git diff main..fix/secrets-cleanup > diff.patch`,
+`git clone .../secrets-store-csi-driver 2>&1 | tail -3`,
+`curl .../guides/credentials-management > page.html`); a reader word that happens to stand
+straight before either name (`gh pr create --head secrets-fix > out.txt`, prose such as "then cat
+secrets"); and Docker's own flags when they name the home directory
+(`docker --config ~/.docker ... > out.txt`,
+`docker -H unix://$HOME/.docker/run/docker.sock ps | head -5`).
 
-Known residue: a secret file whose name has a word-character prefix and an extension other than
-json or yaml (`app_secrets.toml`, `db_credentials.yml`, `**/*_secrets.toml`) is not matched; a zsh
-glob qualifier or a numbered copy puts `(` after the extension (`secrets.toml(.)`,
-`secrets.backup(1).toml`) and reads as a call; a name built by the shell (`secrets.$EXT`,
-`secrets."toml"`, extglob forms) or enumerated without the dot through `?`, `[`, or `{`
-(`**/secrets?`) doesn't match; an extensionless `secrets` file (`Glob("**/secrets")`) doesn't
-match, and neither does an extensionless name with a suffix (`deploy/credentials-prod`); a bare
-`cat credentials`, with no path separator before the name, doesn't match, and neither does
-`Grep(glob:"*", path:"credentials")`, because the two fields are joined with a space and the name
-no longer starts the target; and both hooks allow a secret-named file under a
-sample-named directory (`cfg.sample/secrets.py`), because their sample check is not anchored to
-the basename. That check matches anywhere in a command, so `cp ~/.aws/credentials x.sample`
-passes. In a multi-line command, a later line that starts with `credentials` matches in the `.sh`
-and not in the `.ps1`: grep anchors `^` at each line, and .NET anchors it at the start of the
-string unless the multiline option is set.
+Known residue: the sample check is not anchored to the basename and matches anywhere in a command,
+so both hooks allow a secret-named file under a sample-named directory (`cfg.sample/secrets.py`),
+and any command that carries a `.sample`, `.example`, or `.template` token passes whatever else it
+names (`cp ~/.aws/credentials x.sample`). A file inside a directory named `secrets` or
+`credentials` is not matched by its directory (`/run/secrets/db_password`). A bare `secrets` is
+matched only at the start of a target, after a path separator, or straight after one of the reader
+words above, so `cp key.txt secrets`, `head -5 secrets`, and a redirect to a bare `secrets` or
+`secrets_new` pass. A bare `credentials` is also matched when it ends the command or stands before
+a pipe or a redirect (`head -5 credentials` is denied), but it passes before another word
+(`head -5 credentials out.txt`), with a suffix after a space (`cp key.txt credentials_new`), and
+in single quotes (`cat 'credentials'`). `Grep(glob:"*", path:"credentials")` is denied, but its
+`secrets` twin (`Grep(glob:"*.py", path:"secrets")`, `Glob("**", path:"secrets")`) is allowed: the
+two fields are joined with a space, the name no longer starts the target, and Python's `secrets`
+module rules out matching the bare word after a space. A prefixed name with no extension
+(`**/*secrets`, `app_secrets`) or with an extension outside the list (`app_secrets.old`,
+`test_secrets.py`) doesn't match, and neither does a suffixed name with an extension
+(`deploy/credentials-prod.bak`, `deploy/secrets_staging.old`). A zsh glob qualifier or a numbered
+copy puts `(` after the extension and reads as a call, and a name built by the shell
+(`secrets.$EXT`, `secrets."toml"`, extglob forms) has no extension to read. Both pass when the
+name follows a space (`cat secrets.toml(.)`, `cat secrets.backup(1).toml`, `cat credentials.$EXT`)
+and are denied when it starts the target or follows a path separator
+(`cat config/secrets.toml(.)`, `Read("secrets.$EXT")`), where the name reads as the extensionless
+file. Under `.docker`, a relative path (a project's, or the user's when the command runs from the
+home directory), a home directory whose user name holds a space, and a directory named by
+`DOCKER_CONFIG` don't match, apart from `.docker/config.json`. A home `.docker` path behind a
+drive mount or in single quotes doesn't match either (`/c/Users/<name>/.docker/daemon.json`,
+`/mnt/c/Users/<name>/.docker/daemon.json`, `'/home/<name>/.docker/daemon.json'`,
+`unix:///Users/<name>/.docker/run/docker.sock`, and macOS's `/var/root/.docker`): a letter, a
+quote, or a slash stands before the root. `block-secrets` still needs a read, write, or copy
+construct, so `base64 credentials`, `xxd secrets`, `strings secrets`, and `gc credentials` pass
+when nothing else in the command reads, writes, or copies. `type`, `more`, `sed`, and `awk`
+straight before a bare `secrets` pass too (`more secrets`, `sed -n 1,5p secrets`).
 
-Not covered by these two hooks, though text-search's own denylist covers them for its tools:
-`*.credentials` (`.credentials` is also how code reads a member, as in `client.credentials`) and
-files under `.docker/` other than `config.json` (projects keep Dockerfiles there). The VCS
-directories text-search hides (`.git/`, `.hg/`, `.svn/`) are not secrets and stay out of these
-hooks. The `Read` deny rules in `../security-hardening.md` are a separate layer, for the `Read`
-tool only, with their own list.
+The two scripts differ on a multi-line command. grep reads it line by line, so `^` and `$` hold at
+every line: in the `.sh`, a line that starts with `secrets`, `credentials`, or either with a `-`
+or `_` suffix matches, and so does a bare `credentials` that ends any line (a heredoc body line
+`rotate the credentials` or `import credentials` is denied). .NET anchors `^` at the start of the
+string and `$` at its end unless the multiline option is set, so the `.ps1` allows those lines,
+and it also lets a bare `credentials` that ends a line other than the last pass when nothing else
+in the command matches. No case row pins this, because both harnesses share one table.
+
+The VCS directories text-search hides (`.git/`, `.hg/`, `.svn/`) are not secrets and stay out of
+these hooks. The `Read` deny rules in `../security-hardening.md` are a separate layer, for the
+`Read` tool only, with their own list.
 
 ### Install
 
@@ -369,10 +428,10 @@ secret-file pattern and is not the `.example`/`.template`/`.sample` form.
 
 | Call                                                                                     | Verdict   |
 |------------------------------------------------------------------------------------------|-----------|
-| `Glob("**/.env*")`, `Read(".env")`, `Read("config/secrets.yaml")`, `Grep(glob:"**/*.pem")`, `Read("config/secrets.toml")`, `Glob("**/credentials.*")`, `Read("src/secrets.py")`, `Read("src/Auth/Credentials.cs")`, `Read("~/.ssh/config")`, `Glob("**/id_ed25519*")`, `Read(".npmrc")`, `Read(".envrc")`, `Grep(glob:"**/*.tfvars")`, `Read("deploy/credentials")`, `Glob("**/secrets*")` | deny (secret target) |
+| `Glob("**/.env*")`, `Read(".env")`, `Read("config/secrets.yaml")`, `Grep(glob:"**/*.pem")`, `Read("config/secrets.toml")`, `Glob("**/credentials.*")`, `Read("src/secrets.py")`, `Read("src/Auth/Credentials.cs")`, `Read("~/.ssh/config")`, `Glob("**/id_ed25519*")`, `Read(".npmrc")`, `Read(".envrc")`, `Grep(glob:"**/*.tfvars")`, `Read("deploy/credentials")`, `Glob("**/secrets*")`, `Read("deploy/app.credentials")`, `Glob("**/secrets")`, `Read("deploy/credentials-prod")` | deny (secret target) |
 | `Read(".env.example")`, `Glob("*.sample.json")`                                          | **allow** (sample/template) |
 | `Grep(pattern:"DATABASE_URL", path:"src")`                                               | **allow** (searching code for a string, no secret target) |
-| `Read("docs/environment.md")`, `Glob("**/*.ts")`, `Read("src/Auth/UserCredentials.cs")`, `Read("docs/secrets-management.md")`, `Read(".aws-sam/build/template.yaml")`, `Read("src/credentials/store.py")`, `Read("docs/credentials-rotation.md")` | **allow** (not a secret target) |
+| `Read("docs/environment.md")`, `Glob("**/*.ts")`, `Read("src/Auth/UserCredentials.cs")`, `Read("docs/secrets-management.md")`, `Read(".aws-sam/build/template.yaml")`, `Read("src/credentials/store.py")`, `Read("docs/credentials-rotation.md")`, `Read(".docker/compose/app.yml")`, `Read("src/secrets/loader.py")` | **allow** (not a secret target) |
 
 The nuance worth understanding: `Grep`'s `pattern` is what you search *for*, a content regex, not a file
 you point *at*, so it is deliberately ignored. Grepping the codebase for the string `DATABASE_URL` is

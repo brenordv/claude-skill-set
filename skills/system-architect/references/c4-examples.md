@@ -2,7 +2,7 @@
 
 Always produce diagrams in Mermaid syntax.
 
-## Level 1: System Context
+## Level 1: system context
 
 ```mermaid
 graph TB
@@ -11,7 +11,7 @@ graph TB
     System -->|Reads/writes| DB[(Database)]
 ```
 
-## Level 2: Container Diagram
+## Level 2: container diagram
 
 ```mermaid
 graph TB
@@ -30,7 +30,7 @@ graph TB
     Queue -->|Consume| Worker
 ```
 
-## Level 3: Component Diagram
+## Level 3: component diagram
 
 ```mermaid
 graph TB

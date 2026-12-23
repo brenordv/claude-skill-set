@@ -209,7 +209,7 @@ questions apply, so no State pattern or state-machine library the cases don't de
 
 ## 5. C4 model diagrams
 
-Always produce diagrams in Mermaid syntax. When producing C4 diagrams, use the worked System Context, Container, and Component examples in `references/c4-examples.md`.
+Always produce diagrams in Mermaid syntax. When producing C4 diagrams, use the worked system context, container, and component examples in `references/c4-examples.md`.
 
 ## 6. Architecture decision records (ADR)
 

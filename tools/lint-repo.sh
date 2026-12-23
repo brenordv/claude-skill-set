@@ -12,8 +12,9 @@
 #   [privacy] no machine-identifying path shapes (Users/<name>, AppData/Local/Temp)
 #
 # Check over every file git tracks, and its name:
-#   [hidden]  no bidirectional control, zero-width, or tag character, and no byte order mark past
-#             the start of a file (a file holding a zero byte is skipped as binary)
+#   [hidden]  no bidirectional control, zero-width, or tag character, no byte order mark past the
+#             start of a file, and no zero byte in a file with a text suffix (any other file
+#             holding a zero byte is skipped as binary)
 #
 # Exit 0 = clean, 1 = findings. POSIX port of lint-repo.ps1; keep both in sync.
 
@@ -74,6 +75,22 @@ done < <(find "$root" -name '*.md' -not -path '*/.git/*' -print0)
 # file, and tag characters, matched as UTF-8 bytes in every regular file git tracks and in its name
 hidden=$'\xe2\x80[\x8b-\x8f\xaa-\xae]|\xe2\x81[\xa0\xa6-\xa9]|\xef\xbb\xbf|\xf3\xa0[\x80\x81][\x80-\xbf]'
 hidden_message='[hidden] bidirectional control, zero-width, or tag character'
+# A zero byte, matched as the one byte outside the range 0x01 to 0xff.
+zero=$'[^\x01-\xff]'
+zero_message='[hidden] zero byte in a text file (re-save it as UTF-8)'
+# A name ending in one of these suffixes, in any letter case, is text: a zero byte in it is a
+# finding, and the file is still read for hidden characters. Any other file holding a zero byte
+# is skipped as binary.
+text_suffix='\.(md|sh|ps1|py|json|yml|yaml|toml|tsv|txt|html|css|js|xml|iml|lock|gitignore|gitattributes|editorconfig)$'
+
+is_text_name() {
+    local verdict=1
+    shopt -s nocasematch
+    [[ "$1" =~ $text_suffix ]] && verdict=0
+    shopt -u nocasematch
+    return "$verdict"
+}
+
 tracked="$(mktemp)"
 trap 'rm -f "$tracked"' EXIT
 if [ ! -e "$root/.git" ] || ! git -C "$root" ls-files -z > "$tracked"; then
@@ -85,13 +102,20 @@ elif [ -s "$tracked" ]; then
             report "$f: $hidden_message in the file name"
         fi
     done < "$tracked"
+    # One grep over all tracked files lists the ones holding a zero byte.
+    while IFS= read -r -d '' f; do
+        file="$root/$f"
+        if [ -f "$file" ] && [ ! -L "$file" ] && is_text_name "$f"; then
+            report "$f: $zero_message"
+        fi
+    done < <(cd "$root" && xargs -0 grep -laE --null -e "$zero" -- < "$tracked" 2>/dev/null)
     # One grep over all tracked files picks the few worth reading line by line.
     while IFS= read -r -d '' f; do
         file="$root/$f"
         if [ ! -f "$file" ] || [ -L "$file" ]; then
             continue
         fi
-        if ! tr -d '\000' < "$file" | cmp -s - "$file"; then
+        if ! is_text_name "$f" && ! tr -d '\000' < "$file" | cmp -s - "$file"; then
             continue
         fi
         while IFS= read -r hit; do
