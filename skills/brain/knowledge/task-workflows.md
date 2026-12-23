@@ -102,6 +102,8 @@ Pick the path by the task in front of you, before starting:
   whose disposition is `stale` or `defective` means the change touches behavior: escalate to
   full-work and carry the baseline and the entries already made into its checkpoint
   (`brain/knowledge/testing.md` ⛔ Hard Rules 2 and 3).
+  On a checkout that is someone else's, the question in `coding-general.md` ⛔ Hard Rule 14
+  comes before the baseline.
 - **Neither**: a read-only question or a conversational answer runs no workflow.
 
 If a task looks lightweight but the change turns out to touch behavior, security, or multiple systems,
@@ -150,6 +152,9 @@ suite can't go green without weakening a test (the red exit in Stage 2), or when
 past a security rule's finding is to silence it (`coding-general.md` ⛔ Hard Rule 13). When the
 project's expectations are missing or incomplete, their setup runs at Stage 1 step 1, before the
 run turns autonomous (`project-expectations.md` ⛔ Hard Rule 2).
+On a checkout that is someone else's, the check in `coding-general.md` ⛔ Hard Rule 14 is made
+there too, so its question is asked before the first gate command runs, and the answer with the
+listed files is the first line of the checkpoint's "Verify" section.
 
 ### Stage 1: Plan & review
 

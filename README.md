@@ -63,6 +63,13 @@ As a high level, here are some examples:
 - Installing software is the user's act. A missing or mismatched tool gets reported with the
   exact install command to run; the agent never downloads a release or installer and executes it
   to unblock itself.
+- Someone else's branch gets a question first. Before the agent runs a script, hook, or task
+  definition on a branch it knows is someone else's, or whose commits past the default branch
+  are all another author's, it lists the scripts and agent files those commits changed and asks
+  once. A branch that holds a commit of yours, a shared branch you commit on, and the default
+  branch are never asked about, and a commit that carries your name counts as yours. A fresh
+  branch cut from other people's unmerged work is asked about until your first commit on it.
+  Nothing enforces it; it is a rule the agent follows.
 - Pushes the agents to follow Clean Code, best practices, SOLID, etc.
 
 ### For C#

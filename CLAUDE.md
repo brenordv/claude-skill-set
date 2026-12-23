@@ -94,6 +94,12 @@ yet. They bind in every context, main conversation and subagents alike, and beat
     and a finding that blocks under `security.md` rule 6 are raised whatever they say. Only the
     user's own answers are written there. A subagent takes them from its brief, reads no file, and
     asks no one. Full rule in `skills/brain/knowledge/project-expectations.md` ⛔ Hard Rules.
+13. **On someone else's branch, ask before running what it changed.** Before running a script,
+    hook, or task definition from a repository on a checkout that is someone else's (the session
+    knows it, or every commit past the default branch is another author's), list the scripts and
+    agent files those commits changed and ask once. No for an instruction file that is already
+    loaded means stop. A subagent takes the answer from its brief and asks no one. Full rule in
+    `skills/brain/knowledge/coding-general.md` ⛔ Hard Rules.
 
 Additional knowledge files live in `skills/brain/knowledge/`. Before starting
 work on a task, list that folder and read every file whose topic the task

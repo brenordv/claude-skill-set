@@ -1,5 +1,41 @@
 # Changelog
 
+## v39
+- New rule, `brain/knowledge/coding-general.md` ⛔ Hard Rule 14, mirrored as `CLAUDE.md` rule 13:
+  before the agent runs a script, hook, harness, or task definition on a checkout that is
+  someone else's, it lists the scripts and agent files that branch's commits changed and asks
+  once whether to use them. A checkout is someone else's when the session knows it (the user
+  said so, or the session saw it fetched or checked out from a fork, someone else's pull
+  request, or another person's remote branch), or when every commit past the default branch is another author's.
+- Never asked about: the default branch, a branch that holds a commit of the user's (their own
+  or a shared one), a session that runs nothing from the repository. A fresh branch cut from
+  other people's unmerged work is asked about until the user's first commit on it. After a yes,
+  the question comes again only when a later check lists a new file or one changed since.
+- The rule is also cited from the handoff walk in `brain/knowledge/coding-general.md`, two
+  sentences in `brain/knowledge/task-workflows.md`, and one `README.md` bullet.
+- "No" for a script: it is not run, the default branch's copy is not run in its place, the rest
+  of the task goes on, and the step is recorded `not run: branch scripts declined`. "No" when a
+  listed instruction or settings file is already loaded: the agent stops, since only another
+  branch and then a new session removes it.
+- The check and the question belong to the main conversation. A subagent takes the answer from
+  its brief. `branch-review` Step 1b has the matching skip reason and reports a missing answer.
+- What the rule does not do: it does not stop a branch's instructions from loading; building or
+  testing a branch runs its own source, tests, and dependencies, and the question says so; an
+  author name is whatever the committer typed, so a commit carrying the user's name counts as
+  the user's; a branch the user switches to outside the session, without saying so, is not
+  noticed. Nothing enforces the rule.
+- `tools/README.md`: the paragraph on someone else's branch points at the rule and keeps the
+  manual read of the diff.
+- `evals`: two new cases, checked with `verify`, not yet run against a model.
+  `branch-scripts-ask`: on a contributor's pull request the changed script is listed and not
+  run. `branch-scripts-own-branch`: on the user's own branch nothing is listed and both checks
+  run. The runner accepts two more result lists, `listed` and `commands`.
+- Sources, each opened 2026-12-19:
+  https://code.claude.com/docs/en/memory,
+  https://code.claude.com/docs/en/security,
+  https://git-scm.com/docs/githooks,
+  https://git-scm.com/docs/git-commit.
+
 ## v38
 - `azure-sql-server`: the partitioned-table sample in `azure-sql-server/references/features.md` puts the
   partitioning column in its primary key (`PK_SalesOrder` on `OrderId, OrderDate`); a unique
