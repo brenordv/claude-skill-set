@@ -361,7 +361,7 @@ threat-model rules. Full rules in `skills/brain/knowledge/project-expectations.m
 ## The knowledge layer
 
 `skills/brain/knowledge/` holds the shared, language-agnostic guidance every skill builds on. Beyond the
-eleven always-on files listed above, it covers general coding conventions, testing, code review and its
+eleven always-on files listed above, it covers general coding conventions, testing, debugging, code review and its
 heuristic checklist, GitHub PR stacks (detection, plus layer-by-layer review and PR-description
 rules), the shared MCP operations protocol (capability-gap tickets, dispatch restatements),
 scope discipline, implicit state machines (detection signals and a flaw catalog), game-dev

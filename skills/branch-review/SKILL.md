@@ -56,12 +56,17 @@ Review the work done in the current branch by comparing it against the base bran
    verdicts inform this pass. Treat them as dated precedent, not current truth; re-verify against the diff.
    See `brain/knowledge/vault-operations.md` §"Artifact archives (pinned vault projects)".
 7. **Collect the ask and the author's records.** When the review runs inside a workflow, the
-   dispatcher hands over the user's original prompt verbatim, the progress checkpoint's note name
-   (it holds the verify record, the test-change ledger, and the suppression list), the plan
+   dispatcher hands over the user's original prompt verbatim, the declared path, the progress
+   checkpoint's note name
+   (it holds the verify record, the test-change ledger, the suppression list, and the "Debugging"
+   section on a defect task), the plan
    note's name and Stage 1 version (`brain/knowledge/task-workflows.md` Stage 2), and the
-   project's `Expectations:` line with the merged expectations text. On a
+   project's `Expectations:` line with the merged expectations text. The notes of the plan hold
+   the answers of the decision round. On a
    lightweight task there is no checkpoint, and the dispatch prompt carries the prompt, the
-   declared path, those three records, and the expectations verbatim. Inside a workflow the
+   declared path, the verify record, the test-change ledger, the suppression list, the debugging
+   records on a defect task (`brain/knowledge/debugging.md`, "Records"), and the expectations
+   verbatim. Inside a workflow the
    reviewer is a subagent that wrote none of the diff (`brain/knowledge/task-workflows.md` Stage 2
    step 3). Reviewing your own work in the same conversation happens only when the user asks for a
    review outside a workflow, or when the runtime can't spawn a subagent; say which in the Summary.
@@ -426,6 +431,9 @@ full review as the body. Name, summary (carry the overall assessment), and tags 
 
 ## Expectation questions
 [Open points the project's expectations don't settle, one per line, or "none". They never set the Overall assessment.]
+
+## Checked and cleared
+[Concerns that you examined and found no defect in, one line each with the evidence that cleared it, five at most, or "none".]
 
 ## Notes
 [Any observations about dead code spotted, architectural concerns for future, etc. Concerns the project's expectations rule out, one line each: `<concern> (<heading>: <answer>)`.]

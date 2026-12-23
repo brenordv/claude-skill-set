@@ -91,8 +91,8 @@ ledger?"
 ## 1. Testing philosophy
 
 - **Tests are first-class code**: Maintain them with the same standards as production code.
-- **Test behavior, not implementation**: Tests should verify *what* the code does, not *how* it does it internally.
-- **Tests enable refactoring**: Good tests give you confidence to change code without fear.
+- **Test behavior, not implementation**: Tests should verify *what* the code does, not *how* it does it internally. The check has two parts: the test fails when you break the behavior, and the test still passes when you change only the internals.
+- **Tests enable refactoring**: Good tests give you confidence to change code without fear. Before you refactor code that no test covers, write a test that pins the current behavior. A type check or a lint run is not that pin.
 - **Test at the right level**: Unit tests for logic, integration tests for connections, E2E for critical flows.
 - **Tests serve the intended behavior, not the reverse**: When a change deliberately alters behavior, the tests that asserted the old behavior are stale. Update them, or delete the ones whose behavior is gone; never revert the change or weaken the code to keep an obsolete test green. A test is not a veto over an intentional change (see `general-problem-solving.md` §3).
 - **And the code doesn't get a veto over the tests**: "Stale" is a diagnosis with a ground, a quoted sentence that changed the behavior, never a label for a test that is in the way. A red test with no ground for one of the other dispositions means the code is wrong (⛔ Hard Rules 2 and 3).
@@ -125,6 +125,7 @@ Keep each section clearly separated. One logical assertion per test (multiple `a
 - **Happy path**: The normal, expected behavior.
 - **Error conditions**: What happens when things go wrong (invalid input, failures). Every failure arm the change adds is driven by its own test (⛔ Hard Rule 1).
 - **Boundary values**: Edge cases at the limits (empty collections, zero, max values, off-by-one).
+- **The defect behind a bug fix**: The regression test fails without the fix, for the reported reason, and passes with the fix. See it fail before you trust it (`debugging.md` ⛔ Hard Rules 1 and 6). If no test can reach the defect, name what blocks the test in the debugging records.
 
 ### Test judiciously
 
@@ -196,6 +197,7 @@ Bad patterns:
 - **Don't mock what you own**: Prefer testing through the real implementation for internal code.
 - **Minimal mocking**: Only mock what's necessary for the test. Over-mocking makes tests brittle.
 - **Verify interactions sparingly**: Prefer verifying outputs over verifying that specific methods were called.
+- **A mock returns only what the real dependency returns**: Take each response from a recorded response, the documentation of the dependency, or a contract test. A mock that returns data the real dependency never sends proves the code against a system that does not exist.
 
 ## 7. Test coverage
 

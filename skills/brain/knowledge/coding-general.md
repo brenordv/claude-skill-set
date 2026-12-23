@@ -84,7 +84,8 @@ silenced to get a green run is not.
    the language or framework being touched (its `SKILL.md` and the reference file it names for the
    work: `testing-guidelines.md` for any test, `style-guidelines.md` where formatting is the task)
    and the knowledge file for the task's topic (`testing.md` for tests, `security.md` for auth or
-   input handling, `database.md` for schema or queries) are read before any code is written,
+   input handling, `database.md` for schema or queries, `debugging.md` for a bug report, a
+   failing test, a crash, or behavior that nobody can explain) are read before any code is written,
    whatever the task's size or workflow path. A test written from habit because "add some tests"
    looked too small to route is the defect this rule names: the habits those files replace (fixed
    calendar dates, invented literal ids, a mocking library the skill bans) are exactly what shows
@@ -557,7 +558,9 @@ Before delivering work:
    has an entry with its disposition and ground (one line per file for `moved` and
    `mechanical`), and so does a changed test command, threshold, or filter. Put the ledger in the summary, or `Test changes: none`
    (`testing.md` ⛔ Hard Rule 3).
-6. Summarize the change, its rationale, and any caveats or warnings.
+6. Summarize the change, its rationale, and any caveats or warnings. The summary opens with the
+   `Failed or skipped` and `Unverified` lines and names the kind of evidence for each claim
+   that the change works (`general-problem-solving.md` §5).
 7. Report which skill files and knowledge files were read and which tools were used; the list is
    the evidence that the routing in Hard Rule 8 happened.
 

@@ -73,6 +73,11 @@ mechanism applied over the code in front of you) and save that, generalized, if 
 filter. When the skill set itself is the repo you're working in, fix the trigger there and save
 nothing.
 
+**A mistake that a tool can detect is a check to propose first.** When the correction is
+mechanical (a banned call, a wrong file layout, a format step that did not run), tell the user
+which check catches it. The check can be a lint rule, a type, a test, or a hook. Do not add
+the check without a request. Save the lesson too only if it passes the filter.
+
 Before saving, `vault_list project: "lessons"` and check for an existing lesson on the same idea. Pick the right write based on what's actually changing:
 
 - **Metadata only: the summary or tags need to be sharper, or the parent link needs to change.** Use `vault_set_meta`. No `content` resend, no new version. This is the cheap way to keep discovery working as you learn what surfaces well in retrieval. Use it freely.

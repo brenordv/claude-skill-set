@@ -13,8 +13,9 @@ Before touching any code:
 - **Read before writing**: Review the relevant code, understand existing patterns, and identify dependencies.
 - **Route before touching code**: name the skill for the language or framework the task touches and
   the knowledge file for its topic (`testing.md` for anything that adds or changes a test,
-  `security.md` for auth or input handling, `database.md` for schema or queries), and read them now,
-  before the first edit. Size doesn't gate this: "add some tests" routes to the language skill plus
+  `security.md` for auth or input handling, `database.md` for schema or queries,
+  `debugging.md` for a bug report, a failing test, a crash, or behavior that nobody can
+  explain), and read them now, before the first edit. Size doesn't gate this: "add some tests" routes to the language skill plus
   `testing.md` exactly as a feature would (`task-workflows.md` ⛔ Hard Rules item 5).
 
 **If anything is unclear, ask the user before proceeding.**
@@ -126,6 +127,15 @@ After implementation:
 
 Before handing off to the user:
 
+- **Start with what did not happen**: The first two lines of the report are
+  `Failed or skipped: <each step that failed or did not run, with its reason> | none` and
+  `Unverified: <each claim that no run checked> | none`. Do not repeat here a step that a
+  rule permits you to skip. That step stays on the `Path` line or in an `n/a` row of the
+  verify record. A claim that only a read of the code
+  supports goes on the `Unverified` line.
+- **Name the kind of evidence**: For each claim in the summary that the change works, say what
+  showed it. The kinds are a read of the code, a test with its level, a replay or a fixture,
+  and a live run. Do not give one kind as a different kind. A test against a mock is not a live check.
 - **Summarize what was done**: Brief description of the changes and their purpose.
 - **List skills and knowledge files used**: Report the skill files and knowledge files actually read for the task (e.g., "Used: csharp (SKILL.md, testing-guidelines.md), brain/knowledge/testing.md, security"). Code written in a language whose skill is missing from this list is the gap it looks like.
 - **Report test changes**: The test-change ledger, or `Test changes: none`, with the baseline and final test figures (`testing.md` ⛔ Hard Rule 3). Every test still red is named.

@@ -66,7 +66,9 @@ runtime surfaces mid-session:
    touched (its `SKILL.md` plus the reference file it names for the work at hand,
    `testing-guidelines.md` for anything that adds or changes a test) and the knowledge file for
    the task's topic (`brain/knowledge/testing.md` for test work, `brain/knowledge/security.md`
-   for auth or input handling, `brain/knowledge/database.md` for schema or queries). Task size
+   for auth or input handling, `brain/knowledge/database.md` for schema or queries,
+   `brain/knowledge/debugging.md` for a bug report, a failing test, a crash, or behavior that
+   nobody can explain). Task size
    picks the path; it never decides whether the rules for the task's language and topic apply.
    "Add some tests" is a C# task and a testing task however small the diff, and "it looked small,
    so I went straight to the diff" is the exact rationalization this rule exists to block. A
@@ -96,9 +98,10 @@ Pick the path by the task in front of you, before starting:
   The language skill and the topic's knowledge file are not on that skip list: they load on this path
   as on every other (⛔ Hard Rules item 5). Neither is `branch-review`: see "The diff decides
   whether a review runs" below. Neither is the baseline: run each gate command the task will run
-  once before the first edit, and put the baseline, the verify record, the test-change ledger
-  (or `Test changes: none`), the suppression list (or `Suppressions: none`), and any expectation
-  questions the review raised in the handoff, since this path has no checkpoint. A ledger entry
+  once before the first edit. This path has no checkpoint, so put these records in the handoff:
+  the baseline, the verify record, the test-change ledger (or `Test changes: none`), the
+  suppression list (or `Suppressions: none`), the debugging records on a defect task
+  (`debugging.md`, "Records"), and any expectation questions the review raised. A ledger entry
   whose disposition is `stale` or `defective` means the change touches behavior: escalate to
   full-work and carry the baseline and the entries already made into its checkpoint
   (`brain/knowledge/testing.md` ⛔ Hard Rules 2 and 3).
@@ -127,7 +130,8 @@ to run. Everything else gets the review, however small:
 
 "Can't tell" means review. On a lightweight task the review is dispatched as a subagent with the
 user's prompt, the declared path, the verify record (baseline rows included), the test-change
-ledger, the suppression list, and the `Expectations:` line with the merged expectations text
+ledger, the suppression list, the debugging records on a defect task (`debugging.md`,
+"Records"), and the `Expectations:` line with the merged expectations text
 written into the dispatch prompt, since there is no checkpoint to point at; blocking findings are
 fixed and re-reviewed as in Stage 2. When the review is skipped, the handoff lists the changed
 files so the skip can be checked at a glance.
@@ -148,12 +152,17 @@ Run autonomously end to end. Do not pause for approval between stages, do not as
 the workflow has started, and do not narrate each skill handoff. Only return to the user when the workflow
 completes, when Stage 1 leaves expectation questions (the pause in "Issue handling (Stage 1)"),
 when a loop cap is hit with unresolved issues (see issue handling below), when the
-suite can't go green without weakening a test (the red exit in Stage 2), or when the only way
+suite can't go green without weakening a test (the red exit in Stage 2), when a defect cannot
+be reproduced or its cause cannot be found (`brain/knowledge/debugging.md` ⛔ Hard Rule 7), or
+when the only way
 past a security rule's finding is to silence it (`coding-general.md` ⛔ Hard Rule 13). When the
 project's expectations are missing or incomplete, their setup runs at Stage 1 step 1, before the
 run turns autonomous (`project-expectations.md` ⛔ Hard Rule 2).
+The decision round of `system-architect` §1 runs at that step too: questions for the user come
+before the run turns autonomous. The panel and the review get the answers with the user's
+prompt.
 On a checkout that is someone else's, the check in `coding-general.md` ⛔ Hard Rule 14 is made
-there too, so its question is asked before the first gate command runs, and the answer with the
+at Stage 1 step 1 too, so its question is asked before the first gate command runs, and the answer with the
 listed files is the first line of the checkpoint's "Verify" section.
 
 ### Stage 1: Plan & review
@@ -268,7 +277,9 @@ the vault (per the protocol above), and the workflow proceeds directly to Stage 
    records the check form the language skill names; if a write form ran, the row says so. A
    `final` row holds the latest run only, and any edit after that run makes it stale: the command
    runs again. The tests row uses the baseline's command, or the difference is a test-change
-   ledger entry. Then, when the change has a runtime surface (an
+   ledger entry. An exit status of 0 alone does not make a tests row pass. The row also needs
+   the runner's count of tests run. Zero tests run, where the baseline ran some or the change
+   adds a test, is red. When the runner prints no count, the row says so. Then, when the change has a runtime surface (an
    endpoint, a CLI, a UI), exercise it end to end: use the runtime's `run` skill if one is listed (in
    Claude Code it launches and drives the project's app); if no such skill exists in the runtime, run
    the app or entry point directly and confirm the changed behavior with your own eyes. Fix every
@@ -306,9 +317,10 @@ the vault (per the protocol above), and the workflow proceeds directly to Stage 
    the review runs in the same conversation, its Summary says so in one sentence, and the handoff's
    `Path` line records it as `ran in the same conversation: <reason>`. Hand it the user's original
    prompt verbatim, the declared path, the progress checkpoint's note name (it holds the verify record
-   with its baseline rows, the test-change ledger, and the suppression list), the plan note's name with the
+   with its baseline rows, the test-change ledger, the suppression list, and the "Debugging" section
+   on a defect task), the plan note's name with the
    version recorded when Stage 1 finalized, and the `Expectations:` line with the merged
-   expectations text. The review re-runs the verify record's commands
+   expectations text. The notes of the plan hold the answers of the decision round. The review re-runs the verify record's commands
    itself and compares; it doesn't take the rows on trust.
 
 **Issue handling (Stage 2):**
@@ -323,7 +335,8 @@ the vault (per the protocol above), and the workflow proceeds directly to Stage 
   remaining issues with what was tried.
 
 On completion, the review is saved to the vault, and the workflow returns to the user with a summary of the
-work plus the compliance ledger: the `Path` and `Expectations:` lines ("Choosing a workflow"), the
+work, which opens with the `Failed or skipped` and `Unverified` lines
+(`general-problem-solving.md` §5), plus the compliance ledger: the `Path` and `Expectations:` lines ("Choosing a workflow"), the
 skill and knowledge files loaded for the work, the exact vault note names for the plan, the checkpoint,
 and the review, one Verify block (the review's `Verify re-run` line verbatim, then each command
 with its baseline and final result; where no review ran, the author's rows alone, which are then
@@ -353,7 +366,8 @@ gets a review, in the dispatch prompt.
   summary, the plan note's version at Stage 1 finalization, a "Verify" section holding the verify
   record (`baseline` rows from Stage 2 step 1, `final` rows from the verify gate), a "Test
   changes" section holding the test-change ledger (`testing.md` ⛔ Hard Rule 3), a
-  "Suppressions" section (`coding-general.md` ⛔ Hard Rule 13), and an "Expectation questions"
+  "Suppressions" section (`coding-general.md` ⛔ Hard Rule 13), a "Debugging" section on a
+  defect task (`debugging.md`, "Records"), and an "Expectation questions"
   section, each question written when it is collected (`project-expectations.md` ⛔ Hard Rule 5),
   each `none` until it has an entry. Repo-relative paths only, no machine-identifying details, secrets
   redacted; never paste raw `git_status` or diff output (see `machine-privacy.md`).
