@@ -13,11 +13,11 @@
 - The old shape had no discard arm. With CS8524 as an error, the old shape does not build.
 - The compiler does not report a missed member behind a discard arm, because CS8509 never
   fires there. IDE0072 reports the missed member. `dotnet format --verify-no-changes` reports
-  IDE0072 in every project. The build reports it only where the project sets
-  `EnforceCodeStyleInBuild`.
+  IDE0072 in every project, and that check is the gate. The build reports it only where the
+  project sets `EnforceCodeStyleInBuild`. The rule does not ask for that property.
 - IDE0072 checks only a switch whose input is the enum value. It does not check a tuple or a
-  property pattern. The rule tells the agent to switch on the state alone. For a transition
-  on state and trigger, each arm calls a method that switches on the trigger.
+  property pattern. The rule permits that switch. The agent compares its arms with the enum
+  and names the switch in the handoff as compile-unchecked.
 - `dotnet format` fills a missing arm with `=> throw new NotImplementedException()`, in every
   file of the project. In a switch that the agent wrote, the agent replaces that arm with the
   handling of the member. In a switch that the change did not write, the agent reverts the

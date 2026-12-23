@@ -201,12 +201,13 @@ from the top and stop at the first rung that does it.
    - Rust: `match` with no `_` arm; "the arms' patterns must cover all possibilities."
    - Python: a `match` or if-chain whose last branch calls `typing.assert_never` (3.11+), checked
      by the project's type checker.
-   - C#: a switch expression over the state alone that names every member and ends in a discard
-     arm that throws on a value no member names. The csharp skill's `.editorconfig` makes two
+   - C#: a switch expression that names every member and ends in a discard arm that throws on
+     a value no member names. The csharp skill's `.editorconfig` makes two
      diagnostics errors. CS8524 ("involving an unnamed enum value") rejects a switch that names
      every member and has no such arm. IDE0072 rejects one that misses a member ("When an enum
      switch expression is missing cases for one or more enum members"), but only when the
-     input of the switch is the enum value, not a tuple or a property pattern. A discard arm
+     input of the switch is the enum value. A switch on a tuple or a property pattern gets no
+     check, so the author compares its arms with the enum. A discard arm
      matches every value, so CS8509 ("does not handle all possible values") never fires behind
      one, and IDE0072 is what reports the next member. Microsoft Learn's switch-expression page
      gives the discard arm as the way "to guarantee that a `switch` expression handles all
