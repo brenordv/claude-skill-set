@@ -1,5 +1,43 @@
 # Changelog
 
+## v43
+- `csharp` Hard Rule 19 has a new shape for a switch over a state enum. The switch expression
+  names every member and ends in a discard arm that throws. The exception carries the value.
+  The discard arm is only for a value that no member names.
+- The rule no longer tells the agent to add `<NoWarn>$(NoWarn);8524</NoWarn>`. The rule now
+  bans each way to silence CS8524 or IDE0072: `NoWarn`, `#pragma warning disable`,
+  `[SuppressMessage]`, and a changed severity. The suppression ground in §18 step 2 is gone.
+- The canonical `skills/csharp/.editorconfig` makes two diagnostics errors. CS8524 rejects a
+  switch expression that names every enum member and has no arm for the other values. IDE0072
+  rejects a switch expression that misses a member, with or without a discard arm.
+- The old shape had no discard arm. With CS8524 as an error, the old shape does not build.
+- The compiler does not report a missed member behind a discard arm, because CS8509 never
+  fires there. IDE0072 reports the missed member. `dotnet format --verify-no-changes` reports
+  IDE0072 in every project. The build reports it only where the project sets
+  `EnforceCodeStyleInBuild`.
+- IDE0072 checks only a switch whose input is the enum value. It does not check a tuple or a
+  property pattern. The rule tells the agent to switch on the state alone. For a transition
+  on state and trigger, each arm calls a method that switches on the trigger.
+- `dotnet format` fills a missing arm with `=> throw new NotImplementedException()`, in every
+  file of the project. In a switch that the agent wrote, the agent replaces that arm with the
+  handling of the member. In a switch that the change did not write, the agent reverts the
+  edit and names the file in the handoff. §18 step 2 has the search for those arms.
+- The two diagnostics fire on every enum switch expression in a project, and not only on a
+  state enum. A finding in code that the change does not touch stays and goes in the handoff.
+  For a few members of an enum that is not a state, the rule gives `is` or an if chain.
+- An existing `NoWarn` entry for 8524 stops the CS8524 error. A project can also have an old
+  copy of the `.editorconfig` without the two lines. The agent names each case in the
+  handoff, and the owner of the project makes the change.
+- The delegate sample in the rule now uses a typed `Action` local. The `var` form did not
+  compile (CS8506).
+- `unity` §2 follows the rule. Its sample has the discard arm. The `Assets/csc.rsp` flag is
+  now `-warnaserror+:8524`, and the owner of the project chooses it. The skill bans
+  `-nowarn:8524`. In a Unity project, the agent compares each state switch with its enum
+  before handoff.
+- `brain/knowledge/implicit-state-machines.md` gives the new C# setup in rung 2 of "Making it
+  explicit". Its source list has the IDE0072 page.
+- This version adds no eval case, no lint check, no hook, and no `CLAUDE.md` change.
+
 ## v42
 - `brain/knowledge/task-workflows.md` has a new section, "Task records". One table names the
   four records that the author writes while a task runs: the verify record, the test-change

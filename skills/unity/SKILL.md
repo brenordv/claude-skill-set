@@ -126,19 +126,22 @@ public float GetSpeedMultiplier(PlayerState state) => state switch
     PlayerState.Running => 1.8f,
     PlayerState.Crouching => 0.5f,
     PlayerState.Stunned => 0f,
+    _ => throw new ArgumentOutOfRangeException(nameof(state), state, "Unknown player state."),
 };
 
 // Span<T> for zero-alloc string/array work in tools & editor code
 var extension = filePath.AsSpan()[filePath.LastIndexOf('.')..];
 ```
 
-With no discard arm, a new `PlayerState` member raises CS8509 here. By default Unity compiles with
+The discard arm throws on a value that no `PlayerState` member names. By default Unity compiles with
 its own pipeline, and one documented route for compiler options is a `csc.rsp` response file in
 `Assets`, in `csc.exe` syntax
 ([Windows Player settings](https://docs.unity.com/en-us/engine/6000.3/manual/platform-specific/windows/playersettings),
 [errors and warnings options](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-options/errors-warnings)):
-`-nowarn:8524` there quiets the unnamed-value warning, and `-warnaserror+:8509` makes a missed
-member a compile error, a project-wide setting for the project's owner to choose. Player Settings'
+`-warnaserror+:8524` there makes a state switch that names every member and has no discard arm a
+compile error, a project-wide setting for the project's owner to choose. Never add `-nowarn:8524`
+(csharp Hard Rule 19). A discard arm hides a member that the switch misses from the compiler.
+Before handoff, compare each state switch with its enum. Player Settings'
 Additional Compiler Arguments takes the same flags; use one place, not both, since the Windows
 Player settings page warns that an argument defined in both can cause errors.
 
