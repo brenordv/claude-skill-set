@@ -201,17 +201,18 @@ from the top and stop at the first rung that does it.
    - Rust: `match` with no `_` arm; "the arms' patterns must cover all possibilities."
    - Python: a `match` or if-chain whose last branch calls `typing.assert_never` (3.11+), checked
      by the project's type checker.
-   - C#: a switch expression with no discard arm, so a missed member raises CS8509 ("does not
-     handle all possible values"), with CS8524 (unnamed enum values) suppressed in the project
-     (`NoWarn`). A discard arm matches every value, so CS8509 never fires, even when that arm
-     throws, and a new member would compile. Microsoft Learn's switch-expression page advises the
-     opposite ("To guarantee that a `switch` expression handles all possible input values,
-     provide a `switch` expression arm with a discard pattern."); this setup gets totality from
-     the runtime instead, which throws on an unmatched value (`SwitchExpressionException` on .NET
-     Core 3.0 and later), and keeps CS8509 for the next member. Raising CS8509 to an error is a
-     project-wide setting the owner chooses: a handoff recommendation, except in a project file
-     the change creates (csharp Hard Rule 19). The compiler raises no exhaustiveness warning on
-     switch statements, so the state dispatch has to be a switch expression.
+   - C#: a switch expression that names every member and ends in a discard arm that throws on
+     a value no member names. The csharp skill's `.editorconfig` makes CS8524
+     ("involving an unnamed enum value") an error. It rejects a switch that names every member
+     and has no such arm. A discard arm matches every value, so CS8509 ("does not handle all
+     possible values") never fires behind one. No build check reports a member that the switch
+     misses: the author compares the arms with the enum, and the discard arm throws on that
+     member at run time. IDE0072 ("When an enum switch expression is missing cases for one or
+     more enum members") shows the missed member in the editor, as a suggestion. Microsoft
+     Learn's switch-expression page gives the discard arm as the way "to guarantee that a
+     `switch` expression handles all possible input values". CS8524 is never silenced (csharp
+     Hard Rule 19). It does not check a switch statement, so the state dispatch has to be a
+     switch expression.
 3. Representation changes, as Suggestions, and in review mode only on code the change touches:
    - collapse exclusive flags into one status value and derive the booleans from it (Nystrom,
      Dodds);
@@ -400,10 +401,10 @@ a requeue risks.
 - Python, `typing.assert_never`: https://docs.python.org/3/library/typing.html#typing.assert_never
 - Microsoft Learn, pattern-matching warnings (CS8509, CS8524):
   https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-messages/pattern-matching-warnings
-- Microsoft Learn, switch expression (the exception an unmatched value throws on each platform;
-  its union-type guidance applies the same reasoning: "Prefer a `null` arm to a `var` or discard
-  arm so that adding a new case type still produces a non-exhaustiveness warning"):
+- Microsoft Learn, switch expression (the discard arm as the guarantee of exhaustiveness):
   https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/switch-expression
+- Microsoft Learn, IDE0072 (add missing cases to switch expression):
+  https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/ide0072
 - Erlang/OTP, `gen_statem` behaviour (state time-outs): https://www.erlang.org/doc/system/statem.html
 - Biffle, "The Typestate Pattern in Rust": https://cliffle.com/blog/rust-typestate/
 - Mermaid, state diagrams: https://mermaid.js.org/syntax/stateDiagram.html
