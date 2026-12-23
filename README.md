@@ -324,7 +324,7 @@ threat-model rules. Full rules in `skills/brain/knowledge/project-expectations.m
 | `csharp`                       | Production C#: formatting, naming, async, DI, xUnit; nullable disabled, one public type per file                                                                        |
 | `python`                       | Production Python: PEP 8, type safety, testing                                                                                                                          |
 | `rust`                         | Idiomatic Rust: `anyhow`-by-default error handling, borrow over clone, clippy-clean                                                                                     |
-| `angular`                      | Angular v17+: Signals, standalone components, zoneless, SSR/hydration, RxJS                                                                                             |
+| `angular`                      | Angular v22: Signals, standalone components, zoneless, SSR/hydration, RxJS                                                                                              |
 | `reactjs`                      | React 19+/TypeScript: hooks, component architecture, state, performance, a11y                                                                                           |
 | `nextjs`                       | Next.js App Router: Server/Client Components, Server Actions, deployment                                                                                                |
 | `game-developer`               | Game design and system architecture, applied before any game code is written                                                                                            |

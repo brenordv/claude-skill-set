@@ -144,10 +144,10 @@ Key rules:
 ## Row-level security (RLS)
 
 ```sql
-ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
-ALTER TABLE orders FORCE ROW LEVEL SECURITY;
+ALTER TABLE sales_order ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sales_order FORCE ROW LEVEL SECURITY;
 
-CREATE POLICY user_orders ON orders
+CREATE POLICY user_sales_order ON sales_order
   FOR ALL
   USING ((SELECT current_setting('app.user_id')::bigint) = user_id);
 ```
@@ -175,11 +175,11 @@ Membership-model traps (authorization via a join table granting users a role on 
 ```sql
 CREATE ROLE app_readonly NOLOGIN;
 GRANT USAGE ON SCHEMA public TO app_readonly;
-GRANT SELECT ON public.products, public.categories TO app_readonly;
+GRANT SELECT ON public.product, public.category TO app_readonly;
 
 CREATE ROLE app_writer NOLOGIN;
 GRANT USAGE ON SCHEMA public TO app_writer;
-GRANT SELECT, INSERT, UPDATE ON public.orders TO app_writer;
+GRANT SELECT, INSERT, UPDATE ON public.sales_order TO app_writer;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO app_writer;
 ```
 
@@ -210,8 +210,8 @@ CREATE OR REPLACE FUNCTION transfer_funds(
 LANGUAGE plpgsql
 AS $$
 BEGIN
-  UPDATE accounts SET balance = balance - amount WHERE id = sender_id;
-  UPDATE accounts SET balance = balance + amount WHERE id = receiver_id;
+  UPDATE account SET balance = balance - amount WHERE id = sender_id;
+  UPDATE account SET balance = balance + amount WHERE id = receiver_id;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Receiver account % not found', receiver_id;
   END IF;
@@ -361,4 +361,4 @@ See `references/ecosystem.md` for ORM integration (SQLAlchemy, Prisma, general O
 
 ## Examples
 
-See `references/examples.md` for runnable DDL/SQL: users table, orders with FK index, queue processing with `SKIP LOCKED`, and full-text search.
+See `references/examples.md` for runnable DDL/SQL: `app_user` table, `sales_order` with FK index, queue processing with `SKIP LOCKED`, and full-text search.

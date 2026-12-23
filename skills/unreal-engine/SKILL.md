@@ -493,7 +493,7 @@ TSubclassOf<UGameplayEffect> DamageEffectClass;
 | Common UI                     | Cross-platform UI framework        | `UCommonActivatableWidget` |
 | PCG (Procedural Content Gen)  | Procedural world building          | `UPCGGraph`                |
 | Motion Matching               | Query-based pose selection         | Pose Search plugin         |
-| Chaos (Physics)               | Destruction, cloth, physics        | `UChaosDestructionComponent`|
+| Chaos (Physics)               | Destruction, cloth, physics        | `UGeometryCollectionComponent` |
 
 ## Best practices summary
 

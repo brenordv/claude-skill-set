@@ -15,7 +15,7 @@ You are an expert Azure Event Hubs developer. You help build high-throughput eve
 
 ## Core concepts
 
-- **Namespace**: DNS-scoped container (`<name>.servicebus.windows.net`) hosting one or more Event Hubs. Throughput units (Standard) or processing units (Premium/Dedicated) control capacity.
+- **Namespace**: DNS-scoped container (`<name>.servicebus.windows.net`) hosting one or more Event Hubs. Throughput units (Basic, Standard) or processing units (Premium) set a namespace's capacity; a Dedicated cluster is sized in capacity units.
 - **Event Hub**: A partitioned, append-only log. Each hub has up to 32 partitions (Basic, Standard), 100 (Premium), or 1,024 (Dedicated).
 - **Partition**: Ordered, immutable sequence of events. Events are retained for up to 1 day (Basic), 7 days (Standard), or 90 days (Premium, Dedicated). Each partition is consumed independently.
 - **Consumer Group**: A view of the entire Event Hub. Each group tracks its own offsets. Maximum 1 per hub (Basic), 20 (Standard), 100 (Premium), or 1,000 (Dedicated). Default: `$Default`.

@@ -36,7 +36,15 @@ missing audit record, no alert on an authentication failure) is rated under
 keeps its scale (`brain/knowledge/code-review.md` §3), and a failing test or verify gate is never
 a follow-up.
 
+A run that cannot query the system's metrics, logs, or traces says so at the top of its report and
+names what it read instead: source code, configuration, dashboard and alert definitions. It marks
+each finding as read from source and states no value or trend as observed. A rating that turns on
+an SLO, an error budget, or a burn rate the run has no data for is raised as an expectation
+question, listed under "Expectation questions" in the report, and is never assumed.
+
 **Self-check** before reporting: does every problem carry its rating and the test that gave it?
+Does the report say which telemetry the run could not query, and is every rating that needed a
+figure the run lacked raised as an expectation question?
 
 ## Use this skill when
 
