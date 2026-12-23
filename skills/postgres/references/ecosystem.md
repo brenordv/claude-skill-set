@@ -28,7 +28,7 @@ Companion to `postgres/SKILL.md`.
 
 ### AWS RDS / Aurora PostgreSQL
 
-- Aurora: Up to 5x throughput over standard PostgreSQL. Read replicas share storage.
+- Aurora: Stores data in a cluster volume copied across Availability Zones. Up to 15 read replicas share that volume, and one is promoted on failover.
 - Use RDS Performance Insights for query analysis.
 - Multi-AZ for HA. Cross-region read replicas for DR.
 

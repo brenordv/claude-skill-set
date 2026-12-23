@@ -95,8 +95,8 @@ Write-Output "Value: $value"
 ## 8. JSON
 
 - Always pass `-Depth` to `ConvertTo-Json`; the default of 2 flattens deeper nested objects into
-  their `ToString()` forms. PowerShell 7.1 and later warn when that happens; don't rely on the
-  warning. Example: `$data | ConvertTo-Json -Depth 10`.
+  their `ToString()` forms. Windows PowerShell 5.1 does it silently. PowerShell 7.1 and later warn
+  when that happens; don't rely on the warning. Example: `$data | ConvertTo-Json -Depth 10`.
 - Read with `-Raw`: `Get-Content $path -Raw | ConvertFrom-Json`. Without it the JSON arrives line
   by line.
 - Write with `... | Out-File $path -Encoding UTF8` (on 5.1 this includes a BOM, which PowerShell

@@ -341,10 +341,9 @@ See `references/dmv-queries.md` for ready-to-run diagnostic queries: top resourc
 
 ### Azure Monitor and Alerts
 
-- Enable **Azure SQL Analytics** for cross-database monitoring dashboards.
 - Configure **Diagnostic Settings** to send metrics/logs to Log Analytics, Event Hubs, or Storage.
 - Key metrics to alert on: DTU/CPU percentage >80%, storage >85%, deadlocks, failed connections, long-running queries.
-- Use **Intelligent Insights** for automatic performance issue detection (regressions, resource limits).
+- Use **Intelligent Insights** (preview) for automatic performance issue detection (regressions, resource limits).
 
 ---
 
@@ -355,7 +354,7 @@ See `references/dmv-queries.md` for ready-to-run diagnostic queries: top resourc
 | Tool | Best For | Notes |
 |---|---|---|
 | Azure Database Migration Service (DMS) | Large-scale, minimal downtime | Online and offline modes |
-| Data Migration Assistant (DMA) | Assessment + small migrations | Identifies compatibility issues |
+| Azure Migrate or SQL Server enabled by Azure Arc | Readiness assessment | Replaces Data Migration Assistant (DMA), retired July 16, 2025 |
 | DACPAC/BACPAC | Schema + data export/import | `SqlPackage` CLI |
 | SSMS Import/Export | Ad-hoc data movement | Not for schema migrations |
 | EF Core Migrations | Code-first .NET apps | Version-controlled schema changes |
