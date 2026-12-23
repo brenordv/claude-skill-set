@@ -83,6 +83,23 @@ Before the first edit, ask "which
 skill file and which knowledge file did I read for this task?" If the answer is none, stop and read
 them.
 
+## Task records
+
+The task records are the records that the author writes while a task runs. The lists that
+carry them as a group name them as "the task records". A new kind of record gets one row in
+this table. After you add a row, examine the two places that name records one by one. They are
+Stage 2 step 1 and the compliance ledger in the handoff of a full-work task.
+
+| Record | Its rule | Section of the checkpoint |
+|--------|----------|---------------------------|
+| The verify record: a `baseline` row and a `final` row for each gate command | Stage 2, steps 1 and 2 | "Verify" |
+| The test-change ledger, or `Test changes: none` | `testing.md` ⛔ Hard Rule 3 | "Test changes" |
+| The suppression list, or `Suppressions: none` | `coding-general.md` ⛔ Hard Rule 13 | "Suppressions" |
+| The debugging records, on a defect task only | `debugging.md`, "Records" | "Debugging" |
+
+A full-work task keeps the task records in the progress checkpoint. A lightweight task puts
+them in the handoff and, when its diff gets a review, in the dispatch prompt.
+
 ## Choosing a workflow
 
 Pick the path by the task in front of you, before starting:
@@ -98,10 +115,8 @@ Pick the path by the task in front of you, before starting:
   The language skill and the topic's knowledge file are not on that skip list: they load on this path
   as on every other (⛔ Hard Rules item 5). Neither is `branch-review`: see "The diff decides
   whether a review runs" below. Neither is the baseline: run each gate command the task will run
-  once before the first edit. This path has no checkpoint, so put these records in the handoff:
-  the baseline, the verify record, the test-change ledger (or `Test changes: none`), the
-  suppression list (or `Suppressions: none`), the debugging records on a defect task
-  (`debugging.md`, "Records"), and any expectation questions the review raised. A ledger entry
+  once before the first edit. This path has no checkpoint. Put the task records ("Task records"
+  above) in the handoff, with any expectation questions that the review raised. A ledger entry
   whose disposition is `stale` or `defective` means the change touches behavior: escalate to
   full-work and carry the baseline and the entries already made into its checkpoint
   (`brain/knowledge/testing.md` ⛔ Hard Rules 2 and 3).
@@ -128,13 +143,16 @@ to run. Everything else gets the review, however small:
   files, `CLAUDE.md`, agent rules, prompt templates, hook and MCP settings;
 - a documentation hunk that changes a command the reader is told to run.
 
-"Can't tell" means review. On a lightweight task the review is dispatched as a subagent with the
-user's prompt, the declared path, the verify record (baseline rows included), the test-change
-ledger, the suppression list, the debugging records on a defect task (`debugging.md`,
-"Records"), and the `Expectations:` line with the merged expectations text
-written into the dispatch prompt, since there is no checkpoint to point at; blocking findings are
-fixed and re-reviewed as in Stage 2. When the review is skipped, the handoff lists the changed
-files so the skip can be checked at a glance.
+"Can't tell" means review. On a lightweight task, dispatch the review as a subagent. The path
+has no checkpoint, so write these items into the dispatch prompt:
+
+- the user's prompt
+- the declared path
+- the task records ("Task records" above)
+- the `Expectations:` line with the merged expectations text
+
+Fix blocking findings and re-review them as in Stage 2. When the review is skipped, the handoff
+lists the changed files so the skip can be checked at a glance.
 
 Whatever the choice, the final handoff names the path that ran (full-work, lightweight, planning-only,
 or none) and the skill and knowledge files read for it. The path goes in one line:
@@ -315,13 +333,15 @@ the vault (per the protocol above), and the workflow proceeds directly to Stage 
 3. `[skill: branch-review]`: review the work that was done. The review is dispatched as a subagent
    that wrote none of the diff, so the reader is not the author. When the runtime can't spawn one,
    the review runs in the same conversation, its Summary says so in one sentence, and the handoff's
-   `Path` line records it as `ran in the same conversation: <reason>`. Hand it the user's original
-   prompt verbatim, the declared path, the progress checkpoint's note name (it holds the verify record
-   with its baseline rows, the test-change ledger, the suppression list, and the "Debugging" section
-   on a defect task), the plan note's name with the
-   version recorded when Stage 1 finalized, and the `Expectations:` line with the merged
-   expectations text. The notes of the plan hold the answers of the decision round. The review re-runs the verify record's commands
-   itself and compares; it doesn't take the rows on trust.
+   `Path` line records it as `ran in the same conversation: <reason>`. Hand it these items:
+   - the user's original prompt, verbatim
+   - the declared path
+   - the name of the progress checkpoint note, which holds the task records ("Task records")
+   - the name of the plan note, with the version recorded when Stage 1 finalized
+   - the `Expectations:` line with the merged expectations text
+
+   The notes of the plan hold the answers of the decision round. The review re-runs the verify
+   record's commands itself and compares; it doesn't take the rows on trust.
 
 **Issue handling (Stage 2):**
 - **Blocking review findings** (every Critical one, and each Important one whose fix is a change to
@@ -334,17 +354,27 @@ the vault (per the protocol above), and the workflow proceeds directly to Stage 
 - **Cap:** limit to 3 cycles. If blocking issues remain after the 3rd, stop and report the specific
   remaining issues with what was tried.
 
-On completion, the review is saved to the vault, and the workflow returns to the user with a summary of the
-work, which opens with the `Failed or skipped` and `Unverified` lines
-(`general-problem-solving.md` §5), plus the compliance ledger: the `Path` and `Expectations:` lines ("Choosing a workflow"), the
-skill and knowledge files loaded for the work, the exact vault note names for the plan, the checkpoint,
-and the review, one Verify block (the review's `Verify re-run` line verbatim, then each command
-with its baseline and final result; where no review ran, the author's rows alone, which are then
-the author's word only), the test-change ledger copied from the checkpoint (or
-`Test changes: none`), the review's `Test integrity lens` line verbatim, the `Suppressions` line
-with its entries (or `Suppressions: none`), every test still red by
-name, the expectation questions Stage 2 collected, and the review outcome with the number of
-Critical findings and of Important findings still standing. When no subagent ran the review, the
+On completion, the review is saved to the vault, and the workflow returns to the user with a
+summary of the work. The summary opens with the `Failed or skipped` and `Unverified` lines
+(`general-problem-solving.md` §5). The compliance ledger follows, with these items:
+
+- the `Path` and `Expectations:` lines ("Choosing a workflow")
+- the skill and knowledge files loaded for the work
+- the exact vault note names for the plan, the checkpoint, and the review
+- one Verify block: the review's `Verify re-run` line verbatim, then each command with its
+  baseline and final result. Where no review ran, the block holds the author's rows alone,
+  which are then the author's word only.
+- the test-change ledger copied from the checkpoint, or `Test changes: none`
+- the review's `Test integrity lens` line verbatim
+- the `Suppressions` line with its entries, or `Suppressions: none`
+- on a defect task, the debugging records copied from the checkpoint (`debugging.md`,
+  "Records")
+- every test still red, by name
+- the expectation questions Stage 2 collected
+- the review outcome, with the number of Critical findings and of Important findings still
+  standing
+
+When no subagent ran the review, the
 outcome carries `ran in the same conversation: <reason>` beside it, so a self-review never reads as
 an independent one. When the suite ended red and no review ran, the block opens with
 `Verify re-run: not run: review not run, suite red`. The ledger is what makes the report checkable: one `vault_get` on a
@@ -363,11 +393,8 @@ gets a review, in the dispatch prompt.
   Stage 1 for expectation questions creates it before the pause. When a `PROGRESS:` checkpoint
   already links to the plan note, update that note instead of creating another.
 - **Content**: DONE / IN FLIGHT / NEXT as a checklist, current branch, a one-line uncommitted-state
-  summary, the plan note's version at Stage 1 finalization, a "Verify" section holding the verify
-  record (`baseline` rows from Stage 2 step 1, `final` rows from the verify gate), a "Test
-  changes" section holding the test-change ledger (`testing.md` ⛔ Hard Rule 3), a
-  "Suppressions" section (`coding-general.md` ⛔ Hard Rule 13), a "Debugging" section on a
-  defect task (`debugging.md`, "Records"), and an "Expectation questions"
+  summary, the plan note's version at Stage 1 finalization, one section for each task record under
+  the name that "Task records" gives it, and an "Expectation questions"
   section, each question written when it is collected (`project-expectations.md` ⛔ Hard Rule 5),
   each `none` until it has an entry. Repo-relative paths only, no machine-identifying details, secrets
   redacted; never paste raw `git_status` or diff output (see `machine-privacy.md`).
