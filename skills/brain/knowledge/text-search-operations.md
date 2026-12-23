@@ -39,7 +39,10 @@ withholds a file whose *content* matches a known secret shape from the read tool
 7. **Exemption against over-application**: piping a command's *own output* through `head`/`grep`
    (`dotnet test | tail -20`) is output trimming, not file probing, and stays fine. So does shell text
    tooling inside scripts authored as deliverables for the user; the rule governs what the agent
-   executes, not what it writes for others to run.
+   executes, not what it writes for others to run. A command run on another host through `ssh` or a
+   container exec is outside this rule only for files the native tools and text-search cannot
+   reach. A mount of the local machine, or `ssh` back into it, is not another host. Item 8 holds on
+   every host.
 8. **Never make a secret file the target of a search, listing, or read.** A file that looks like a
    secret (`.env` and its variants, `appsettings.json`, `secrets.*`, `credentials.*`, `*.key`, `*.pem`,
    `*.pfx`, `*.p12`, `*.jks`, `*.keystore`, `master.key`, `private_key`, `.htpasswd`) is not yours to

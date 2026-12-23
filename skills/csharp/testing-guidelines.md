@@ -383,11 +383,18 @@ green". The decision is between writing the missing test and reporting the gap t
 lowering `--cov-threshold` or adding an `--exclude` to pass is a weakening move that needs a
 ledger entry and a ground (`brain/knowledge/testing.md` ⛔ Hard Rule 3).
 
-The two halves run at different times. While iterating and at handoff, run only the coverage half
-(`--skip-mutants`). The mutation half is opt-in and wants committed work, and a commit is the
-user's action alone: never commit, stage, or stash to satisfy the gate. Once the coverage half
-passes, ask the user whether they want the mutation phase and, if so, to commit the changes
-themselves; only then run the gate without `--skip-mutants`.
+The two halves run at different times. While iterating, after each fix, and at handoff, run only
+the coverage half (`--skip-mutants`). The mutation half is the last step of a medium or large
+change, never part of each round: offer it once, in the final handoff of a full-work task
+(`brain/knowledge/task-workflows.md`, "Choosing a workflow") after the review has come back clean,
+and don't raise it on a lightweight change unless the user asks. Clean means APPROVED, or CONCERNS
+resting only on findings marked for the user. The handoff carries one line beside its Verify
+block, `mutation: not run: <reason>` (for the offer, `offered, waiting for the user`); a run after
+the user's yes replaces that line with the gate's own result. It runs only on the user's yes and
+on committed work. The commit follows `brain/knowledge/coding-general.md` §9: it is the user's
+unless they granted it, and it is never made just to satisfy the gate. Then run the gate without
+`--skip-mutants`. A surviving mutant is fixed with a test or a code change, which is a new diff:
+the verify gate and the review run on it again.
 
 ### Install
 
@@ -450,7 +457,7 @@ paths separate.
 ### Runtime and caveats
 
 - Mutation testing runs a build plus a test run per mutant: minutes, not seconds, even scoped with
-  `--since`. Iterate with `--skip-mutants`; the full gate waits for the user's opt-in and commit.
+  `--since`. Iterate with `--skip-mutants`; the full gate waits for the user's yes and committed work.
 - The gate assumes the VSTest runner, the current `dotnet test` default; the coverlet collector is
   a VSTest data collector, so a repo switched to Microsoft.Testing.Platform via `global.json`
   needs the `--lcov-file` escape hatch (see "xUnit v3 and Microsoft.Testing.Platform repos" above).

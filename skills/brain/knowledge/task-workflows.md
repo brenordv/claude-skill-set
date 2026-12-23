@@ -132,7 +132,7 @@ files so the skip can be checked at a glance.
 
 Whatever the choice, the final handoff names the path that ran (full-work, lightweight, planning-only,
 or none) and the skill and knowledge files read for it. The path goes in one line:
-`Path: <path>; review: ran | skipped, all changed files prose: <list> | not run: suite red | n/a; path check: clean | <fact> | n/a`.
+`Path: <path>; review: ran | ran in the same conversation: <reason> | skipped, all changed files prose: <list> | not run: suite red | n/a; path check: clean | <fact> | n/a`.
 The project's `Expectations:` line (`brain/knowledge/project-expectations.md` §Visibility) goes
 beside it.
 A report with no plan note is legitimate only under a declared non-full-work path. One with no
@@ -285,16 +285,23 @@ the vault (per the protocol above), and the workflow proceeds directly to Stage 
    red test's name and file, the diagnosis reached, what was tried, and "review not run: suite
    red"; write the same to the checkpoint first.
 
-3. `[skill: branch-review]`: review the work that was done. Hand it the user's original prompt
-   verbatim, the declared path, the progress checkpoint's note name (it holds the verify record
+3. `[skill: branch-review]`: review the work that was done. The review is dispatched as a subagent
+   that wrote none of the diff, so the reader is not the author. When the runtime can't spawn one,
+   the review runs in the same conversation, its Summary says so in one sentence, and the handoff's
+   `Path` line records it as `ran in the same conversation: <reason>`. Hand it the user's original
+   prompt verbatim, the declared path, the progress checkpoint's note name (it holds the verify record
    with its baseline rows, the test-change ledger, and the suppression list), the plan note's name with the
    version recorded when Stage 1 finalized, and the `Expectations:` line with the merged
    expectations text. The review re-runs the verify record's commands
    itself and compares; it doesn't take the rows on trust.
 
 **Issue handling (Stage 2):**
-- **Blocking review findings** → hand back to the programming language skill to fix them, re-run the verify
-  gate, then re-review the affected areas (not necessarily the whole diff again).
+- **Blocking review findings** (every Critical one, and each Important one whose fix is a change to
+  the diff or its records; `code-review.md` §3) → hand back to the programming language skill to fix
+  them, re-run the verify gate, then re-review the affected areas (not necessarily the whole diff
+  again). An Important finding the review marks `for the user` (a notice, or a question only the
+  user can answer) starts no cycle: it goes to the handoff, and the workflow may end with the
+  review at CONCERNS.
 - **Suggestions** → apply the worthwhile ones; skip the rest.
 - **Cap:** limit to 3 cycles. If blocking issues remain after the 3rd, stop and report the specific
   remaining issues with what was tried.
@@ -307,7 +314,10 @@ with its baseline and final result; where no review ran, the author's rows alone
 the author's word only), the test-change ledger copied from the checkpoint (or
 `Test changes: none`), the review's `Test integrity lens` line verbatim, the `Suppressions` line
 with its entries (or `Suppressions: none`), every test still red by
-name, the expectation questions Stage 2 collected, and the review outcome. When the suite ended red and no review ran, the block opens with
+name, the expectation questions Stage 2 collected, and the review outcome with the number of
+Critical findings and of Important findings still standing. When no subagent ran the review, the
+outcome carries `ran in the same conversation: <reason>` beside it, so a self-review never reads as
+an independent one. When the suite ended red and no review ran, the block opens with
 `Verify re-run: not run: review not run, suite red`. The ledger is what makes the report checkable: one `vault_get` on a
 named note confirms a stage ran (⛔ Hard Rules item 2).
 

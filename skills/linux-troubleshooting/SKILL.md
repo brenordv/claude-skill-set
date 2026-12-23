@@ -22,6 +22,12 @@ Use this workflow when:
 - Resolving disk space issues
 - Debugging application errors
 
+## Where the commands run
+
+The command blocks below are for the affected host. Handed to the user to run, they go as written. On the machine the agent itself runs on, reading a file follows `brain/knowledge/text-search-operations.md`: a log or config file is read with the runtime's native file tools, or text-search where it reaches, never with `cat`, `tail`, or `grep` on a path. On another host over SSH, where those tools can't reach, send one command per `ssh` call. Trimming a command's own output through a pipe (`dmesg | tail -50`) is fine anywhere. The secret-file ban holds on every host.
+
+A command that follows (`journalctl -f`, `strace -p`) never returns: the agent runs a bounded form (`journalctl -n 100`), and the follow form is for the user's own terminal.
+
 ## Workflow Phases
 
 ### Phase 1: Initial Assessment
@@ -32,12 +38,12 @@ Use this workflow when:
 3. Identify symptoms
 4. Gather error messages
 5. Document findings
+6. Read `/etc/os-release` for the distribution and version
 
 #### Commands
 ```bash
 uptime
 hostnamectl
-cat /etc/os-release
 dmesg | tail -50
 ```
 
@@ -86,10 +92,11 @@ strace -p PID
 
 #### Commands
 ```bash
-journalctl -xe
-tail -f /var/log/syslog
-grep -i error /var/log/*
+journalctl -x -n 100 --no-pager
+journalctl -p err -b --no-pager
 ```
+
+On a host without journald, or for a service that logs only to files under `/var/log/`, read those files as "Where the commands run" says (over SSH, `tail -n 100 <file>` and `grep -i error <file>`).
 
 ### Phase 5: Network Diagnostics
 

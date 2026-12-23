@@ -157,7 +157,7 @@ Whatever the crate kind, a handled error ends the way Hard Rule 6 says.
 - Test happy paths, error conditions, and meaningful boundary values
 - Every error arm you add has a test that makes the dependency fail that way (Hard Rule 6, `brain/knowledge/testing.md` ⛔ Hard Rule 1)
 - Add tests where it makes sense; don't add them purely for coverage numbers
-- New-code quality gate: `scripts/rust_quality_gate.py --skip-mutants` checks diff coverage before handoff; the mutation half is opt-in and runs only after the user has committed the work themselves and asked for it; see `testing-guidelines.md` §"New-code quality gate"
+- New-code quality gate: `scripts/rust_quality_gate.py --skip-mutants` checks diff coverage before handoff; the mutation half is offered once, as the last step of a full-work task, and runs only on the user's yes and on committed work; see `testing-guidelines.md` §"New-code quality gate"
 
 ### 7. Forbidden
 

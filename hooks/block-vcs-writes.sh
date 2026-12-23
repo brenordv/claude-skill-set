@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
-# PreToolUse hook for the Bash and PowerShell tools: block VCS state changes the agent must never
-# make. Two families: git writes the user owns (commit, add, stash except list/show), and every
-# `gh stack` subcommand other than `view` (stack creation/mutation is the user's responsibility).
+# PreToolUse hook for the Bash and PowerShell tools: block VCS state changes for a user who wants
+# them blocked whoever asks. Two families: git writes the user owns (commit, add, stash except
+# list/show), and every `gh stack` subcommand other than `view` (stack creation/mutation is the
+# user's responsibility).
 # POSIX port of block-vcs-writes.ps1 (Windows uses the .ps1). JSON in/out is handled by Perl with
 # JSON::PP, a core module present on stock macOS and Ubuntu, so there is nothing to install.
 #
-# Unlike route-to-text-tools, which routes read-only git to the git-ops MCP and deliberately allows
-# all git writes, this hook encodes a policy choice: the user manages git, the agent never stages,
-# commits, or stashes. Don't install it if you want the agent making commits. Other git writes
-# (push, checkout, merge, ...) are untouched; those happen on explicit request and still pass the
-# permission prompt.
+# route-to-text-tools routes read-only git to the git-ops MCP and deliberately allows all git
+# writes. This hook, once installed, denies the plain `git commit`, `git add`, and `git stash` forms
+# even when the user asked the agent for them. Don't install it if you want the agent making commits.
+# Other git writes (push, checkout, merge, ...) are untouched; those happen on explicit request and
+# still pass the permission prompt.
 #
 # Fails OPEN: missing Perl/JSON::PP, a parse error, or any fault exits 0 so a legitimate command is
 # never broken. Self-test:  bash block-vcs-writes.sh --command "git commit -m x"
@@ -18,12 +19,12 @@
 set -f  # no glob expansion while tokenizing untrusted command text
 
 IFS= read -r -d '' GIT_MSG <<'MSG'
-Blocked: this command runs a git write the user owns (commit, add, or stash). Standing rule of this skill set: never stage, never commit, never stash; leave the working tree exactly as your file edits made it and let the user drive git. Read-only inspection goes through the git-ops MCP. See brain/knowledge/coding-general.md, Version Control Hygiene.
+Blocked: this command runs a git write (commit, add, or stash), and the block-vcs-writes hook on this machine denies those whoever asked. While it is installed: never stage, never commit, never stash; leave the working tree exactly as your file edits made it, tell the user the write was blocked, and do not reach the same write another way. The user runs it or removes the hook. Read-only inspection goes through the git-ops MCP. See brain/knowledge/coding-general.md, Version Control Hygiene.
 MSG
 GIT_MSG=${GIT_MSG%$'\n'}
 
 IFS= read -r -d '' STACK_MSG <<'MSG'
-Blocked: every gh stack subcommand except 'view' creates, restructures, or submits PR stacks, and stack management is the user's responsibility. The only permitted call is 'gh stack view' (stack detection). See brain/knowledge/github-pr-stacks.md, Hard Rules.
+Blocked: every gh stack subcommand except 'view' creates, restructures, or submits PR stacks, and the block-vcs-writes hook on this machine denies the plain gh stack forms of those whoever asked. By default stack management is the user's responsibility; while the hook is installed the only permitted call is 'gh stack view' (stack detection). Tell the user the write was blocked, and do not reach it another way. See brain/knowledge/github-pr-stacks.md, Hard Rules.
 MSG
 STACK_MSG=${STACK_MSG%$'\n'}
 

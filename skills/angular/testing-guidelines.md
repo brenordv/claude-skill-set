@@ -77,21 +77,22 @@ it('should validate required fields', () => {
 ## E2E Testing
 
 - **Playwright** (preferred) or Cypress for end-to-end tests
-- Use `data-testid` attributes for stable selectors that survive refactoring
+- In Playwright, locate by role, label, or text first; use `getByTestId` only when none of those can find the element ([Playwright locators](https://playwright.dev/docs/locators))
+- In Cypress, select by `data-*` attributes such as `data-cy`, and use `cy.contains()` when the text itself is what the test should fail on ([Cypress best practices](https://docs.cypress.io/app/core-concepts/best-practices))
 - Test loading, error, and empty states explicitly
 
 ```typescript
 // Playwright example
 test('should display items after loading', async ({ page }) => {
   await page.goto('/items');
-  await expect(page.getByTestId('loading-spinner')).toBeVisible();
-  await expect(page.getByTestId('item-list')).toBeVisible();
-  await expect(page.getByTestId('loading-spinner')).not.toBeVisible();
+  await expect(page.getByRole('progressbar')).toBeVisible();
+  await expect(page.getByRole('list')).toBeVisible();
+  await expect(page.getByRole('progressbar')).not.toBeVisible();
 });
 
 test('should show empty state when no items', async ({ page }) => {
   await page.goto('/items?empty=true');
-  await expect(page.getByTestId('empty-state')).toBeVisible();
+  await expect(page.getByText(/no items/i)).toBeVisible();
 });
 ```
 
@@ -132,4 +133,4 @@ Jasmine's [global API](https://jasmine.github.io/api/edge/global); Jest's
 - Use `fakeAsync` + `tick` for testing async operations within Angular's zone
 - Test component behavior through the template (rendered output), not just class methods
 - Test loading, error, and empty states explicitly for every async component
-- Prefer `data-testid` for selectors over CSS classes or DOM structure
+- Never select by CSS class or DOM structure; follow the e2e tool's own locator guidance (E2E Testing above)

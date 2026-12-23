@@ -49,7 +49,7 @@ $candidate = ($fields | Where-Object { $_ }) -join ' '
 if ([string]::IsNullOrWhiteSpace($candidate)) { exit 0 }
 
 # A file that looks like a secret.
-$secret = '\.env\b|appsettings\.json|appsettings\.\w+\.json|secrets\.(json|yaml|yml)|credentials\.(json|yaml)|\.key\b|\.pem\b|\.pfx\b|\.p12\b|\.jks\b|\.keystore\b|master\.key|private_key|\.htpasswd'
+$secret = '\.env\b|appsettings\.json|appsettings\.\w+\.json|secrets\.(json|yaml|yml)|credentials\.(json|yaml)|(^|[^A-Za-z0-9_])(secrets|credentials)\.(\*|\?|\{|\[|[A-Za-z0-9_]+([^A-Za-z0-9_(]|$))|\.key\b|\.pem\b|\.pfx\b|\.p12\b|\.jks\b|\.keystore\b|master\.key|private_key|\.htpasswd'
 # A non-secret sample that matches a pattern above but is safe to target.
 $safe = '\.(example|template|sample)\b'
 # Backing stores owned by MCP servers (vault storage, text-edit journal): tool-only access, never
@@ -63,7 +63,7 @@ Blocked: this Glob/Grep/Read targets the backing store of an MCP server (vault s
 '@
 
 $msg = @'
-Blocked: this Glob/Grep/Read targets a secret-looking file (.env, appsettings.json, secrets.*, credentials.*, *.key, *.pem, *.pfx, *.p12, *.jks, *.keystore, master.key, private_key, .htpasswd). Seeking a secret file is off-limits, not only reading one: its existence and location are not yours to map, and opening it pulls secret material into context. If you need a non-secret sample, target its .example/.template/.sample instead. Legitimate reads of non-secret files are unaffected. See brain/knowledge/text-search-operations.md.
+Blocked: this Glob/Grep/Read targets a secret-looking file (.env, appsettings.json, secrets.*, credentials.*, *.key, *.pem, *.pfx, *.p12, *.jks, *.keystore, master.key, private_key, .htpasswd). Seeking a secret file is off-limits, not only reading one: its existence and location are not yours to map, and opening it pulls secret material into context. If you need a non-secret sample, target its .example/.template/.sample instead. A source file that only carries the name (secrets.py, Credentials.cs) is denied too: tell the user, and do not reach it another way. See brain/knowledge/text-search-operations.md.
 '@
 
 if ($protectedStores -and ($candidate -imatch $protectedStores)) {

@@ -8,7 +8,7 @@ These guidelines apply to infrastructure, scripting, monitoring, and operational
 
 - **Always use a shebang**: `#!/bin/bash` or appropriate interpreter.
 - **Quote variables**: Prevent word splitting and glob expansion.
-- **Use absolute paths**: Avoid errors from unexpected working directories.
+- **Use absolute paths**: Avoid errors from unexpected working directories. Build them from a variable or the script's own location, never from a path that identifies your machine or user (`machine-privacy.md`).
 - **Validate inputs**: Check arguments exist and are valid before proceeding.
 - **Fail fast**: Use `set -euo pipefail` for strict error handling in bash.
 - **Idempotency**: Scripts should be safe to run multiple times without side effects.

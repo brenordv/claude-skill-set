@@ -15,7 +15,7 @@ identical behavior, each failing open. Four are `PreToolUse`: three match the sh
 - **block-secrets** hard-blocks shell commands that read, write, or copy secret-looking files.
 - **guard-file-targets** hard-blocks native `Glob`/`Grep`/`Read` calls that target a secret-looking
   file, so a secret cannot be located or read by stepping around the shell hooks.
-- **block-vcs-writes** hard-blocks the git writes the user owns (`commit`, `add`, `stash`) and every
+- **block-vcs-writes** hard-blocks the git writes the user owns by default (`commit`, `add`, `stash`) and every
   `gh stack` subcommand except `view`.
 - **warn-file-size** (PostToolUse) warns when a newly created `.py`/`.cs`/`.rs` file is written past
   its language's "worth reviewing" line tier. It never blocks and stays silent for files already
@@ -243,13 +243,34 @@ A command is denied only when all three hold: it names a secret-file pattern, it
 
 | Command | Verdict |
 |---|---|
-| `cat .env`, `Get-Content secrets.yaml`, `sed -n 1p .env`, `head master.key`, `sort < .env` | deny (reads a secret) |
-| `echo KEY=x \| tee .env`, `cp secrets.json ...`, `cat .env > out`, `curl -d @credentials.json`, `. ./secrets.env` | deny (write / copy / redirect / source / exfil) |
+| `cat .env`, `Get-Content secrets.yaml`, `sed -n 1p .env`, `head master.key`, `sort < .env`, `cat config/secrets.toml` | deny (reads a secret) |
+| `echo KEY=x \| tee .env`, `cp secrets.json ...`, `cat .env > out`, `curl -d @credentials.json`, `. ./secrets.env`, `cp credentials.yml out` | deny (write / copy / redirect / source / exfil) |
+| `node -e "console.log(credentials.token)" > out` | deny (accepted false denial) |
 | `cat .env.example`, `cat config.sample.json`, `echo x \| tee .env.example` | **allow** (sample/template) |
-| `grep FOO .env`, `git status`, `cat application.json`, `dotnet build \| tee build.log` | **allow** (no secret content touched) |
+| `grep FOO .env`, `git status`, `cat application.json`, `dotnet build \| tee build.log`, `python3 -c "import secrets; ..." > out`, `pytest tests/test_credentials.py > out.txt` | **allow** (no secret content touched) |
 
 `grep .env` passes this hook (grep is not a content-read here); the routing hook handles `grep`
 separately, and `text-search` itself withholds secret content.
+
+`secrets.*` and `credentials.*` match any extension when the word starts a name or follows a
+non-word character, so a source file named for what it handles (`secrets.py`, `Credentials.cs`)
+counts as secret-looking, while `UserCredentials.cs` and `test_secrets.py` don't. A name followed by
+`(` is read as a call, not a file, which keeps Python's `secrets.token_hex(16)` out of it; a
+property read with no call (`credentials.token`) in a command that also redirects is denied, and the
+fix is to rephrase or put the code in a file.
+
+Known residue: a secret file whose name has a word-character prefix and an extension other than
+json or yaml (`app_secrets.toml`, `db_credentials.yml`, `**/*_secrets.toml`) is not matched; a zsh
+glob qualifier or a numbered copy puts `(` after the extension (`secrets.toml(.)`,
+`secrets.backup(1).toml`) and reads as a call; a name built by the shell (`secrets.$EXT`,
+`secrets."toml"`, extglob forms) or enumerated without the dot (`**/secrets*`) doesn't match; and
+both hooks allow a secret-named file under a sample-named directory (`cfg.sample/secrets.py`),
+because their sample check is not anchored to the basename.
+
+Not covered by these two hooks: an extensionless `credentials` file, `.ssh/` and `.aws/`
+directories, `id_rsa*`, `.npmrc`, `.netrc`, and `*.tfvars`. text-search's own denylist covers them
+for its tools. The `Read` deny rules in `../security-hardening.md` cover those names for the `Read`
+tool only; enumerating them with `Glob` is not covered.
 
 ### Install
 
@@ -316,10 +337,10 @@ secret-file pattern and is not the `.example`/`.template`/`.sample` form.
 
 | Call                                                                                     | Verdict   |
 |------------------------------------------------------------------------------------------|-----------|
-| `Glob("**/.env*")`, `Read(".env")`, `Read("config/secrets.yaml")`, `Grep(glob:"**/*.pem")` | deny (secret target) |
+| `Glob("**/.env*")`, `Read(".env")`, `Read("config/secrets.yaml")`, `Grep(glob:"**/*.pem")`, `Read("config/secrets.toml")`, `Glob("**/credentials.*")`, `Read("src/secrets.py")`, `Read("src/Auth/Credentials.cs")` | deny (secret target) |
 | `Read(".env.example")`, `Glob("*.sample.json")`                                          | **allow** (sample/template) |
 | `Grep(pattern:"DATABASE_URL", path:"src")`                                               | **allow** (searching code for a string, no secret target) |
-| `Read("docs/environment.md")`, `Glob("**/*.ts")`                                         | **allow** (not a secret target) |
+| `Read("docs/environment.md")`, `Glob("**/*.ts")`, `Read("src/Auth/UserCredentials.cs")`, `Read("docs/secrets-management.md")` | **allow** (not a secret target) |
 
 The nuance worth understanding: `Grep`'s `pattern` is what you search *for*, a content regex, not a file
 you point *at*, so it is deliberately ignored. Grepping the codebase for the string `DATABASE_URL` is
@@ -368,17 +389,20 @@ it is a content regex, and inspecting it would deny legitimate code searches for
 ## block-vcs-writes
 
 The fourth `PreToolUse` hook, shell-matched (`Bash|PowerShell`) like the first two:
-**`block-vcs-writes.ps1`** / **`block-vcs-writes.sh`**. It denies VCS state changes the agent must
-never make, in two families:
+**`block-vcs-writes.ps1`** / **`block-vcs-writes.sh`**. It denies VCS state changes in two families,
+whoever asked for them:
 
-- **git writes the user owns**: `commit`, `add`, and `stash` (except `stash list` / `stash show`).
-  Where `route-to-text-tools` is deliberately biased toward allowing git writes, this hook encodes a
-  policy: the user manages git, the agent never stages, commits, or stashes
-  (`../skills/brain/knowledge/coding-general.md`, Version Control Hygiene). Don't install it if you
-  want an agent that commits.
-- **`gh stack` mutations**: every subcommand except `view`. Stacks are created, restructured, and
-  submitted by the user; `view` is the one read the detection protocol needs
-  (`../skills/brain/knowledge/github-pr-stacks.md`).
+- **git writes the user owns by default**: the plain `git commit`, `git add`, and `git stash` forms
+  (except `stash list` / `stash show`). The rule (`../skills/brain/knowledge/coding-general.md`,
+  Version Control Hygiene) lets the agent run a git write when the user asks in their own message or
+  a workflow they started names it. This hook is for a user who wants these three blocked anyway, a
+  backstop that doesn't depend on the rule being recalled. A blocked write is reported, never worked
+  around. Don't install it if you want an agent that commits.
+- **`gh stack` writes**: the plain `gh stack` forms of every subcommand except `view`. By default
+  stacks are created, restructured, and submitted by the user, and the agent runs a stack write only
+  when the user asks for one in their own message
+  (`../skills/brain/knowledge/github-pr-stacks.md`); installed, this hook denies them either way.
+  `view` is the one read the detection protocol needs.
 
 Statements are split on `&&`, `||`, `;`, `|`, and newlines, and a write anywhere in the command is
 denied, so `build && git add -A` is caught. git global flags are tolerated (`git -C path commit`,

@@ -78,7 +78,7 @@ The gate scripts themselves need nothing installed. The language toolchains do t
 - Run the gate with the target project's own interpreter (the venv's `python`); the gate reuses
   that interpreter to run pytest.
 - In that environment: `pip install pytest-cov cosmic-ray`. Floors: pytest-cov 4.0+ and
-  coverage.py 6.3+ (lcov output), Python 3.9+ (Cosmic Ray). Cosmic Ray does not support Windows; prefer WSL on a Windows machine, if possible.
+  coverage.py 6.3+ (lcov output), Python 3.9+ (Cosmic Ray). On Windows the mutation phase is unconfirmed; run it under WSL or skip it (see the python testing guidelines).
 - Coverage sources belong in the repo's coverage config (the gate runs bare `--cov`); a repo whose
   producer differs uses `--lcov-file` instead.
 
@@ -89,14 +89,15 @@ cargo +stable install cargo-llvm-cov --locked
 cargo install --locked cargo-mutants
 ```
 
-## The mutation phase is opt-in
+## The mutation phase comes last, on request
 
 The coverage half runs anytime, dirty tree included; it is the half to run while iterating and at
-handoff (`--skip-mutants`). The mutation half is a separate, optional stage with two
-preconditions: the user wants it, and the work is committed. An agent never commits, stages, or
-stashes; git writes belong to the user. So the protocol is: once the coverage half passes, ask
-the user whether they want the mutation phase and, if so, to commit the changes themselves, and
-only then run the gate without `--skip-mutants`.
+handoff (`--skip-mutants`). The mutation half is slow, so it is not part of each round: an agent
+offers it once, as the last step of a full-work task, and runs it only on the user's yes and on
+committed work. Git writes are the user's by default (`skills/brain/knowledge/coding-general.md`
+§9), so unless the user granted the commit, they make it themselves; a commit is never made just
+to satisfy the gate. A surviving mutant leads to a new change, which is verified and reviewed like
+any other.
 
 The committed-tree precondition is not ceremony. The C# gate warns up front on uncommitted
 tracked changes, because whether Stryker's `--since` covers them is unverified. The Python gate
@@ -106,8 +107,8 @@ leave a mutant indistinguishable from real uncommitted work.
 ## Which skills are wired to them
 
 Each gate belongs to one language skill. The skill's instructions tell an agent to run the
-coverage half before handing off work and to treat the mutation half as the user's opt-in, and
-the skill's testing guidelines carry the full documentation:
+coverage half before handing off work and to offer the mutation half once, at the end of a
+full-work task, and the skill's testing guidelines carry the full documentation:
 
 | Skill    | Wiring                                                                                               | Full documentation                                                                                          |
 |----------|------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|

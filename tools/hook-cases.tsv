@@ -15,7 +15,7 @@
 # (one ~300KB line pinning pathological-input runtime).
 # Both harnesses verify the declared count below against the rows they parse; update it when
 # adding or removing rows.
-# cases: 88
+# cases: 102
 #
 # route-to-text-tools: file-probing, in-place-edit, and read-only-git shell commands
 route-to-text-tools	Bash	{"command":"grep -r foo ."}	deny	command's OWN output
@@ -52,6 +52,12 @@ block-secrets	Bash	{"command":"echo KEY=x | tee .env"}	deny	reads, writes, or co
 block-secrets	Bash	{"command":"sort < .env"}	deny	reads, writes, or copies a file matching a secret-file pattern
 block-secrets	Bash	{"command":"dotnet build | tee build.log"}	allow	-
 block-secrets	Bash	{"command":"echo x | tee .env.example"}	allow	-
+block-secrets	Bash	{"command":"cat config/secrets.toml"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cp credentials.yml out"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"node -e \"console.log(credentials.token)\" > out.txt"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"python3 -c \"import secrets; print(secrets.token_hex(16))\" > out.txt"}	allow	-
+block-secrets	Bash	{"command":"echo \"rotate the secrets. Then deploy\" > notes.txt"}	allow	-
+block-secrets	Bash	{"command":"pytest tests/test_credentials.py > out.txt"}	allow	-
 #
 # guard-file-targets: native file tools aimed at secret-looking files
 guard-file-targets	Glob	{"pattern":"**/.env*"}	deny	targets a secret-looking file
@@ -61,6 +67,14 @@ guard-file-targets	Grep	{"pattern":".env"}	allow	-
 guard-file-targets	Read	{"file_path":"docs/environment.md"}	allow	-
 guard-file-targets	Grep	{"glob":"**/*.pem"}	deny	targets a secret-looking file
 guard-file-targets	Read	{"file_path":"config/secrets.yaml"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"config/secrets.toml"}	deny	targets a secret-looking file
+guard-file-targets	Glob	{"pattern":"**/credentials.*"}	deny	targets a secret-looking file
+guard-file-targets	Glob	{"pattern":"config/secrets.{json,toml}"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"src/secrets.py"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"src/Auth/Credentials.cs"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"src/Auth/UserCredentials.cs"}	allow	-
+guard-file-targets	Read	{"file_path":"docs/secrets-management.md"}	allow	-
+guard-file-targets	Read	{"file_path":"secrets.sample.toml"}	allow	-
 #
 # block-vcs-writes: the git writes the user owns, and gh stack subcommands other than view
 block-vcs-writes	Bash	{"command":"git commit -m x"}	deny	never stage, never commit, never stash

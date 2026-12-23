@@ -25,21 +25,23 @@ public void CalculateDamage_WithCriticalHit_DoublesBaseDamage()
 
 ### Play Mode Tests (Runtime Behavior)
 
-For testing MonoBehaviour lifecycle, physics, coroutines, and scene interactions:
+For testing MonoBehaviour lifecycle, physics, coroutines, and scene interactions. Configure
+serialized-private fields through a public test hook, never through public fields. The
+`yield return null` waits one frame for events to process:
 
 ```csharp
 [UnityTest]
 public IEnumerator PlayerHealth_TakeDamage_TriggersDeathAtZero()
 {
     // Arrange
+    const int lethalDamage = 10;
     var go = new GameObject();
     var health = go.AddComponent<PlayerHealth>();
-    // Configure serialized-private fields through a public test hook; no public fields
-    health.Initialize(maxHealth: 100, currentHealth: 10);
+    health.Initialize(maxHealth: 100, currentHealth: lethalDamage);
 
     // Act
-    health.TakeDamage(10);
-    yield return null; // wait one frame for events to process
+    health.TakeDamage(lethalDamage);
+    yield return null;
 
     // Assert
     Assert.IsTrue(health.IsDead);
@@ -68,14 +70,17 @@ Assert.Throws<ArgumentException>(() => method.Call(invalidArg));
 
 ## Testing ScriptableObject Data Integrity
 
+Load the assets via Addressables (never `Resources.Load` in production):
+
 ```csharp
 [UnityTest]
 public IEnumerator WeaponData_AllWeapons_HavePositiveDamage()
 {
-    // Load via Addressables (never Resources.Load in production)
+    // Act
     var handle = Addressables.LoadAssetsAsync<WeaponData>("Weapons", null);
     yield return handle;
 
+    // Assert
     foreach (var weapon in handle.Result)
     {
         Assert.IsTrue(weapon.damage > 0,
@@ -88,12 +93,14 @@ public IEnumerator WeaponData_AllWeapons_HavePositiveDamage()
 [UnityTest]
 public IEnumerator LevelConfig_ProgressionOrder_IsSequential()
 {
+    // Act
     var handle = Addressables.LoadAssetsAsync<LevelConfig>("Levels", null);
     yield return handle;
 
     var levels = handle.Result.OrderBy(l => l.levelIndex).ToArray();
 
-    for (int i = 0; i < levels.Length - 1; i++)
+    // Assert
+    for (var i = 0; i < levels.Length - 1; i++)
     {
         Assert.IsTrue(levels[i].difficulty <= levels[i + 1].difficulty,
             $"Level {levels[i].levelIndex} difficulty exceeds next level");
@@ -105,13 +112,15 @@ public IEnumerator LevelConfig_ProgressionOrder_IsSequential()
 
 ## Testing Component Interactions
 
-Use mock GameObjects to test component relationships:
+Use mock GameObjects to test component relationships. Configure the serialized-private id through
+a public test hook, never through a public field:
 
 ```csharp
 [UnityTest]
 public IEnumerator PickupItem_OnTriggerEnter_AddsToInventory()
 {
     // Arrange
+    const string itemId = "health_potion";
     var player = new GameObject();
     player.AddComponent<BoxCollider>().isTrigger = false;
     var inventory = player.AddComponent<Inventory>();
@@ -120,15 +129,15 @@ public IEnumerator PickupItem_OnTriggerEnter_AddsToInventory()
     var pickup = new GameObject();
     pickup.AddComponent<BoxCollider>().isTrigger = true;
     var item = pickup.AddComponent<PickupItem>();
-    // Configure the serialized-private id through a public test hook; no public fields
-    item.Initialize("health_potion");
+    item.Initialize(itemId);
 
+    // Act
     pickup.transform.position = player.transform.position;
 
     yield return new WaitForFixedUpdate();
 
     // Assert
-    Assert.IsTrue(inventory.HasItem("health_potion"));
+    Assert.IsTrue(inventory.HasItem(itemId));
 
     Object.Destroy(player);
     Object.Destroy(pickup);
