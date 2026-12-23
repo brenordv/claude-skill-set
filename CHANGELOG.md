@@ -1,5 +1,26 @@
 # Changelog
 
+## v30
+- The repo lint rejects hidden characters, and the eval runner escapes its error line. The `.sh`
+  lint was run in Git Bash and on Ubuntu 26.04 under WSL against a scratch git repository holding
+  each case. The `.ps1` lint has run on a clean tree only (Windows PowerShell 5.1); its findings and
+  its listing-failure path were read against the `.sh`, never executed. Not run: macOS (BSD
+  `grep` and `sed`), and mutation tests.
+- `tools/lint-repo` (`.sh` and `.ps1`): a `[hidden]` check over every file git tracks, and over
+  each file's name. It reports a bidirectional control (U+202A to U+202E, U+2066 to U+2069,
+  U+200E, U+200F), a zero-width character (U+200B to U+200D, U+2060), a tag character (U+E0000
+  to U+E007F), and a byte order mark past the start of a file. A file holding a zero byte is
+  skipped as binary, and a symbolic link is not followed. When git cannot list the files, the
+  lint reports that and exits 1. Not checked: U+061C, variation selectors, U+00AD, U+2028.
+- `skills/rust/scripts/test_rust_quality_gate.py`: one test's input spelled a byte order mark as
+  the raw character; it is now a named escape with the same value.
+- `evals`: the `error:` line the runner prints escapes non-printable characters, so a folder name
+  in a run set cannot carry one to the terminal. `verify` and `grade` still print a case file's
+  archive name and check ids as written.
+- Sources, each opened 2026-12-12: https://git-scm.com/docs/git-ls-files,
+  https://www.gnu.org/software/grep/manual/grep.html,
+  https://learn.microsoft.com/en-us/dotnet/api/system.io.file.readalltext.
+
 ## v29
 - Two shell templates trade a comment for a check, the eval runner escapes what it prints from a
   run's result, and five lines of rule and sample text change. Both edited templates were run on
