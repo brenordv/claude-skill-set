@@ -4,10 +4,15 @@
 ```bash
 #!/bin/bash
 set -euo pipefail
-# Keep backup_dir absolute: GNU tar reads a name with a colon before its first slash as host:file.
 backup_dir="/path/to/backup"
 source_dir="/path/to/source"
 backup_file="backup_$(date +%Y%m%d_%H%M%S).tar.gz"
+
+# GNU tar reads an archive name with a colon before its first slash as host:file.
+case "$backup_dir" in
+    /*) ;;
+    *) echo "[ERROR] backup_dir must be an absolute path: '$backup_dir'" >&2; exit 1 ;;
+esac
 
 # Create a timestamped backup of the source directory
 tar -czf "$backup_dir/$backup_file" -- "$source_dir"

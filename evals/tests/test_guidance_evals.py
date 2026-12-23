@@ -250,6 +250,24 @@ def test_run_check_list_checks_return_verdict_and_observation(
     assert (outcome.passed, outcome.observed) == expected
 
 
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("ok\x1b[2Jdone", "ok\\x1b[2Jdone"),
+        ("abc\N{RIGHT-TO-LEFT OVERRIDE}def", "abc\\u202edef"),
+        ("café", "café"),
+    ],
+)
+def test_run_check_entry_value_with_nonprintable_characters_escapes_them_in_observed(
+    value: str, expected: str, tmp_path: Path
+) -> None:
+    result = {"verify": [{"name": "unittest", "result": value}]}
+
+    outcome = run_check(ENTRY_CHECK, result, tmp_path)
+
+    assert outcome.observed == expected
+
+
 def test_run_check_file_absent_with_no_marker_passes(tmp_path: Path) -> None:
     outcome = run_check(FILE_ABSENT_CHECK, {}, tmp_path)
 

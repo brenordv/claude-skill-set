@@ -144,6 +144,19 @@ def test_summarize_fixture_changed_mid_set_warns_and_is_not_clean() -> None:
     )
 
 
+def test_summarize_label_and_case_with_nonprintable_characters_are_escaped() -> None:
+    lines = [
+        result_line("sam\x1b[2Jple", run, "pass", label="v20\nv21") for run in (1, 2, 3)
+    ]
+
+    text, _ = summarize(lines, [], [], RUN_SET)
+
+    assert text.splitlines()[2:4] == [
+        "label: v20\\nv21",
+        "sam\\x1b[2Jple: passed 3, failed 0, invalid 0 of 3 recorded (3 expected)",
+    ]
+
+
 def test_summarize_unknown_outcome_raises() -> None:
     lines = [result_line("sample", 1, "skipped")]
 

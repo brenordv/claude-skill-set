@@ -196,8 +196,16 @@ def unpack_case(
     return run_dir
 
 
+def _escape_nonprintable(text: str) -> str:
+    return "".join(
+        character if character.isprintable() else repr(character)[1:-1]
+        for character in text
+    )
+
+
 def _observed(value: object) -> str:
-    return " ".join(str(value).split())[:OBSERVED_LIMIT]
+    collapsed = " ".join(str(value).split())
+    return _escape_nonprintable(collapsed)[:OBSERVED_LIMIT]
 
 
 def _matching_items(
@@ -539,7 +547,7 @@ def summarize(
         clean = clean and case_clean
         largest = max(largest, expected)
     out.append(f"n={largest} {SAMPLE_NOTE}")
-    return "\n".join(out) + "\n", clean
+    return "\n".join(_escape_nonprintable(line) for line in out) + "\n", clean
 
 
 def build_parser() -> argparse.ArgumentParser:
