@@ -354,7 +354,7 @@ For every changed file, evaluate it across the review dimensions defined in `bra
 
 Consolidate the findings from Steps 3 and 4: de-duplicate overlapping ones, classify each per the
 Severity classification section below, and verify every `file:line` anchor actually points at the code
-the finding quotes. Then emit the review using the Output format below; the format block is the single
+the finding quotes. Then emit the review using the output format below; the format block is the single
 source of truth for the shape, so don't restate structure here.
 
 ### Step 6: archive the review

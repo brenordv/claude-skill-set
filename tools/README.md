@@ -53,15 +53,35 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/lint-repo.ps1
 bash tools/lint-repo.sh
 ```
 
-Exit 0 means clean; exit 1 prints one `file:line: [tag] message` per finding. Agents editing
-markdown in this repo run it before handing off (wired in `.claude/rules/markdown-lint.md`); CI is the backstop for
-hand edits.
+Exit 0 means clean; exit 1 prints one `file:line: [tag] message` per finding. Agents editing any
+file in this repo run it once before handing off (wired in `.claude/rules/markdown-lint.md`); CI
+is the backstop for hand edits.
 
 ### Tuning
 
 Exemptions are deliberate and minimal; add one only when a check is structurally wrong for a file
 (a file that *quotes* a banned pattern), never because a finding is inconvenient. Apply every change
 to both scripts.
+
+## test-lint (`test-lint.sh` / `test-lint.ps1`)
+
+Runs each lint against files that must fail it. The repo is always clean when the lint runs, so
+without this nothing executes a `[hidden]` finding line or the arms that report a failed file
+listing. Each harness copies its lint into a scratch directory, builds a small git repository
+there from byte escapes or code points (neither file holds a hidden character), and compares the
+lint's output with the lines it expects. The cases are listed at the top of each file and
+declared in both, bar one case only the `.ps1` has; apply every change to both. The four markdown checks have no failing cases
+here.
+
+```shell
+bash tools/test-lint.sh
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/test-lint.ps1
+```
+
+Exit 0 means every case matched. Exit 1 prints, per failed case, a reason (`exit`, `lines`, or
+`count`) with the expected and actual lines, and ends with a `test-lint: N cases, M failed`
+tally. Exit 2 is a setup error. CI runs the bash harness on Ubuntu and the PowerShell harness on
+the Windows job, each right after its lint.
 
 ## test-hooks (`test-hooks.sh` / `test-hooks.ps1` / `hook-cases.tsv`)
 

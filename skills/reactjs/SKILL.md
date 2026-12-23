@@ -357,7 +357,7 @@ function App() {
 
 ## 8. Error handling
 
-### Error Boundaries
+### Error boundaries
 
 Place error boundaries at three levels:
 

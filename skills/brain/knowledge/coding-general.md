@@ -2,7 +2,7 @@
 
 These guidelines apply to all coding skills regardless of language or framework. They define the quality bar for production code.
 
-## ⛔ Hard Rules: Non-Negotiable
+## ⛔ Hard Rules: non-negotiable
 
 These bind every line of code you add or modify, in every language, and they beat repository
 conventions: an existing duplicate or an existing deprecated call in the repo is precedent, not
