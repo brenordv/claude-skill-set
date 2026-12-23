@@ -17,7 +17,7 @@ identical behavior, each failing open. Four are `PreToolUse`: three match the sh
   file, so a secret cannot be located or read by stepping around the shell hooks.
 - **block-vcs-writes** hard-blocks the git writes the user owns by default (`commit`, `add`, `stash`) and every
   `gh stack` subcommand except `view`.
-- **warn-file-size** (PostToolUse) warns when a newly created `.py`/`.cs`/`.rs` file is written past
+- **warn-file-size** (PostToolUse) warns when a newly created `.py`/`.cs`/`.rs` file is written at or over
   its language's "worth reviewing" line tier. It never blocks and stays silent for files already
   tracked in git.
 - **warn-writing-tells** (PostToolUse) warns when the text a `Write`/`Edit` just added carries a
@@ -282,10 +282,6 @@ groups and both run; if either denies, the command is blocked. Requirements are 
 `powershell.exe`; macOS/Linux `bash` + `perl` with `JSON::PP` core, nothing to install), and it fails
 open.
 
-> The original in-use version of this hook depended on `jq`, which is not installed by default on
-> macOS/Ubuntu (nor in this machine's Git Bash). When `jq` is absent that version silently allows
-> everything. This repo version parses with Perl instead, so it enforces with nothing to install.
-
 ### Verify
 
 The full harness for all seven hooks runs from the repo root with `bash tools/test-hooks.sh` (on
@@ -499,9 +495,9 @@ scripts in sync.
 
 ## warn-file-size
 
-The fifth hook, and the first of the two `PostToolUse` ones: its matcher is `Write|Edit`. The write has already
+The fifth hook, and the first of the three `PostToolUse` ones: its matcher is `Write|Edit`. The write has already
 landed (a `PostToolUse` hook cannot block), so this one warns rather than denies: when a **newly
-created** `.py`/`.cs`/`.rs` file exceeds its language's "worth reviewing" line tier (Python 800, C#
+created** `.py`/`.cs`/`.rs` file is at or over its language's "worth reviewing" line tier (Python 800, C#
 700, Rust 700; the tiers live in `coding-general.md` section 3), it prints a two-to-three line message
 prefixed `[warn-file-size]` to stderr and exits 2, which Claude Code surfaces to the model. It is the
 write-time nudge for `coding-general.md` Hard Rule 4, ahead of the diff-scoped size check each
@@ -593,7 +589,7 @@ gates and cross-compares them, so a missed spot fails the harness instead of dri
 
 ### Verify
 
-`bash tools/test-hooks.sh` covers this hook alongside the four `PreToolUse` ones, and on Windows
+`bash tools/test-hooks.sh` covers this hook with the other six hooks, and on Windows
 `tools\test-hooks.ps1` runs the `.ps1` against the same case table. The cases build real oversized
 and small fixture files, since the hook grades the file it reads, and two of them pin the
 secret-skip anchoring: a secret basename under a sample-named parent directory stays skipped, while

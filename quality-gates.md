@@ -117,5 +117,5 @@ full-work task, and the skill's testing guidelines carry the full documentation:
 | `rust`   | testing section in [skills/rust/SKILL.md](skills/rust/SKILL.md)                                      | [skills/rust/testing-guidelines.md](skills/rust/testing-guidelines.md), section "New-code quality gate"     |
 
 Each script keeps its unit tests beside it (`test_*_quality_gate.py` in the same `scripts/`
-folder), and CI runs all three suites on every push and pull request
+folder), and CI runs all three suites on every pull request and on pushes to `master`
 (`.github/workflows/repo-lint.yml`, the `gate-tests` job).

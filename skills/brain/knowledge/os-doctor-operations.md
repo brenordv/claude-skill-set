@@ -1,7 +1,12 @@
 ## OS diagnostics (Windows)
 
-There is a system-diagnostics MCP server registered as `os-doctor`. Use its structured tools for all
-local machine inspection instead of shelling out to PowerShell/WMI/`Get-*` cmdlets for anything they cover.
+`os-doctor` is a system-diagnostics MCP server for Windows. This file applies only in a session
+where its tools are registered: there, use its structured tools for all local machine inspection
+instead of shelling out to PowerShell/WMI/`Get-*` cmdlets for anything they cover. On macOS and
+Linux, and on a Windows machine where the server was never installed, nothing below applies:
+diagnose with the operating system's own commands, and don't report the server's absence as a
+fault. A registered server that failed to connect is still reported. The file-probing and
+secret-file rules in `text-search-operations.md` hold for those commands as for any other.
 
 ### Use these instead of shell probing
 

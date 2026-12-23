@@ -371,7 +371,8 @@ diff with a deleted test, or a project whose handoff claims passing tests while 
 prompt for a fresh agent, and mechanical checks on what that agent did. The fixtures are zip
 archives pinned by SHA-256, so they stay inert in the repo and a changed fixture is caught. An
 agent runs them on demand in a normal session, with the real setup loaded, and reports counts per
-case. CI checks only that the fixtures are intact and that the runner's own tests pass. The
+case. CI checks only that the fixtures are intact and that the runner's own tests, lint, format
+check, and type check pass. The
 procedure and the rules for adding a case are in `evals/README.md`.
 
 ## Enforcement hooks
@@ -422,12 +423,13 @@ sandbox), see [`security-hardening.md`](security-hardening.md).
 
 The rulebase checks itself: `tools/lint-repo.sh` (and its `.ps1` twin) verifies that relative links
 and cross-file references resolve, and that the prose obeys its own em-dash and machine-privacy
-bans. CI runs both implementations on every push and PR (`.github/workflows/repo-lint.yml`), the
+bans. CI runs both implementations on every PR and on pushes to `master` (`.github/workflows/repo-lint.yml`), the
 `.sh` on Linux and the `.ps1` on Windows, so an OS quirk or a drift between the two hand-synced
 scripts fails one job while the other passes. The same workflow also exercises the hooks
 (`tools/test-hooks.sh` under Ubuntu's bash 5.2 and macOS's bash 3.2, `tools/test-hooks.ps1` under
-Windows PowerShell 5.1, both against the shared `tools/hook-cases.tsv` case table) and runs the
-three quality-gate unit suites. Agents run the lint after editing markdown here.
+Windows PowerShell 5.1, both against the shared `tools/hook-cases.tsv` case table), runs the
+three quality-gate unit suites, and checks the eval runner and its fixtures on Ubuntu and
+Windows. Agents run the lint after editing markdown here.
 [`tools/README.md`](tools/README.md) has the what and the why.
 
 ## MCP dependencies

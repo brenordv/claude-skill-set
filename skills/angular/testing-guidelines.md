@@ -2,7 +2,7 @@
 
 Framework-specific testing patterns for Angular applications. These complement the general testing principles in `brain/knowledge/testing.md`.
 
-## Unit Testing (Jasmine + Karma or Jest)
+## Unit Testing (Vitest, Jasmine + Karma, or Jest)
 
 ### TestBed Configuration
 
