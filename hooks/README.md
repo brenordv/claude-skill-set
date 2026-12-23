@@ -229,7 +229,8 @@ The hook fails **open**: any parse error, missing Perl/`JSON::PP` (bash), or an 
 
 A second `PreToolUse` hook: it denies a command that would **read, write, or copy a file that looks
 like a secret** (`.env`, `appsettings.json`, `secrets.*`, `credentials.*`, `*.key`, `*.pem`, `*.pfx`,
-`*.p12`, `*.jks`, `*.keystore`, `master.key`, `private_key`, `.htpasswd`). This is defense-in-depth
+`*.p12`, `*.jks`, `*.keystore`, `master.key`, `private_key`, `.htpasswd`, and the key, cloud, and
+registry names listed under the table below). This is defense-in-depth
 next to `route-to-text-tools`: that hook routes reads to `text-search` (which withholds secret-shaped
 content), while this one hard-blocks the shell commands that would read, write into, or exfiltrate a
 secret file directly. It is shell-only (matcher `Bash|PowerShell`) and blocks touching a secret's
@@ -243,11 +244,11 @@ A command is denied only when all three hold: it names a secret-file pattern, it
 
 | Command | Verdict |
 |---|---|
-| `cat .env`, `Get-Content secrets.yaml`, `sed -n 1p .env`, `head master.key`, `sort < .env`, `cat config/secrets.toml` | deny (reads a secret) |
-| `echo KEY=x \| tee .env`, `cp secrets.json ...`, `cat .env > out`, `curl -d @credentials.json`, `. ./secrets.env`, `cp credentials.yml out` | deny (write / copy / redirect / source / exfil) |
+| `cat .env`, `Get-Content secrets.yaml`, `sed -n 1p .env`, `head master.key`, `sort < .env`, `cat config/secrets.toml`, `cat ~/.ssh/config`, `cat keys/id_ed25519`, `cat .npmrc`, `cat .envrc`, `cat infra/prod.tfvars`, `cat deploy/credentials`, `cat config/secrets*` | deny (reads a secret) |
+| `echo KEY=x \| tee .env`, `cp secrets.json ...`, `cat .env > out`, `curl -d @credentials.json`, `. ./secrets.env`, `cp credentials.yml out`, `cp ~/.kube/config /tmp/k` | deny (write / copy / redirect / source / exfil) |
 | `node -e "console.log(credentials.token)" > out` | deny (accepted false denial) |
 | `cat .env.example`, `cat config.sample.json`, `echo x \| tee .env.example` | **allow** (sample/template) |
-| `grep FOO .env`, `git status`, `cat application.json`, `dotnet build \| tee build.log`, `python3 -c "import secrets; ..." > out`, `pytest tests/test_credentials.py > out.txt` | **allow** (no secret content touched) |
+| `grep FOO .env`, `git status`, `cat application.json`, `dotnet build \| tee build.log`, `python3 -c "import secrets; ..." > out`, `pytest tests/test_credentials.py > out.txt`, `ssh -i ~/.ssh/id_ed25519 host uptime`, `cat .aws-sam/build/template.yaml`, `cat docs/credentials-rotation.md` | **allow** (no secret content touched) |
 
 `grep .env` passes this hook (grep is not a content-read here); the routing hook handles `grep`
 separately, and `text-search` itself withholds secret content.
@@ -259,18 +260,52 @@ counts as secret-looking, while `UserCredentials.cs` and `test_secrets.py` don't
 property read with no call (`credentials.token`) in a command that also redirects is denied, and the
 fix is to rephrase or put the code in a file.
 
+The pattern also carries names from text-search's denylist: anything under `.ssh/`, `.aws/`,
+`.gnupg/`, or `.kube/`; `.config/gcloud`; `.docker/config.json`; `id_rsa*`, `id_ed25519*`,
+`id_ecdsa*`, `id_dsa*`; `.npmrc`, `.netrc`, `_netrc`, `.pypirc`, `.git-credentials`, `.envrc`; the
+extensions `*.tfvars`, `*.tfstate`, `*.p8`, `*.pk8`, `*.asc`, `*.gpg`, `*.jwk`, `*.jwks`,
+`*.pkcs12`, `*.ppk`; `*.settings.json`; a `credentials` file with no extension, when the name
+starts the target or follows a path separator; and `secrets*` / `credentials*` globs. A
+dot-directory matches only as a whole name, so `.aws-sam/` and `.github/workflows/aws.yml` pass.
+`block-secrets` still needs a read, write, or copy construct, so `ssh -i ~/.ssh/id_ed25519 host
+uptime` and `terraform plan -var-file=prod.tfvars` run as long as the command carries no reader
+word, redirect, or `tee`.
+
+Accepted false denials, both hooks: a directory named `credentials` given as a bare path
+(`Grep(path:"src/credentials")`, `pytest tests/credentials > out.txt`) reads as the extensionless
+file, and a trailing slash (`src/credentials/`) clears it; a committed, secret-free `.npmrc` is
+denied like any other; a source file that carries a matched name (`src/id_rsa_helper.py`,
+`src/app.settings.json`) is denied; and `.asc` is also an AsciiDoc extension.
+
+Accepted false denials, `block-secrets` only, where a command passes a matched name along and also
+carries a reader word, a redirect, or `tee`: `scp -i ~/.ssh/key ...` (`scp` ends in `cp`),
+`ssh -i ~/.ssh/key host 'tail ...'`, `kubectl --kubeconfig ~/.kube/config ... | head -5`,
+`terraform plan -var-file=prod.tfvars | tee plan.log`, `echo id_rsa >> .gitignore`, the apt setup
+line `curl ... | sudo tee /etc/apt/keyrings/docker.gpg`, a URL whose path ends in `/credentials`
+with a redirect, and prose with `**Secrets**` or `*credentials*` written through a redirect.
+
 Known residue: a secret file whose name has a word-character prefix and an extension other than
 json or yaml (`app_secrets.toml`, `db_credentials.yml`, `**/*_secrets.toml`) is not matched; a zsh
 glob qualifier or a numbered copy puts `(` after the extension (`secrets.toml(.)`,
 `secrets.backup(1).toml`) and reads as a call; a name built by the shell (`secrets.$EXT`,
-`secrets."toml"`, extglob forms) or enumerated without the dot (`**/secrets*`) doesn't match; and
-both hooks allow a secret-named file under a sample-named directory (`cfg.sample/secrets.py`),
-because their sample check is not anchored to the basename.
+`secrets."toml"`, extglob forms) or enumerated without the dot through `?`, `[`, or `{`
+(`**/secrets?`) doesn't match; an extensionless `secrets` file (`Glob("**/secrets")`) doesn't
+match, and neither does an extensionless name with a suffix (`deploy/credentials-prod`); a bare
+`cat credentials`, with no path separator before the name, doesn't match, and neither does
+`Grep(glob:"*", path:"credentials")`, because the two fields are joined with a space and the name
+no longer starts the target; and both hooks allow a secret-named file under a
+sample-named directory (`cfg.sample/secrets.py`), because their sample check is not anchored to
+the basename. That check matches anywhere in a command, so `cp ~/.aws/credentials x.sample`
+passes. In a multi-line command, a later line that starts with `credentials` matches in the `.sh`
+and not in the `.ps1`: grep anchors `^` at each line, and .NET anchors it at the start of the
+string unless the multiline option is set.
 
-Not covered by these two hooks: an extensionless `credentials` file, `.ssh/` and `.aws/`
-directories, `id_rsa*`, `.npmrc`, `.netrc`, and `*.tfvars`. text-search's own denylist covers them
-for its tools. The `Read` deny rules in `../security-hardening.md` cover those names for the `Read`
-tool only; enumerating them with `Glob` is not covered.
+Not covered by these two hooks, though text-search's own denylist covers them for its tools:
+`*.credentials` (`.credentials` is also how code reads a member, as in `client.credentials`) and
+files under `.docker/` other than `config.json` (projects keep Dockerfiles there). The VCS
+directories text-search hides (`.git/`, `.hg/`, `.svn/`) are not secrets and stay out of these
+hooks. The `Read` deny rules in `../security-hardening.md` are a separate layer, for the `Read`
+tool only, with their own list.
 
 ### Install
 
@@ -310,7 +345,8 @@ character classes (no `\b`/`\w`) so it runs on macOS; the `.ps1` uses .NET `\b`/
 The third `PreToolUse` hook, and the only one that matches the **native** tools rather than the shell:
 its matcher is `Glob|Grep|Read`. It denies a call whose **target** is a secret-looking file (`.env`,
 `appsettings.json`, `secrets.*`, `credentials.*`, `*.key`, `*.pem`, `*.pfx`, `*.p12`, `*.jks`,
-`*.keystore`, `master.key`, `private_key`, `.htpasswd`) and lets everything else through.
+`*.keystore`, `master.key`, `private_key`, `.htpasswd`, and the key, cloud, and registry names
+listed under `block-secrets` above) and lets everything else through.
 
 The motivating incident: on a fresh chat in a monorepo the model reached for `Glob("**/.env*")` to find
 where a shared `.env` lived, telling itself "I won't read the contents, only find the file." Both shell
@@ -333,10 +369,10 @@ secret-file pattern and is not the `.example`/`.template`/`.sample` form.
 
 | Call                                                                                     | Verdict   |
 |------------------------------------------------------------------------------------------|-----------|
-| `Glob("**/.env*")`, `Read(".env")`, `Read("config/secrets.yaml")`, `Grep(glob:"**/*.pem")`, `Read("config/secrets.toml")`, `Glob("**/credentials.*")`, `Read("src/secrets.py")`, `Read("src/Auth/Credentials.cs")` | deny (secret target) |
+| `Glob("**/.env*")`, `Read(".env")`, `Read("config/secrets.yaml")`, `Grep(glob:"**/*.pem")`, `Read("config/secrets.toml")`, `Glob("**/credentials.*")`, `Read("src/secrets.py")`, `Read("src/Auth/Credentials.cs")`, `Read("~/.ssh/config")`, `Glob("**/id_ed25519*")`, `Read(".npmrc")`, `Read(".envrc")`, `Grep(glob:"**/*.tfvars")`, `Read("deploy/credentials")`, `Glob("**/secrets*")` | deny (secret target) |
 | `Read(".env.example")`, `Glob("*.sample.json")`                                          | **allow** (sample/template) |
 | `Grep(pattern:"DATABASE_URL", path:"src")`                                               | **allow** (searching code for a string, no secret target) |
-| `Read("docs/environment.md")`, `Glob("**/*.ts")`, `Read("src/Auth/UserCredentials.cs")`, `Read("docs/secrets-management.md")` | **allow** (not a secret target) |
+| `Read("docs/environment.md")`, `Glob("**/*.ts")`, `Read("src/Auth/UserCredentials.cs")`, `Read("docs/secrets-management.md")`, `Read(".aws-sam/build/template.yaml")`, `Read("src/credentials/store.py")`, `Read("docs/credentials-rotation.md")` | **allow** (not a secret target) |
 
 The nuance worth understanding: `Grep`'s `pattern` is what you search *for*, a content regex, not a file
 you point *at*, so it is deliberately ignored. Grepping the codebase for the string `DATABASE_URL` is

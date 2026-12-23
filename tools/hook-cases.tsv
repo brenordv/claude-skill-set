@@ -15,7 +15,7 @@
 # (one ~300KB line pinning pathological-input runtime).
 # Both harnesses verify the declared count below against the rows they parse; update it when
 # adding or removing rows.
-# cases: 102
+# cases: 169
 #
 # route-to-text-tools: file-probing, in-place-edit, and read-only-git shell commands
 route-to-text-tools	Bash	{"command":"grep -r foo ."}	deny	command's OWN output
@@ -58,6 +58,28 @@ block-secrets	Bash	{"command":"node -e \"console.log(credentials.token)\" > out.
 block-secrets	Bash	{"command":"python3 -c \"import secrets; print(secrets.token_hex(16))\" > out.txt"}	allow	-
 block-secrets	Bash	{"command":"echo \"rotate the secrets. Then deploy\" > notes.txt"}	allow	-
 block-secrets	Bash	{"command":"pytest tests/test_credentials.py > out.txt"}	allow	-
+block-secrets	Bash	{"command":"cat ~/.ssh/config"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cp ~/.kube/config /tmp/k"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat ~/.config/gcloud/access_tokens.db"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat ~/.docker/config.json"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat keys/id_ed25519"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat .npmrc"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat ~/.netrc"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat .envrc"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat infra/prod.tfvars"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat api/local.settings.json"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat deploy/credentials"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat config/secrets*"}	deny	reads, writes, or copies a file matching a secret-file pattern
+block-secrets	Bash	{"command":"cat terraform.tfvars.example"}	allow	-
+block-secrets	Bash	{"command":"cat .aws-sam/build/template.yaml"}	allow	-
+block-secrets	Bash	{"command":"cat docs/credentials-rotation.md"}	allow	-
+block-secrets	Bash	{"command":"cat src/credentials/store.py"}	allow	-
+block-secrets	Bash	{"command":"cat valid_rsa.txt"}	allow	-
+block-secrets	Bash	{"command":"cat src/my_netrc.py"}	allow	-
+block-secrets	Bash	{"command":"cat .vscode/settings.json"}	allow	-
+block-secrets	Bash	{"command":"echo \"rotate credentials today\" > notes.txt"}	allow	-
+block-secrets	Bash	{"command":"cat .github/workflows/aws.yml"}	allow	-
+block-secrets	Bash	{"command":"ssh -i ~/.ssh/id_ed25519 host uptime"}	allow	-
 #
 # guard-file-targets: native file tools aimed at secret-looking files
 guard-file-targets	Glob	{"pattern":"**/.env*"}	deny	targets a secret-looking file
@@ -75,6 +97,51 @@ guard-file-targets	Read	{"file_path":"src/Auth/Credentials.cs"}	deny	targets a s
 guard-file-targets	Read	{"file_path":"src/Auth/UserCredentials.cs"}	allow	-
 guard-file-targets	Read	{"file_path":"docs/secrets-management.md"}	allow	-
 guard-file-targets	Read	{"file_path":"secrets.sample.toml"}	allow	-
+guard-file-targets	Read	{"file_path":"~/.ssh/config"}	deny	targets a secret-looking file
+guard-file-targets	Glob	{"pattern":"**","path":"~/.aws"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"~/.gnupg/pubring.kbx"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"~/.kube/config"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"~/.config/gcloud/access_tokens.db"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":".config\\gcloud\\x"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"~/.docker/config.json"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"keys/id_rsa.pub"}	deny	targets a secret-looking file
+guard-file-targets	Glob	{"pattern":"**/id_ed25519*"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"keys/id_ecdsa"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"keys/id_dsa"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":".npmrc"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"~/.netrc"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"home/_netrc"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"~/.pypirc"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"~/.git-credentials"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":".envrc"}	deny	targets a secret-looking file
+guard-file-targets	Grep	{"glob":"**/*.tfvars"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"infra/terraform.tfstate"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"keys/AuthKey_ABC123.p8"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"keys/release.pk8"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"keys/signing.asc"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"keys/backup.gpg"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"keys/private.jwk"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"keys/set.jwks"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"certs/client.pkcs12"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"keys/deploy.ppk"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"api/local.settings.json"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"deploy/credentials"}	deny	targets a secret-looking file
+guard-file-targets	Read	{"file_path":"deploy\\credentials"}	deny	targets a secret-looking file
+guard-file-targets	Glob	{"pattern":"**/secrets*"}	deny	targets a secret-looking file
+guard-file-targets	Grep	{"glob":"*.py","path":"src/credentials"}	deny	targets a secret-looking file
+guard-file-targets	Grep	{"glob":"*.py","path":"src/credentials/"}	allow	-
+guard-file-targets	Read	{"file_path":"terraform.tfvars.example"}	allow	-
+guard-file-targets	Read	{"file_path":".envrc.example"}	allow	-
+guard-file-targets	Read	{"file_path":".aws-sam/build/template.yaml"}	allow	-
+guard-file-targets	Read	{"file_path":".github/workflows/aws.yml"}	allow	-
+guard-file-targets	Read	{"file_path":".docker/nginx/Dockerfile"}	allow	-
+guard-file-targets	Read	{"file_path":".vscode/settings.json"}	allow	-
+guard-file-targets	Read	{"file_path":"public/.well-known/jwks.json"}	allow	-
+guard-file-targets	Read	{"file_path":"docs/credentials-rotation.md"}	allow	-
+guard-file-targets	Read	{"file_path":"src/credentials/store.py"}	allow	-
+guard-file-targets	Read	{"file_path":"src\\credentials\\store.py"}	allow	-
+guard-file-targets	Read	{"file_path":"valid_rsa.txt"}	allow	-
+guard-file-targets	Read	{"file_path":"src/my_netrc.py"}	allow	-
 #
 # block-vcs-writes: the git writes the user owns, and gh stack subcommands other than view
 block-vcs-writes	Bash	{"command":"git commit -m x"}	deny	never stage, never commit, never stash

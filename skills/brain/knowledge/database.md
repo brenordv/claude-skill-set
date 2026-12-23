@@ -59,4 +59,4 @@ These guidelines apply to all database skills regardless of specific technology 
   or unmatched. In detection or aggregation paths this presents as "the feature does nothing", not as
   an error. Choose INNER vs LEFT deliberately and say why when the join can eliminate rows.
 - **Immutability where possible**: Audit trails, temporal tables, soft deletes for critical data.
-- **Consistent naming**: one identifier convention per database, applied to every object you name (tables, columns, indexes, constraints, routines). Match the existing convention; in a new database use the one the engine's skill names, or the engine's own convention where the skill names none.
+- **Consistent naming**: one identifier convention per database, applied to every object you name (tables, columns, indexes, constraints, routines). Match the existing convention. In a new database, give tables singular names (`customer`, not `customers`) and take casing and prefixes from the engine's skill, or from the engine's own convention where the skill names none.
