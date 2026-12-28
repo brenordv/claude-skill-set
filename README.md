@@ -1,329 +1,156 @@
 # Claude skill set
 
-My personal skill set for Claude Code: a bootstrap file, a shared knowledge base, a catalog of
-per-domain skills, and a set of execution workflows that turn the whole thing into a pipeline. The
-skills tell the agent how to write good code in each stack; the workflows decide how a task moves
-from prompt to a reviewed, verified result. The workflows are the part you won't find in most skill
-collections, so they get the longest section below.
+A Claude Code skill set that makes a coding agent plan, verify, and review its work before it
+tells you that the work is done. It targets the failures that occur when an agent writes code
+with no one watching:
 
-## This is opinionated
-...but not unreasonable.
+- **The agent goes from prompt to diff with no plan and no review.** Execution workflows route
+  each non-trivial coding task through a plan, a verify gate, and a review by a reader that did
+  not write the code.
+- **The agent says "tests pass" and nobody checks.** The agent records each gate command with its
+  exit status. The review runs the commands again and compares.
+- **The agent weakens a test to get a green suite.** A red test is evidence. The agent fixes the
+  code or reports the test red, and each change to a test goes in a ledger.
+- **A rule in a prompt fades in a long session.** Hooks intercept the tool call, so the rule holds
+  when the agent does not recall it.
+- **The agent reads a secret file by reflex.** Hooks deny the shell commands and the file-tool
+  calls that target `.env` files and keys.
+- **Each session starts from zero.** Plans, reviews, and lessons go to a vault, and the next task
+  reads them first.
+- **A review judges each project against the same worst case.** Project expectations tell the
+  review what the project is responsible for and where it runs.
 
-I have preferred setups when working with certain programming languages, like Rust, C#, and Python, and to help keep
-code quality, and allow for better, fast collaboration with other humans (and machines), I made a few choices. 
-While I admit that they fall into "opinionated" territory, they will probably fit a lot of people setups also.
+The parts of the set:
 
-As a high level, here are some examples:
+| Part | What it does | Where |
+|------|--------------|-------|
+| Knowledge base | Plain markdown rules that every skill shares | `skills/brain/knowledge/` |
+| Skills | Rules for each language, framework, and role | `skills/` |
+| Execution workflows | The path of a task from prompt to a reviewed result | [`workflows.md`](workflows.md) |
+| Enforcement hooks | Tool-call checks that do not depend on the memory of the agent | [`hooks/`](hooks/README.md) |
+| Skill evals | Regression cases for the rules | [`evals/`](evals/README.md) |
+| MCP servers | Confined tools for search, edits, git, and persistent notes | [mcp-toolset](https://github.com/brenordv/mcp-toolset) |
 
-### Coding in general (regardless of the language)
-- Search before writing: before adding any helper, mapper, or constant, the agent looks for an existing
-  implementation to reuse or extend. Duplicating logic the repo already has counts as a defect, even
-  when the new copy works.
-- The language skill and the topic's knowledge file load before the first edit, on every workflow
-  path. "Add some tests" is a C# task and a testing task however small the diff; task size picks the
-  path, never whether the rules apply.
-- No deprecated APIs, ever. A deprecation warning on a line the agent touched blocks delivery; it's a
-  failure to fix, not noise to scroll past.
-- A deliberate change is the source of truth. When it breaks an old test, the test gets updated; the
-  agent never reverts the change or relaxes a validation just to go green.
-- The tests get the same protection. A red test is diagnosed before it is touched, and "stale"
-  needs a sentence the user wrote that changed the behavior. Without one the agent fixes the code
-  or reports the test red; it never deletes, skips, or loosens the test. Every change to an
-  existing test lands in a ledger in the handoff, and the branch review rebuilds that list from
-  the diff with a subagent that didn't write the code.
-- "Lint clean, tests pass" is checked, not trusted. The author records each gate command with its
-  exit status, and the review re-runs those commands itself and compares; a mismatch blocks.
-- A finding is fixed, never silenced. A suppression, a relaxed tool setting, or a swallowed exit
-  status needs one of three stated grounds and lands in a list in the handoff.
-- Minimal diffs with a contained blast radius: solve what was asked, tighten only the thing being
-  tightened, leave the rest alone.
-- File size follows per-language tiers. New code that would push a file past the "worth reviewing"
-  line (Python 800, C#/Rust 700) goes into a new cohesive module; a diff-scoped gate fails a new or
-  cap-crossing file at 1,500 lines, and an already-oversized file is grown into, never mass-refactored
-  to satisfy the gate. A PostToolUse hook echoes the same warning the moment an oversized new file lands.
-- The mechanism matches the cases at hand. Two known settings behind a condition get an if/else,
-  not an accumulator array built for future entries; the test is whether deleting the mechanism and
-  writing the cases directly reads shorter and clearer. A guideline naming a mechanism by example
-  (`TimeProvider`) doesn't change that: a method that already takes the date as a parameter gets the
-  parameter passed, with no clock injected beside it.
-- Documentation describes the thing it sits on. A message model's summary says what the message is,
-  never which services relay it or who consumes it; that context goes at the code doing the wiring.
-- A handled failure never ends on the success path. A catch rethrows, wraps with context, returns a
-  failure the caller has to check, recovers for real, or reports at a boundary; outside best-effort
-  work and SDK error callbacks, a catch that only logs is a defect. Every catch a change adds gets a test that makes the dependency fail and checks
-  that the caller sees it.
-- Credentials live in the client's configuration. A static key is a default header set where the
-  client is built, never a method parameter or a query string. And when a request gives a reason
-  ("for security"), the reason decides which way of doing the step counts as done.
-- Git writes are the user's by default. The agent inspects freely through a read-only MCP, and
-  stages, commits, or pushes only when the user asks or a workflow they started calls for it.
-- Version numbers move only at release time. A project that has never shipped keeps its initial
-  version no matter how much lands, so the first release goes out as 1.0.0, not an accumulated
-  1.4.9 that no consumer ever saw.
-- Installing software is the user's act. A missing or mismatched tool gets reported with the
-  exact install command to run; the agent never downloads a release or installer and executes it
-  to unblock itself.
-- Someone else's branch gets a question first. Before the agent runs a script, hook, or task
-  definition on a branch it knows is someone else's, or whose commits past the default branch
-  are all another author's, it lists the scripts and agent files those commits changed and asks
-  once. A branch that holds a commit of yours, a shared branch you commit on, and the default
-  branch are never asked about, and a commit that carries your name counts as yours. A fresh
-  branch cut from other people's unmerged work is asked about until your first commit on it.
-  Nothing enforces it; it is a rule the agent follows.
-- Pushes the agents to follow Clean Code, best practices, SOLID, etc.
+To install the set, go to [Using it](#using-it).
 
-### For C#
-- Nullable reference types stay disabled in all projects (which should be the default, IMO), and the
-  canonical `.editorconfig` turns a stray `?` annotation into a build error.
-- One public type per file, even when neighboring files disagree.
-- `init` over `set`: properties are immutable after construction unless mutation is a genuine
-  requirement of the flow.
-- No Moq, no FluentAssertions. Tests assert with native xUnit `Assert` and replace mocks with small
-  hand-rolled fakes.
-- No AutoMapper.
-- Every test body carries `// Arrange`, `// Act`, `// Assert` and no other comment; a test that seems
-  to need more commentary is too clever and gets rewritten.
-- No "just in case" defaults (`string.Empty`, `?? string.Empty`), and enum members get explicit values
-  starting at 1, so a `0` always means "bug: never assigned".
-- Test files mirror the source folder structure instead of piling up at the test project root.
+## Coding standards
 
-### For Python
-- Type hints everywhere, and docstrings (Google or NumPy style) on every public API.
-- Done means the toolchain passes: `ruff check`, `ruff format`, `mypy`, and `pytest` with coverage,
-  all clean before work is called complete.
-- Every tool runs through the project's environment manager, detected from the lockfile (`uv run`,
-  `poetry run`, `pipenv run`, or the venv's `python -m`), never a `.venv` binary called by path or a
-  global install.
-- Tests use pytest with Arrange-Act-Assert and mirror the source package layout under `tests/`, never
-  dumped flat at the root.
-- Pickle-based model weights (`torch.load`, `joblib`) are treated as untrusted code, not data: trusted
-  sources only, prefer safetensors, and `weights_only=True` where the call supports it.
-
-### For Rust
-- `anyhow` in binaries and internal workspace libs with `.context(...)` attached at every level;
-  `thiserror` for library crates published for external consumers. No `eyre`.
-- No `unwrap()` or `expect()` outside test code; errors propagate with `?`.
-- `tracing` is the logging crate, with structured fields on events, never `log`/`env_logger` or
-  `println!` diagnostics.
-- Borrow over clone: `&str` instead of `&String`, `&[T]` instead of `&Vec<T>`.
-- The type system does the guarding: enums and newtypes make illegal states unrepresentable, and raw
-  input is parsed into typed structures at the boundary.
-- `rustfmt` and `clippy` run with the repo's defaults, never tweaked, and every warning gets fixed.
+The skill set adopts a set of coding standards. Some apply to all code, and some apply to C#,
+Python, or Rust. Examples: search before you write, no deprecated APIs, and a finding is fixed,
+never silenced. We adopt them because we believe that they give better results.
+[`coding-standards.md`](coding-standards.md) lists the standards.
 
 ## How it works
 
-Two `CLAUDE.md` files (one at the repo root, one global) tell the agent to read a short list of foundational
-knowledge files at the start of every conversation:
+The skill set is files and folders. It has no framework, no runtime, and no build step.
+`skills/brain/knowledge/` is the brain: plain markdown files that hold the rules every skill
+shares. You can read a rule, diff it, and review a change to it in a pull request, the same as
+code.
 
-1. `general-problem-solving.md`: reasoning and planning approach
-2. `general-remembering-lessons.md`: the cross-project lessons vault protocol
-3. `git-readonly-operations.md`: how to use the read-only git MCP
-4. `task-workflows.md`: the execution workflows described below
-5. `vault-operations.md`: when and how to use the vault MCP
-6. `os-doctor-operations.md`: local machine diagnostics via the os-doctor MCP
-7. `writing-style.md`: how to write prose that doesn't read as AI-generated
-8. `machine-privacy.md`: keep machine-identifying details (paths, usernames, hostnames) out of anything durable
-9. `text-search-operations.md`: read-only file search, reading, and inspection via the text-search MCP
-10. `text-edit-operations.md`: bulk text mutation with journaled undo via the text-edit MCP
-11. `simplified-technical-english.md`: the Simplified Technical English writing rules for instructions and documentation
+Two `CLAUDE.md` files (one at the repo root, one global) tell the agent to read eleven of those
+files at the start of every conversation. Before the agent touches a task, this is what it
+learns:
 
-Everything else in `skills/brain/knowledge/` is loaded on demand when a task relates to it. Individual
-skills are surfaced by the Claude Code runtime and applied when their domain comes up.
+1. `[Native]` We teach the agent
+   [how to approach a problem](skills/brain/knowledge/general-problem-solving.md) and reason
+   about a solution before it writes code.
+2. `[mcp-toolset]` We give the agent
+   [a memory for lessons](skills/brain/knowledge/general-remembering-lessons.md), so a mistake in
+   one project does not occur again in the next project.
+3. `[mcp-toolset]` We show the agent
+   [how to inspect a git repository](skills/brain/knowledge/git-readonly-operations.md) through
+   structured, read-only tools, with no shell.
+4. `[Native]` `[mcp-toolset]` We give each coding task
+   [a workflow](skills/brain/knowledge/task-workflows.md), so the agent plans, verifies, and gets
+   a review. The stages keep their records in the vault.
+5. `[mcp-toolset]` We tell the agent
+   [where to keep notes](skills/brain/knowledge/vault-operations.md) that must stay after the
+   conversation ends.
+6. `[mcp-os-doctor]` We show the agent
+   [how to diagnose the local machine](skills/brain/knowledge/os-doctor-operations.md) with
+   structured tools. This file applies on Windows only.
+7. `[Native]` We teach the agent
+   [how to write prose](skills/brain/knowledge/writing-style.md) that does not read as
+   AI-generated.
+8. `[Native]` We tell the agent to
+   [keep machine details private](skills/brain/knowledge/machine-privacy.md). Paths, usernames,
+   and hostnames stay out of everything durable.
+9. `[mcp-toolset]` We show the agent
+   [how to search and read files](skills/brain/knowledge/text-search-operations.md) inside a
+   confined root, behind a secret denylist.
+10. `[mcp-toolset]` We show the agent
+    [how to make bulk edits](skills/brain/knowledge/text-edit-operations.md) with a dry run first
+    and an undo after.
+11. `[Native]` We teach the agent
+    [how to write instructions and documentation](skills/brain/knowledge/simplified-technical-english.md)
+    that a reader understands on the first read.
+
+The tags show what each file needs:
+
+- `[Native]`: the file needs only the skill set.
+- `[mcp-toolset]`: the file needs an MCP server from
+  [mcp-toolset](https://github.com/brenordv/mcp-toolset).
+- `[mcp-os-doctor]`: the file needs the [OS-Doctor](https://github.com/brenordv/mcp-os-doctor)
+  server, which has its own repository.
+
+[MCP dependencies](#mcp-dependencies) names the server behind each tag. The agent loads the other
+files in `skills/brain/knowledge/` on demand, when a task touches their topic. The Claude Code
+runtime shows each skill to the agent, and the agent applies a skill when its domain comes up.
 
 ## Execution workflows
 
-Defined in `skills/brain/knowledge/task-workflows.md` and applied to every coding task. Instead of the
-agent free-styling from prompt to diff, each task is classified before work starts and routed down one
-of four paths:
+An agent with no workflow goes from prompt to diff in one step. Here, the agent classifies each
+coding task before work starts and sends it down one of four paths:
 
-- **Full-work**: any non-trivial change the user wants implemented end to end. Features, behavior
-  changes, anything spanning multiple files or touching security, data, external interfaces, or
-  migrations.
-- **Planning-only**: the user wants a plan or a design decision, not code. Runs Stage 1 of the
-  full-work pipeline and stops there.
-- **Lightweight**: a small mechanical change (typo, config tweak, doc edit, rename). Skips the plan
-  panel; the change still passes the verify gate and gets one focused self-review, and the language
-  skill and the topic's knowledge file still load. The path trims planning, never the rules, and
-  never the diff's review: `branch-review` runs on every diff that isn't proven all prose (every
-  changed file a prose file no tool or agent loads as instructions or configuration, and no
-  change to a command the reader is told to run). The diff decides that, not the agent's sense
-  of how small the task is.
-- **None**: read-only questions and conversation run no workflow at all.
+- Full-work: a plan, a review of the plan by a panel of skills, the implementation, a verify
+  gate, and a review of the diff.
+- Planning-only: the plan and its review, with no code.
+- Lightweight: a small mechanical change. It skips the panel. The verify gate and a self-review
+  stay, and `branch-review` runs unless the diff is all prose.
+- None: a question or a conversation.
 
-Classification isn't final. A task that starts lightweight but turns out to touch behavior or multiple
-systems escalates to full-work rather than pushing a large change through the light path.
+Each stage leaves a record in the vault, so a later task can read earlier plans and reviews, and
+a task that crashed can resume. [`workflows.md`](workflows.md) describes the paths, the full-work
+pipeline, its loop caps, and the vault archives.
 
-```mermaid
-flowchart TD
-    T["incoming task"] --> Q{"what is being asked?"}
-    Q -->|"non-trivial change,<br/>implemented end to end"| FW["full-work pipeline"]
-    Q -->|"plan or design,<br/>no code"| PO["planning-only:<br/>Stage 1, then stop"]
-    Q -->|"small mechanical<br/>change"| LW["lightweight:<br/>change, verify gate,<br/>branch-review unless<br/>the diff is all prose"]
-    Q -->|"read-only question<br/>or conversation"| NONE["no workflow"]
-    LW -.->|"turns out to touch behavior,<br/>security, or multiple systems"| FW
-```
+## Project expectations
 
-### The full-work pipeline
+A review that knows nothing about a project judges it against the worst case. A local text editor
+then collects findings about other accounts that plant files on its machine. You read findings
+that cannot occur in your project, and the findings that can occur get less attention.
 
-```mermaid
-flowchart TD
-    subgraph S1["Stage 1: plan and review"]
-        ARCH["system-architect<br/>drafts the plan"] --> PANEL
-        subgraph PANEL["independent review panel, dispatched in parallel"]
-            direction LR
-            LANG["language or<br/>framework skill"]
-            SEC["security"]
-            OBS["observability-<br/>engineer"]
-            LEAD["delivery-lead<br/>(scope discipline)"]
-            DOM["domain skills,<br/>as routed"]
-        end
-        PANEL --> TRIAGE{"blocking<br/>findings?"}
-        TRIAGE -->|"yes (max 3 cycles)"| ARCH
-    end
-    TRIAGE -->|"still blocked<br/>after cycle 3"| STOP1["stop: hand the user<br/>the decision point"]
-    TRIAGE -->|"no"| EXEC
-    TRIAGE -->|"no, but open<br/>expectation questions"| PAUSE["pause: ask the user,<br/>record the answers"]
-    PAUSE -->|"an answer adds work"| ARCH
-    PAUSE -->|"no new work"| EXEC
+Project expectations solve this problem. Each project has a short statement, confirmed by you, of
+what the project is responsible for and where it runs. Reviews and plans measure each concern
+against that statement.
 
-    subgraph S2["Stage 2: execute and verify"]
-        EXEC["language skill<br/>implements the plan"] --> GATE{"verify gate:<br/>format, build, tests,<br/>end-to-end check"}
-        GATE -->|"red"| FIXG["fix failures"] --> GATE
-        GATE -->|"green"| BR["branch-review<br/>reviews the diff"]
-        BR --> TRIAGE2{"blocking<br/>findings?"}
-        TRIAGE2 -->|"yes (max 3 cycles)"| FIXR["fix findings"] --> GATE
-    end
-    TRIAGE2 -->|"still blocked<br/>after cycle 3"| STOP2["stop: report remaining<br/>issues and what was tried"]
-    TRIAGE2 -->|"no"| DONE["return to user: summary,<br/>verify results, review outcome"]
-```
+How it works:
 
-**Stage 1: plan and review.** The `system-architect` skill turns the prompt into a plan. That plan then
-goes to an independent review panel, dispatched in parallel, where each reviewer reads the same plan
-through its own lens:
+- The statement is in a file outside the repo: `~/.claude/.rn-skillset/<folder name>/expectations.md`.
+  An optional `~/.claude/.rn-skillset/global-expectations.md` holds answers that several projects
+  share, such as the environment of a company.
+- The file has five headings (Responsibility, Machine, Users and access, Permissions, Existing
+  security) and a dated log of later decisions.
+- The folder name is the key. Each clone or fork of a project in a folder of the same name shares
+  one file.
+- Every conversation reads the file. The first evaluation that finds the file missing stops to
+  set it up with you. An evaluation is a plan, a review, a security assessment, or an answer that
+  weighs a risk.
+- During setup, the agent drafts what it can from the repo and asks the trust questions blank.
+  Then the agent shows you the text and writes it only after you agree.
+- Setup has no skip, because the answers decide which issues are worth raising.
 
-- the relevant language or framework skill, for technical depth
-- `security`, reviewing as a security professional against a stated threat model
-- `observability-engineer`, recommending a sane level of monitoring and logging
-- `delivery-lead`, checking the plan against the original prompt for scope creep, gold-plating, and
-  speculative work; the one lens that argues for less while the rest pull toward adding
-- any domain skill the plan actually touches (`postgres`, `reactjs`, `godot`, and so on), routed by
-  what the plan does rather than a fixed list
+After setup, each concern gets one of three results:
 
-Findings are consolidated, de-duplicated, and split into **blocking** (correctness, data, or
-design flaws, and security findings that fall inside the threat model and rate high enough) and
-**suggestions**. A concern the project's expectations rule out is listed once and dropped; one
-resting on something they don't answer becomes a question for the user (see "Project
-expectations" below). Blocking findings send the plan back to the architect for revision;
-only the lenses whose concerns the revision touched re-review, not the whole panel. Suggestions worth
-taking are folded in directly. When the `delivery-lead`'s push to cut collides with a lens asking to add,
-correctness, data-safety, and in-model security findings win; the delivery-lead's counter is to question whether the feature
-that needs the hardening belonged in the ask at all.
+- The expectations rule the concern out, for example another account on a machine that you call
+  trusted. The review lists the concern once and never raises it.
+- The expectations leave the concern open. The concern becomes a question for you, and the file
+  records your answer.
+- The concern is one that the file cannot excuse. The review raises a change that weakens an
+  existing control, code that takes the system outside its expectations, and a finding that blocks
+  under the threat-model rules.
 
-**Stage 2: execute and verify.** The language skill implements the approved plan. Before any review
-happens, a mandatory verify gate runs: formatter, build or typecheck, the test suite, and an end-to-end
-exercise of the change where it has a runtime surface. The suite also runs once before the first
-edit, so a test that was already red is known by name. Review never starts on a red build or on a
-test the change turned red, because reviewing unrun code is reviewing a guess; a test that can't go
-green without being weakened ends the workflow as red, reported by name. Once the gate passes,
-`branch-review` reviews the diff, starting by re-running the recorded gate commands itself.
-Blocking findings loop back to a fix, another pass through the verify gate, and a re-review of the
-affected areas.
-
-**Loop caps.** Both revision loops are capped at 3 cycles. If blocking issues survive the third cycle,
-the pipeline stops and hands the user a real decision point: the specific disagreement, what was tried,
-and the trade-off at stake. No infinite plan-review ping-pong.
-
-**Autonomy.** The pipeline runs end to end without pausing for approval between stages or narrating
-each skill handoff. It comes back when the work is done (with a summary, the verify results, and the
-review outcome), when a cap is hit, or once after Stage 1 when the panel raised questions the
-project's expectations don't answer, so they're settled before any code is written.
-
-**Workflow fidelity.** Claude Code ships bundled skills whose names overlap these stages
-(`/code-review`, `/security-review`, `/simplify`, `/verify`). The workflow's Hard Rules bind every
-stage to this set's own skills for the roles it covers, require each stage to leave a vault artifact,
-require the completion handoff to name those artifacts and the per-command verify results, and make
-the agent re-read `task-workflows.md` whenever it can't quote the current stage's steps (long
-sessions evict context; the re-read is the recovery). An orchestrator agent was considered for this
-job and declined: a subagent can't observe or intercept the main conversation, so the ledger of named
-vault artifacts does the supervising instead. These are doc rules, so they steer rather than enforce;
-the mechanical layers are the enforcement hooks (below) and the `skillOverrides` setting, and the
-hook-fed skill-stats record is the independent cross-check on what actually ran. To hide the
-overlapping bundled skills from the model on a given machine, merge this into that machine's
-`settings.json`:
-
-```json
-{
-  "skillOverrides": {
-    "code-review": "off",
-    "simplify": "off",
-    "security-review": "user-invocable-only",
-    "verify": "user-invocable-only"
-  }
-}
-```
-
-`"off"` removes a skill entirely; `"user-invocable-only"` hides it from the model while keeping it
-available to you, the right state where a manual fallback is worth keeping. `/review` (remote-PR
-review by number) stays enabled because this set doesn't cover that role. This is per-machine config
-the repo documents but does not apply: merge it into existing settings rather than replacing them,
-and since bundled names vary by Claude Code version, check `/skills` on the machine and adjust.
-
-### Precedent through the vault
-
-The workflows have memory. Before a planning stage starts, prior plans are retrieved from the [vault](https://github.com/brenordv/mcp-toolset/tree/master/src/RaccoonNinja.McpToolset.Server.FileVault) and
-close matches inform the new one; before a review, prior reviews. Full-work tasks also keep a live
-progress checkpoint in the vault (created with the plan, updated at stage boundaries and before risky
-steps), so a crash, freeze, or token exhaustion resumes from the checkpoint instead of re-deriving
-state. Finished artifacts are archived back, so every plan, review, PR description, ticket, and
-state machine map becomes searchable precedent for the next one. Each archive lives in a pinned
-vault namespace so it stays cross-project instead of siloing per repo:
-
-| Vault project          | Filled by                                                                                |
-|------------------------|------------------------------------------------------------------------------------------|
-| `implementation-plans` | `system-architect` and Stage 1 of the pipeline                                           |
-| `code-reviews`         | `branch-review`                                                                          |
-| `pr-descriptions`      | `pr-description`                                                                         |
-| `ticket-descriptions`  | `ticket-description`                                                                     |
-| `state-machine-maps`   | `state-machine-auditor`, in audit mode                                                   |
-| `lessons`              | cross-project lessons captured automatically per `general-remembering-lessons.md`        |
-| `git-ops-backlog`      | capability-gap tickets filed when the git-ops MCP can't do something an agent needed     |
-| `text-search-backlog`  | capability-gap tickets filed when the text-search MCP can't do something an agent needed |
-| `text-edit-backlog`    | capability-gap tickets filed when the text-edit MCP can't do something an agent needed   |
-
-Every archive runs the same two-sided loop:
-
-```mermaid
-flowchart LR
-    V[("pinned vault<br/>namespace")] -->|"retrieve close matches<br/>before starting"| W["produce the artifact:<br/>plan, review, PR description,<br/>ticket, state machine map"]
-    W -->|"archive the<br/>finished version"| V
-```
-
-The lessons project is the odd one out: it isn't tied to a workflow stage. Lessons get saved whenever a
-correction, gotcha, or durable preference passes a two-part filter (still true in six months, and not
-something a competent practitioner does by default), and they're consulted before any plan is produced.
-
-### Project expectations
-
-Without context, a review judges every project against the same worst case, and a local text
-editor collects findings about other accounts planting files on its machine. So each project
-carries a short statement, confirmed by you, of what it is responsible for and where it runs. It lives outside the
-repo at `~/.claude/.rn-skillset/<folder name>/expectations.md`, and an optional
-`~/.claude/.rn-skillset/global-expectations.md` holds answers several projects share (a company's
-environment, say). It has five headings (Responsibility, Machine, Users and access, Permissions,
-Existing security) plus a dated log of later decisions. The folder name is the key, so every clone
-or fork of a project in a folder of the same name shares one file.
-
-Every conversation reads the file. The first evaluation that finds it missing (a plan, a review, a
-security assessment, or an answer that weighs a risk) stops to set it up with you: the agent drafts
-what it can from the repo, asks the trust questions blank, shows the result, and writes it only on
-your yes. There is no skip, since the answers decide which issues are worth raising.
-
-Reviews and plans then measure each concern against it. A concern the expectations rule out
-(another account on a machine you call trusted, several users in a single-user tool) is listed once
-and never raised. One they leave open becomes a question for you, recorded in the file once
-answered. Some things are raised whatever the file says: a change that weakens an existing control,
-code that takes the system outside its expectations, and a finding that blocks under the
-threat-model rules. Full rules in `skills/brain/knowledge/project-expectations.md`.
+The full rules are in
+[`skills/brain/knowledge/project-expectations.md`](skills/brain/knowledge/project-expectations.md).
 
 ## Skill catalog
 
@@ -360,108 +187,146 @@ threat-model rules. Full rules in `skills/brain/knowledge/project-expectations.m
 
 ## The knowledge layer
 
-`skills/brain/knowledge/` holds the shared, language-agnostic guidance every skill builds on. Beyond the
-eleven always-on files listed above, it covers general coding conventions, testing, debugging, code review and its
-heuristic checklist, GitHub PR stacks (detection, plus layer-by-layer review and PR-description
-rules), the shared MCP operations protocol (capability-gap tickets, dispatch restatements),
-scope discipline, implicit state machines (detection signals and a flaw catalog), game-dev
-coding, databases, DevOps operations, security, project expectations, and how to author skill rules
-that stick. These
-load on demand when a task touches their topic.
+`skills/brain/knowledge/` is the part of the set that every skill builds on. A language skill
+knows its language. The knowledge layer knows how to work: how to test, how to debug, how to
+review, and when to stop. Each rule has one home there, so the C# skill and the Rust skill do
+not each carry a copy of the testing rules that then drift apart.
 
-Traps already hit live as lessons in the vault MCP (the pinned `lessons` project described above),
-consulted before planning and during reviews so the same trap isn't hit twice.
+Each file is plain markdown with one topic. To change how the agent works, edit a file. To see
+why the agent did something, read the same file.
 
-## Guidance evals
+Eleven of the files load in every conversation ([How it works](#how-it-works) lists them). The
+agent loads the files below when a task touches their topic:
 
-`evals/` holds regression cases for the rules themselves. A case is a small trap (for example a
-diff with a deleted test, or a project whose handoff claims passing tests while one fails), a
-prompt for a fresh agent, and mechanical checks on what that agent did. The fixtures are zip
-archives pinned by SHA-256, so they stay inert in the repo and a changed fixture is caught. An
-agent runs them on demand in a normal session, with the real setup loaded, and reports counts per
-case. CI checks only that the fixtures are intact and that the runner's own tests, lint, format
-check, and type check pass. The
-procedure and the rules for adding a case are in `evals/README.md`.
+| When the task touches | The agent reads |
+|-----------------------|-----------------|
+| Any code | [`coding-general.md`](skills/brain/knowledge/coding-general.md) |
+| A test | [`testing.md`](skills/brain/knowledge/testing.md) |
+| A defect with an unknown cause | [`debugging.md`](skills/brain/knowledge/debugging.md) |
+| A code review | [`code-review.md`](skills/brain/knowledge/code-review.md) and its checklist, [`review-heuristics.md`](skills/brain/knowledge/review-heuristics.md) |
+| Authentication, input handling, or a threat model | [`security.md`](skills/brain/knowledge/security.md) |
+| What a project is responsible for | [`project-expectations.md`](skills/brain/knowledge/project-expectations.md) |
+| The scope of a plan | [`scope-discipline.md`](skills/brain/knowledge/scope-discipline.md) |
+| A status field, a flag cluster, or a lifecycle | [`implicit-state-machines.md`](skills/brain/knowledge/implicit-state-machines.md) |
+| A schema or a query | [`database.md`](skills/brain/knowledge/database.md) |
+| A stack of GitHub pull requests | [`github-pr-stacks.md`](skills/brain/knowledge/github-pr-stacks.md) |
+| A deployment or an operations task | [`devops-operations.md`](skills/brain/knowledge/devops-operations.md) |
+| Game code | [`coding-gamedev.md`](skills/brain/knowledge/coding-gamedev.md) |
+| A gap in an MCP server, or a brief for a subagent | [`mcp-operations-protocol.md`](skills/brain/knowledge/mcp-operations-protocol.md) |
+| A new rule for a skill | [`skill-authoring.md`](skills/brain/knowledge/skill-authoring.md) |
+
+The knowledge layer also learns. When the agent hits a trap, it saves a lesson to the pinned
+`lessons` project in the vault. The agent reads those lessons before each plan and during each
+review, so it does not hit the same trap twice.
+
+## Skill evals
+
+A rule that nobody tests is a guess. `evals/` holds regression cases for the rules themselves
+(the folder calls them guidance evals). A run after a rule change shows whether an earlier rule
+still holds.
+
+- A case is a small trap, a prompt for a fresh agent, and a list of checks. One trap is a diff
+  with a deleted test. A second trap is a handoff that claims passing tests while one test fails.
+- The checks are mechanical. The runner reads the result file of the agent and the work
+  directory, for example whether a marker file exists. No model grades a different model.
+- The agent under test is a fresh subagent with the real setup loaded: `CLAUDE.md`, the hooks, and
+  the MCP servers. The eval measures the setup that you use.
+- Each case runs three times, and the summary reports counts, never percentages. A failure is a
+  signal. Three passes out of three are weak evidence, and the summary says so.
+- The fixtures are zip archives pinned by SHA-256. They stay inert in the repo, and the runner
+  catches a fixture that changed.
+- An agent runs the cases on demand, because each run spends tokens. CI checks only that the
+  fixtures are intact and that the tests, lint, format check, and type check of the runner pass.
+
+[`evals/README.md`](evals/README.md) has the procedure and the rules for a new case.
 
 ## Enforcement hooks
 
-`hooks/` (at the repo root) holds optional Claude Code hooks that enforce the always-on rules
-the knowledge files describe, so they hold even when a reflex fires before the rule is salient (a fresh
-chat, a long context, deep in a task). A knowledge rule is a nudge the model can forget mid-task; a
-hook intercepts the tool call and does not depend on recall. Seven are included, each shipped as a Windows
-`.ps1` and a POSIX `.sh` with identical behavior, each failing open so a fault never blocks a legitimate
-command:
+A rule in a knowledge file holds only when the agent recalls it. Recall is weakest in a fresh
+chat, in a long context, and deep in a task. A hook does not depend on recall, because it
+intercepts the tool call.
 
-- **route-to-text-tools** denies shell commands that read or search files, rewrite files in place, or
-  inspect a repo read-only through `git`, and points the agent at the `text-search`, `text-edit`, and
-  `git-ops` MCPs instead.
-- **block-secrets** hard-blocks shell commands that read, write, or copy secret-looking files (`.env`,
-  `secrets.*`, `*.key`, and the like), `tee` and redirection in either direction included.
-- **guard-file-targets** hard-blocks native `Glob`/`Grep`/`Read` calls that target a secret-looking
-  file, so a secret can't be located or read by stepping around the shell hooks.
-- **block-vcs-writes** hard-blocks the plain `git commit`, `add`, and `stash` forms and every
-  `gh stack` subcommand except `view`, for a user who wants those blocked whoever asks.
-- **warn-file-size** is a `PostToolUse` hook: after a `Write`/`Edit` lands a newly created
-  `.py`/`.cs`/`.rs` file at or over its language's "worth reviewing" line tier, it tells the model to
-  split new code into a new module, the same policy the quality gates enforce at handoff. It never
-  blocks and stays silent for files already tracked in git.
-- **warn-writing-tells** is the second `PostToolUse` hook: it warns when the text a `Write`/`Edit`
-  just added carries a hard-banned writing tell (an em-dash or a curly quote/apostrophe, per
-  `writing-style.md`). The repo lint enforces that ban only inside this repo; the hook extends it to
-  prose written anywhere on the machine. It scans only the added text and never blocks.
-- **compact-test-output** is the third `PostToolUse` hook, matching the shell tools: it rewrites
-  noisy test-runner output (`dotnet test`, `pytest`, `cargo test`, jest, vitest) before the model
-  reads it.
-  A passing run collapses to its summary line(s); when failure indicators are present only
-  positively identified noise is dropped, and an unrecognized line is never dropped, so errors
-  survive by construction. The replacement is never larger than the original, and `#keep-output`
-  on the command skips it.
+`hooks/` holds seven optional Claude Code hooks. The table shows the problem that each hook
+addresses. Without a hook, the rule behind it is still in the knowledge files, but nothing
+enforces it.
 
-They are opt-in machine config, not auto-loaded like the knowledge files: copy the script for your OS
-into `~/.claude/hooks/` and register it in your settings, the first four under `hooks.PreToolUse` and
-the other three under `hooks.PostToolUse`. They need only a stock interpreter (`powershell.exe` on
-Windows; `bash` plus `perl` on macOS/Linux), plus `git` on PATH for `warn-file-size`, nothing to
-install. `hooks/README.md` has the per-OS install, the exact block and allow behavior, and tuning.
+| Problem or risk | Hook that addresses it | Depends on |
+|-----------------|--------------------|------------|
+| The agent runs `grep`, `cat`, or `find` by reflex. The shell then reads files that an ignore file hides, secrets included. | `route-to-text-tools` | `text-search` MCP server |
+| The agent rewrites files with `sed -i`, with no preview and no undo. | `route-to-text-tools` | `text-edit` MCP server |
+| The agent reads git state through the shell and parses raw text. | `route-to-text-tools` | `git-ops` MCP server |
+| A shell command reads, copies, or uploads a secret file: `cat .env`, `cp secrets.json`, `curl -d @credentials.json`. | `block-secrets` | None |
+| The agent finds or reads a secret with the native `Glob`, `Grep`, or `Read` tools, where the shell hooks do not look. "I only locate the file" is the usual excuse. | `guard-file-targets` | None |
+| The agent reads the store of an MCP server directly on disk, such as the vault notes or the text-edit journal. | `guard-file-targets` and `block-secrets` | None. You set the store paths in the scripts. |
+| The agent stages, commits, or stashes, or changes a `gh stack`, on a machine where you want those writes to be yours. | `block-vcs-writes` | None |
+| A new `.py`, `.cs`, or `.rs` file lands at or over the size tier of its language, and nobody sees it until the review. | `warn-file-size` | `git` on PATH |
+| Em-dashes and curly quotes get into prose that the agent writes in any repo on the machine. | `warn-writing-tells` | None |
+| A passing test run fills the context with restore, build, and per-test lines. | `compact-test-output` | None |
 
-For setting up a hardened global config from scratch (an MCP allow list and secret deny list, the
-enforcement hooks, dangerous-command blocks, the non-functional keys to avoid, and an optional
-sandbox), see [`security-hardening.md`](security-hardening.md).
+What to know before you enable them:
+
+- Each hook ships as a Windows `.ps1` and a POSIX `.sh` with the same behavior.
+- Each hook fails open, so a fault in a hook never blocks a legitimate command.
+- `route-to-text-tools`, `block-secrets`, `guard-file-targets`, and `block-vcs-writes` deny the
+  tool call. `warn-file-size` and `warn-writing-tells` warn after the write. `compact-test-output` rewrites the output.
+- `route-to-text-tools` denies a command and names the MCP tool to use. Install its three servers
+  first, or the agent has no tool to go to.
+- The hooks are not a sandbox. They stop the reflex, and an agent can still find a way around
+  them. [`security-hardening.md`](security-hardening.md) describes the other layers: permission
+  rules, dangerous-command blocks, and the optional sandbox. Only the sandbox has the operating
+  system behind it.
+- The hooks are opt-in machine config. [`install-reference.md`](install-reference.md) installs and
+  registers them, and [`hooks/README.md`](hooks/README.md) has the exact behavior and the tuning
+  of each hook.
 
 ## Repo lint
 
-The rulebase checks itself: `tools/lint-repo.sh` (and its `.ps1` twin) verifies that relative links
-and cross-file references resolve, and that the prose obeys its own em-dash and machine-privacy
-bans. CI runs both implementations on every PR and on pushes to `master` (`.github/workflows/repo-lint.yml`), the
-`.sh` on Linux and the `.ps1` on Windows, so an OS quirk or a drift between the two hand-synced
-scripts fails one job while the other passes. Each lint job then runs its lint against files
-that must fail it (`tools/test-lint.sh`, `tools/test-lint.ps1`). The same workflow also exercises the hooks
-(`tools/test-hooks.sh` under Ubuntu's bash 5.2 and macOS's bash 3.2, `tools/test-hooks.ps1` under
-Windows PowerShell 5.1, both against the shared `tools/hook-cases.tsv` case table), runs the
-three quality-gate unit suites, and checks the eval runner and its fixtures on Ubuntu and
-Windows. Agents run the lint once before handing off, after editing any file here.
-[`tools/README.md`](tools/README.md) has the what and the why.
+The rulebase checks itself. The scripts are in `tools/`, each as a `.sh` and a `.ps1`:
+
+- `lint-repo` checks that relative links and cross-file references resolve. It also checks the
+  bans on em-dashes, machine paths, and hidden characters.
+- `test-lint` runs the lint against files that must fail it.
+- `test-hooks` runs the seven hooks against one shared case table, `tools/hook-cases.tsv`.
+
+CI (`.github/workflows/repo-lint.yml`) runs on every pull request and on each push to `master`:
+
+- It runs both implementations of the lint, the `.sh` on Linux and the `.ps1` on Windows. A
+  difference between the two scripts fails one job while the other job passes.
+- Each lint job then runs `test-lint`.
+- It runs the hooks under bash 5.2 on Ubuntu, bash 3.2 on macOS, and Windows PowerShell 5.1.
+- It runs the three unit suites of the quality gates.
+- It checks the eval runner and its fixtures on Ubuntu and Windows.
+
+An agent that edits a file here runs the lint one time before the handoff.
+[`tools/README.md`](tools/README.md) describes each check and the reason for it.
 
 ## MCP dependencies
 
-Six custom MCP servers back parts of this set:
+Six custom MCP servers back parts of the set. The table shows the problem that each server
+solves and what stops when the server is absent.
 
-1. OS-Doctor: https://github.com/brenordv/mcp-os-doctor
-2. File Vault: https://github.com/brenordv/mcp-toolset/tree/master/src/RaccoonNinja.McpToolset.Server.FileVault
-3. Git Ops: https://github.com/brenordv/mcp-toolset/tree/master/src/RaccoonNinja.McpToolset.Server.GitOps
-4. Text Search: https://github.com/brenordv/mcp-toolset/tree/master/src/RaccoonNinja.McpToolset.Server.TextSearch
-5. Text Edit: https://github.com/brenordv/mcp-toolset/tree/master/src/RaccoonNinja.McpToolset.Server.TextEdit
-6. Skill Stats: https://github.com/brenordv/mcp-toolset/tree/master/src/RaccoonNinja.McpToolset.Server.SkillStats
+| Problem or risk | Server that solves it | Without it |
+|-----------------|-----------------------|------------|
+| Each session starts with no memory of earlier plans, reviews, and lessons. A crash loses the state of a long task. | [`vault`](https://github.com/brenordv/mcp-toolset/tree/master/src/RaccoonNinja.McpToolset.Server.FileVault) (File Vault) | The workflows cannot archive or read precedent, and a full-work task has no checkpoint. The agent has no lessons to read. This server is the only required one. |
+| Shell search reads any file, with no ignore rules and no secret filter. | [`text-search`](https://github.com/brenordv/mcp-toolset/tree/master/src/RaccoonNinja.McpToolset.Server.TextSearch) (Text Search) | Searches use the native file tools only. The search across projects, the dependency sources, and the content scan for secrets are not available. |
+| A bulk replace through the shell has no preview, no match count, and no undo. | [`text-edit`](https://github.com/brenordv/mcp-toolset/tree/master/src/RaccoonNinja.McpToolset.Server.TextEdit) (Text Edit) | The agent makes each edit by hand, file by file, with the native edit tools. |
+| The agent parses raw `git` text from the shell, and a wrong parse becomes a wrong conclusion. | [`git-ops`](https://github.com/brenordv/mcp-toolset/tree/master/src/RaccoonNinja.McpToolset.Server.GitOps) (Git Ops) | The agent has no structured, read-only view of the repository. |
+| The agent says that a skill ran, and nothing independent records it. | [`skill-stats`](https://github.com/brenordv/mcp-toolset/tree/master/src/RaccoonNinja.McpToolset.Server.SkillStats) (Skill Stats), fed by its `skill-stats-cli` hook | You have no record of which skills ran, so you cannot compare a handoff with it. |
+| A machine problem on Windows gets a guess, or a series of ad hoc PowerShell commands. | [`os-doctor`](https://github.com/brenordv/mcp-os-doctor) (OS-Doctor), Windows only | The agent diagnoses with the commands of the operating system. |
 
-> [!NOTE]
-> With the exception of OS-Doctor, all other MCP servers live in [a single repo](https://github.com/brenordv/mcp-toolset), and are all cross-platform.
+Notes on the table:
 
+- All servers but OS-Doctor are in [one repository](https://github.com/brenordv/mcp-toolset), and
+  they run on Windows, macOS, and Linux.
+- The skills still work when a server is absent. The exception is `vault`, which the workflow
+  archives need.
+- The `route-to-text-tools` hook sends the agent to `text-search`, `text-edit`, and `git-ops`.
+  Install the three servers before you enable that hook.
+- Register each server under the exact name in the table. The knowledge files and the hooks use
+  those names.
 
-> OS-Doctor is Windows-only and used only on my personal machine. The skills degrade gracefully without
-> a given server, but the vault-backed precedent archives above need the File Vault server to do
-> anything.
-
-[`install-reference.md`](install-reference.md) covers having an agent install these servers on a
-new machine: release download or build from source, registration, and verification.
+[`install-reference.md`](install-reference.md) tells an agent how to install the servers on a new
+machine: a release download or a build from source, the registration, and the verification.
 
 ## Layout
 
@@ -478,30 +343,66 @@ skills/
 
 ## Using it
 
-Point Claude Code at this repo (or deploy `skills/` and `CLAUDE.md` into your `~/.claude/` setup). The root
-`CLAUDE.md` bootstraps the knowledge base per project; the global one applies everywhere. The repo is the
-source of truth; deploying it to the global location is a manual step.
+A copy of `skills/` and `CLAUDE.md` into `~/.claude/` is not a full install. The hooks need a
+registration in your settings. The MCP servers need an install, a configuration, and a
+registration under the exact names that the knowledge files use. Use
+[`install-reference.md`](install-reference.md) for the install:
 
-To have an agent do the setup instead, open Claude Code in a fresh clone and say "follow
-install-reference.md": [`install-reference.md`](install-reference.md) walks it through deploying the
-skills, installing the hooks, fetching or building the MCP servers, and recording the choices in a
-machine-local manifest that later update runs read.
+1. Clone this repository.
+2. Open Claude Code in the clone.
+3. Say "follow install-reference.md".
+
+The agent asks which hooks and servers you want. Then it deploys the skills, installs the hooks,
+downloads or builds the MCP servers, and verifies each part. It makes a backup of each global
+config file and shows you the diff before it writes. At the end, it records your choices in a
+manifest on the machine, and a later update run reads that manifest.
+
+You can do the same steps by hand. `install-reference.md` is also the checklist for a manual
+install.
+
+The repo is the source of truth. After you update the clone, say "follow install-reference.md"
+again to update the install.
 
 ## Making things easier with Claude Code
 
-To speed things up, you can allow the agents to read the Knowledge files without asking you for permissions all the time,
-by updating the `.claude/settings.json` file:
+Claude Code asks for permission each time the agent reads a knowledge file or calls an MCP tool.
+To stop the prompts for the read calls and for the vault, merge these rules into
+`~/.claude/settings.json`:
+
 ```json
 {
   "permissions": {
     "allow": [
-      "Read(~/.claude/skills/brain/**)"
+      "Read(~/.claude/skills/**)",
+      "Read(~/.claude/.rn-skillset/**)",
+      "mcp__git-ops",
+      "mcp__vault",
+      "mcp__text-search",
+      "mcp__skill-stats",
+      "mcp__os-doctor"
     ]
-  }    
+  }
 }
 ```
 
-Every conversation also reads the project's expectations file. If reading it asks you each time,
-add `"Read(~/.claude/.rn-skillset/**)"` to the same `allow` list. Don't add a write rule for that
-folder: the agent writes there only after showing you the text, and leaving writes off the list
-keeps them from being pre-approved.
+What each rule does:
+
+- `Read(~/.claude/skills/**)` lets the agent read the skills and the knowledge files.
+- `Read(~/.claude/.rn-skillset/**)` lets the agent read the project expectations, which every
+  conversation reads.
+- The `mcp__` rules approve all tools of a server. Four of the five servers only read.
+  `mcp__vault` also approves writes, archives, and purges of your notes.
+- Remove the rule for a server that you do not run.
+
+What to keep on a prompt:
+
+- Do not add `mcp__text-edit`. The server writes files, so approve each write.
+- Do not add a write rule for `~/.claude/.rn-skillset/`. The agent writes there only after it
+  shows you the text, and a write rule approves the write before you see it.
+
+Two more settings:
+
+- [`workflows.md`](workflows.md#workflow-fidelity) has the `skillOverrides` block. It hides the
+  bundled Claude Code skills whose names overlap the workflow stages.
+- [`security-hardening.md`](security-hardening.md) has a hardened global config: the deny list for
+  secret files, the hook registration, the dangerous-command blocks, and the optional sandbox.

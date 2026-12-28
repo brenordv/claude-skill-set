@@ -1,5 +1,27 @@
 # Changelog
 
+## v44
+- `README.md` is shorter and has a new structure. The intro states the problems that the skill
+  set solves. Two sections moved to new files, and the README points to them.
+- New file: `coding-standards.md`. It holds the list from the old "This is opinionated" section,
+  as the standards that the skill set adopts.
+- New file: `workflows.md`. It holds the description of the execution workflows, the full-work
+  pipeline, the `skillOverrides` block, and the vault archives. The text is the same as before,
+  except the opening paragraph, two links, and three heading levels.
+- "How it works" describes each always-on knowledge file in one sentence with a link. A tag
+  shows whether the file needs only the skill set, a server from mcp-toolset, or OS-Doctor.
+- "Enforcement hooks" and "MCP dependencies" are now tables. Each row gives a problem, the hook
+  or server that solves it, and its dependency or what stops without it.
+- "Project expectations" is a section of its own. It states the problem first.
+- "The knowledge layer" lists each on-demand file with its topic. "Guidance evals" has the new
+  name "Skill evals" and is a list. "Repo lint" is a list.
+- "Using it" no longer tells the reader to copy `skills/` and `CLAUDE.md` by hand. It sends the
+  reader to `install-reference.md`.
+- The permission sample now uses `~/.claude/settings.json`, `Read(~/.claude/skills/**)`, the
+  read rule for the expectations folder, and the allow rules for five MCP servers. The MCP
+  rules and the skills rule are also in `security-hardening.md`.
+- This version adds no eval case, no lint check, no hook, and no `CLAUDE.md` change.
+
 ## v43
 - `csharp` Hard Rule 19 has a new shape for a switch over a state enum. The switch expression
   names every member and ends in a discard arm that throws. The exception carries the value.
