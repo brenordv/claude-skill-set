@@ -29,8 +29,9 @@
 #
 # With --hooks-dir, the behavior and threshold layers grade the hooks in that directory against this
 # checkout's case table and gate scripts, so an installed copy that drifted behind repo policy fails.
-# JSON in/out uses Perl with JSON::PP, the same core module the hooks require; if it is missing the
-# hooks fail open (emit nothing) and every deny row here fails loudly rather than being skipped.
+# JSON in/out uses Perl with JSON::PP, the same core module the hooks require; if perl or the
+# module is missing, the harness stops with exit 2 while it loads the case table, before any hook
+# runs.
 # Exit codes: 0 all layers green, 1 case or layer failures, 2 harness/setup error.
 
 : "${BASH:?test-hooks: must run under bash (BASH is unset)}"

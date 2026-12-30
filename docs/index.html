@@ -320,7 +320,7 @@
               </tr>
             </tbody>
           </table>
-          <figcaption class="fine">Each hook ships for PowerShell and POSIX shells. Hooks match known command patterns and fail open: if one breaks, the call goes through. For hard isolation, run the agent in a container.</figcaption>
+          <figcaption class="fine">Each hook ships for PowerShell and POSIX shells. Hooks match known command patterns. Six hooks fail open: if one breaks, the call goes through. <code>block-vcs-writes</code> fails closed: it denies a call that it cannot read. For hard isolation, run the agent in a container.</figcaption>
         </figure>
       </div>
     </section>
