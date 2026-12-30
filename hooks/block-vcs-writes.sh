@@ -1,21 +1,23 @@
 #!/usr/bin/env bash
 # PreToolUse hook for the Bash and PowerShell tools: block VCS state changes for a user who wants
-# them blocked whoever asks. Two families: git writes the user owns (commit, add, stash except
-# list/show), and every `gh stack` subcommand other than `view` (stack creation/mutation is the
-# user's responsibility).
+# them blocked whoever asks. Two families: git writes the user owns (commit, add, stage, stash
+# except list/show), and every `gh stack` subcommand other than `view` (stack creation/mutation is
+# the user's responsibility).
 # POSIX port of block-vcs-writes.ps1 (Windows uses the .ps1). JSON input is handled by Perl with
 # JSON::PP, a core module present on stock macOS and Ubuntu, so there is nothing to install. The
 # second pass runs in the same perl process that decodes the payload.
 #
 # route-to-text-tools routes read-only git to the git-ops MCP and deliberately allows all git
-# writes. This hook, once installed, denies `git commit`, `git add`, and `git stash` (and the
-# `gh stack` writes) even when the user asked the agent for them. It reads each command twice:
-# once split on whitespace, and once with quotes, escape characters, and line continuations
-# honored, where the command string of a nested `bash -c` or `pwsh -Command` is read again, up to
-# three levels deep. A write that either pass finds is denied. Wrapper words, aliases, and the
-# other forms listed in hooks/README.md are not read. Don't install it if you want the agent
-# making commits. Other git writes (push, checkout, merge, ...) are untouched; those happen on
-# explicit request and still pass the permission prompt.
+# writes. This hook, once installed, denies `git commit`, `git add`, `git stage`, and `git stash`
+# (and the `gh stack` writes) even when the user asked the agent for them. It has two passes. The
+# first pass splits the command on whitespace. The second pass honors quotes, escape characters,
+# and line continuations, and reads the command string of a nested shell again, up to three levels
+# deep. The second pass reads the command two times, with two sets of tokenizer rules, and the
+# perl program below states both. A write that any reading finds is denied. A word in ANSI-C
+# quoting that stands where the second pass must read a word is denied with its own message.
+# Wrapper words, aliases, and the other forms listed in hooks/README.md are not read. Don't
+# install it if you want the agent making commits. Other git writes (push, checkout, merge, ...)
+# are untouched; those happen on explicit request and still pass the permission prompt.
 #
 # Fails CLOSED: when no command can be read from the payload, when Perl with JSON::PP does not
 # run, or when a pass cannot finish, the hook denies the call with its could-not-read message.
@@ -26,10 +28,10 @@
 
 set -f  # no glob expansion while tokenizing untrusted command text
 
-# The three denials are complete JSON objects. No message holds a double quote, a backslash, or a
+# The four denials are complete JSON objects. No message holds a double quote, a backslash, or a
 # control character, so each one sits in its JSON string unescaped.
 IFS= read -r -d '' GIT_DENY <<'JSON'
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Blocked: this command runs a git write (commit, add, or stash), and the block-vcs-writes hook on this machine denies those whoever asked. While it is installed: never stage, never commit, never stash; leave the working tree exactly as your file edits made it, tell the user the write was blocked, and do not reach the same write another way. The user runs it or removes the hook. Read-only inspection goes through the git-ops MCP. See brain/knowledge/coding-general.md, Version control hygiene."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Blocked: this command runs a git write (commit, add, stage, or stash), and the block-vcs-writes hook on this machine denies those whoever asked. While it is installed: never stage, never commit, never stash; leave the working tree exactly as your file edits made it, tell the user the write was blocked, and do not reach the same write another way. The user runs it or removes the hook. Read-only inspection goes through the git-ops MCP. See brain/knowledge/coding-general.md, Version control hygiene."}}
 JSON
 GIT_DENY=${GIT_DENY%$'\n'}
 
@@ -38,17 +40,26 @@ IFS= read -r -d '' STACK_DENY <<'JSON'
 JSON
 STACK_DENY=${STACK_DENY%$'\n'}
 
+IFS= read -r -d '' ANSI_DENY <<'JSON'
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Blocked: the block-vcs-writes hook on this machine does not read a word in ANSI-C quoting (a dollar sign before a single-quoted string). This command has such a word as a command name, before or at a git or gh subcommand, or as a word of a nested shell call, so the hook denies the call whoever asked. Type the real line break or tab inside ordinary quotes, or put the commands in a script file, and run the command again. A git commit, add, stage, or stash stays denied in each form: tell the user, and do not reach the write another way."}}
+JSON
+ANSI_DENY=${ANSI_DENY%$'\n'}
+
 IFS= read -r -d '' UNREAD_DENY <<'JSON'
 {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Blocked: the block-vcs-writes hook on this machine could not read a command from this tool call, so the hook did not judge the command and denies the call whoever asked. Possible causes: the payload did not parse or carried no command, perl with the JSON::PP module did not run, or the hook had a fault. Tell the user to run perl -MJSON::PP -e 1 in a terminal and to read hooks/README.md, block-vcs-writes, Failure behavior. Do not retry the call, and do not reach the same command another way. The user fixes the setup or removes the hook."}}
 JSON
 UNREAD_DENY=${UNREAD_DENY%$'\n'}
 
 # The perl program reads the payload from stdin (or, with the argument "env", the command text
-# from BVW_COMMAND), runs the second pass, and prints one verdict word ("git", "stack", or
+# from BVW_COMMAND), runs the second pass, and prints one verdict word ("git", "stack", "ansi", or
 # "-"), a line feed, and the command as UTF-8 bytes. It exits non-zero and prints nothing when the
 # payload is not valid JSON, holds no command string, or holds a command with a NUL byte.
 #
-# The second pass scans the command one time, left to right, as bytes:
+# The second pass reads the command two times, each time in one scan, left to right, as bytes.
+# The first reading uses the base rules. When it finds no write, the second reading uses the base
+# rules with the changes listed after them. The first verdict other than "-" ends the pass.
+#
+# Base rules:
 #   - Statements end at &&, ||, ;, |, and a line feed, only outside quotes. A single & is an
 #     ordinary character. Tokens end at a space, a tab, and a carriage return, only outside quotes.
 #   - A quoted span joins the token it touches and starts a token even when the span is empty. The
@@ -65,12 +76,44 @@ UNREAD_DENY=${UNREAD_DENY%$'\n'}
 #     backtick and a line break (LF or CR LF) are all dropped. Inside double quotes a backtick is
 #     dropped and the next character is kept, a line break included. A doubled quote inside a
 #     span of the same kind is one literal quote.
+#
+# Changes in the second reading:
+#   - An & outside quotes ends a statement. It stays in its token when > follows it at once, or
+#     when > or < stands at once before it: that & is part of a redirection. A > or < with an
+#     odd count of escape characters at once before it is escaped, and is no redirection.
+#   - Bash mode: outside quotes, a dollar sign and a single quote open an ANSI-C span, and two
+#     dollar signs are two ordinary characters. Inside the span a backslash and the next character
+#     are one pair, and the first single quote outside a pair ends the span. The span is not
+#     decoded: it adds no text to its token, and the token is opaque. An opaque token is equal to
+#     no name.
+#   - PowerShell mode: in a double-quoted span and in a bare word, a backtick with n, r, t, f, v,
+#     or u{x} (one to six hex digits) becomes a line feed, a carriage return, a tab, a space, a
+#     space, or the character of that value (a question mark when the value is not 1 to 127). The
+#     character stays in the token as text. Outside quotes, a carriage return ends a statement,
+#     and a backtick and a lone carriage return are both dropped.
+#
+# Both readings check each statement in the same way:
+#   - git: commit, add, stage, and stash (but not stash list or stash show) are writes.
+#   - gh: each stack subcommand but view is a write.
+#   - An opaque token gives the verdict "ansi" when it is the lead word, a token of a git
+#     statement up to and including the subcommand (but not the value of a value option), a
+#     token of a gh statement up to the token after stack, or any token of a nested shell call.
+#     An opaque lead word that starts as a variable assignment (a name, an optional subscript, an
+#     optional +, and =, all before the first span) gives no verdict. A git or stack verdict in
+#     the same statement comes first.
 #   - Nested shell strings: for bash, sh, zsh, dash, and ksh, each token after the first option
 #     that is one dash and letters with a lower-case c is read again in bash mode. For pwsh and
-#     powershell, the tokens after the first -Command parameter, joined with spaces, are read
-#     again in PowerShell mode. The parameter is a token that starts with --, -, or / and whose
-#     rest is c or a longer prefix of command, in any case. The payload's command is level 0,
-#     nested text is read at levels 1 to 3, and a shell string found at level 3 is not read.
+#     powershell, three rules run in sequence, each one when the rule before it gives no denial,
+#     and each reads its text again in PowerShell mode. A parameter is a token that starts with
+#     --, -, or / and is named by its rest, in any case. First, the tokens after the first
+#     parameter that is c or a longer prefix of command, joined with spaces. Second, the one
+#     token after the first parameter that is commandwithargs or cwa. Third, for powershell
+#     only, the tokens from the first one that is no parameter, joined with spaces: a parameter
+#     that takes a value is skipped with its value, a token whose rest is empty or not letters
+#     only is no parameter, and a prefix of file or of command ends this rule with no verdict.
+#   - A nested string is read with the rules of the reading that found it. The payload's command
+#     is level 0, nested text is read at levels 1 to 3, and a shell string found at level 3 is
+#     not read.
 #
 # The hook runs in the session directory, so the BEGIN line makes perl load its modules from its
 # own directories only.
@@ -83,91 +126,178 @@ use warnings;
 my %VALUE_OPTION = map { $_ => 1 }
     qw(-C -c --git-dir --work-tree --namespace --exec-path --config-env --attr-source --shallow-file);
 my %POSIX_SHELL = map { $_ => 1 } qw(bash sh zsh dash ksh);
+# powershell parameters that take a value: each full name, and the short names that are no prefix
+# of a full name.
+my @HOST_VALUE_PARAMETER = qw(psconsolefile version inputformat outputformat windowstyle
+    encodedarguments encodedcommand configurationname executionpolicy);
+my %HOST_VALUE_ALIAS = map { $_ => 1 } qw(ep ec ea if of);
+my %BACKTICK_CHAR = (n => "\n", r => "\r", t => "\t", f => ' ', v => ' ');
 my $BACKSLASH = chr(92);
 my $BACKTICK = chr(96);
 my $MAX_NESTED_LEVEL = 3;
 
-# Runs of characters with no special meaning: outside quotes, and inside double quotes.
+# Runs of characters with no special meaning: outside quotes, inside double quotes, and inside an
+# ANSI-C span.
 my $BARE_SH = qr/\G[^ \t\r\n;|&'"\\]+/;
+my $BARE_SH_ANSI = qr/\G[^ \t\r\n;|&'"\\\$]+/;
 my $BARE_PS = qr/\G[^ \t\r\n;|&'"\x60]+/;
 my $QUOTED_SH = qr/\G[^"\\]+/;
 my $QUOTED_PS = qr/\G[^"\x60]+/;
+my $ANSI_RUN = qr/\G[^'\\]+/;
+my $UNICODE_ESCAPE = qr/\Gu\{([0-9A-Fa-f]{1,6})\}/;
+my $ASSIGNMENT = qr/\A[A-Za-z_][A-Za-z0-9_]*(?:\[.*\])?\+?=/s;
 
 sub classify_text;
 
-# Returns "git", "stack", or "-" for the tokens of one statement.
+# Returns the verdict for the command strings of a pwsh or powershell statement, or "-".
+sub classify_host {
+    my ($tok, $lead, $level, $new_rules) = @_;
+    my $last = $#$tok;
+    my @name;
+    for my $i (1 .. $last) {
+        my $t = $tok->[$i];
+        if (substr($t, 0, 2) eq '--') { $name[$i] = lc substr($t, 2); }
+        elsif (substr($t, 0, 1) eq '-' || substr($t, 0, 1) eq '/') { $name[$i] = lc substr($t, 1); }
+    }
+
+    for my $i (1 .. $last) {
+        my $name = $name[$i];
+        next if !defined $name || length($name) < 1 || length($name) > 7 || index('command', $name) != 0;
+        my $verdict = classify_text(join(' ', @$tok[$i + 1 .. $last]), 1, $level + 1, $new_rules);
+        return $verdict if $verdict ne '-';
+        last;
+    }
+
+    for my $i (1 .. $last) {
+        my $name = $name[$i];
+        next if !defined $name || ($name ne 'commandwithargs' && $name ne 'cwa');
+        if ($i < $last) {
+            my $verdict = classify_text($tok->[$i + 1], 1, $level + 1, $new_rules);
+            return $verdict if $verdict ne '-';
+        }
+        last;
+    }
+
+    return '-' if $lead ne 'powershell';
+    my $i = 1;
+    while ($i <= $last) {
+        my $name = $name[$i];
+        last if !defined $name || $name !~ /\A[a-z]+\z/;
+        return '-' if index('file', $name) == 0 || index('command', $name) == 0;
+        if ($HOST_VALUE_ALIAS{$name} || grep { index($_, $name) == 0 } @HOST_VALUE_PARAMETER) { $i += 2; }
+        else { $i++; }
+    }
+    return '-' if $i > $last;
+    return classify_text(join(' ', @$tok[$i .. $last]), 1, $level + 1, $new_rules);
+}
+
+# Returns "git", "stack", "ansi", or "-" for the tokens of one statement. $opq marks each opaque
+# token. $lead_text is the text of an opaque lead token before its first span.
 sub classify_statement {
-    my ($tok, $level) = @_;
+    my ($tok, $opq, $lead_text, $level, $new_rules) = @_;
     my $last = $#$tok;
     return '-' if $last < 0;
+    if ($opq->[0]) { return $lead_text =~ $ASSIGNMENT ? '-' : 'ansi'; }
     my $slash = rindex($tok->[0], '/');
     my $backslash = rindex($tok->[0], $BACKSLASH);
     my $lead = lc substr($tok->[0], ($slash > $backslash ? $slash : $backslash) + 1);
     $lead =~ s/\.exe\z//;
+    my $ansi = 0;
 
     if ($lead eq 'git') {
         my $i = 1;
         while ($i <= $last) {
-            if ($VALUE_OPTION{$tok->[$i]}) { $i += 2; next; }
-            last if substr($tok->[$i], 0, 1) ne '-';
+            my $option = substr($tok->[$i], 0, 1) eq '-';
+            if ($opq->[$i]) {
+                last if !$option;
+                $ansi = 1;
+            }
+            elsif ($VALUE_OPTION{$tok->[$i]}) { $i += 2; next; }
+            last if !$option;
             $i++;
         }
-        return '-' if $i > $last;
+        return ($ansi ? 'ansi' : '-') if $i > $last;
+        return 'ansi' if $opq->[$i];
         my $sub = lc($tok->[$i]);
-        return 'git' if $sub eq 'commit' || $sub eq 'add';
+        return 'git' if $sub eq 'commit' || $sub eq 'add' || $sub eq 'stage';
         if ($sub eq 'stash') {
-            my $next = $i < $last ? lc($tok->[$i + 1]) : '';
+            my $next = $i < $last && !$opq->[$i + 1] ? lc($tok->[$i + 1]) : '';
             return 'git' if $next ne 'list' && $next ne 'show';
         }
-        return '-';
+        return $ansi ? 'ansi' : '-';
     }
     if ($lead eq 'gh') {
         my $i = 1;
-        $i++ while $i <= $last && substr($tok->[$i], 0, 1) eq '-';
-        return '-' if $i > $last || lc($tok->[$i]) ne 'stack';
+        while ($i <= $last && substr($tok->[$i], 0, 1) eq '-') { $ansi = 1 if $opq->[$i]; $i++; }
+        return ($ansi ? 'ansi' : '-') if $i > $last;
+        return 'ansi' if $opq->[$i];
+        return ($ansi ? 'ansi' : '-') if lc($tok->[$i]) ne 'stack';
         $i++;
-        $i++ while $i <= $last && substr($tok->[$i], 0, 1) eq '-';
-        return 'stack' if $i <= $last && lc($tok->[$i]) ne 'view';
-        return '-';
+        while ($i <= $last && substr($tok->[$i], 0, 1) eq '-') { $ansi = 1 if $opq->[$i]; $i++; }
+        return 'stack' if $i <= $last && ($opq->[$i] || lc($tok->[$i]) ne 'view');
+        return $ansi ? 'ansi' : '-';
     }
 
-    return '-' if $level >= $MAX_NESTED_LEVEL;
-    if ($POSIX_SHELL{$lead}) {
-        my $i = 1;
-        $i++ while $i <= $last
-            && !($tok->[$i] =~ /\A-[A-Za-z]+\z/ && index($tok->[$i], 'c') >= 0);
-        for my $j ($i + 1 .. $last) {
-            my $verdict = classify_text($tok->[$j], 0, $level + 1);
+    my $host = $lead eq 'pwsh' || $lead eq 'powershell';
+    return '-' if !$host && !$POSIX_SHELL{$lead};
+    if ($level < $MAX_NESTED_LEVEL) {
+        if ($host) {
+            my $verdict = classify_host($tok, $lead, $level, $new_rules);
             return $verdict if $verdict ne '-';
         }
-        return '-';
-    }
-    if ($lead eq 'pwsh' || $lead eq 'powershell') {
-        for my $i (1 .. $last) {
-            my $t = $tok->[$i];
-            my $name;
-            if (substr($t, 0, 2) eq '--') { $name = substr($t, 2); }
-            elsif (substr($t, 0, 1) eq '-' || substr($t, 0, 1) eq '/') { $name = substr($t, 1); }
-            else { next; }
-            next if length($name) < 1 || length($name) > 7 || index('command', lc($name)) != 0;
-            return classify_text(join(' ', @$tok[$i + 1 .. $last]), 1, $level + 1);
+        else {
+            my $i = 1;
+            $i++ while $i <= $last
+                && !($tok->[$i] =~ /\A-[A-Za-z]+\z/ && index($tok->[$i], 'c') >= 0);
+            for my $j ($i + 1 .. $last) {
+                my $verdict = classify_text($tok->[$j], 0, $level + 1, $new_rules);
+                return $verdict if $verdict ne '-';
+            }
         }
     }
+    for my $i (1 .. $last) { return 'ansi' if $opq->[$i]; }
     return '-';
 }
 
-# Returns "git", "stack", or "-" for a command text. The end of the text closes the last
-# statement the way a line feed does.
+# Returns "git", "stack", "ansi", or "-" for a command text. $new_rules selects the second
+# reading. The end of the text closes the last statement the way a line feed does.
 sub classify_text {
-    my ($s, $powershell, $level) = @_;
+    my ($s, $powershell, $level, $new_rules) = @_;
+    my $ansi_mode = $new_rules && !$powershell;
+    my $decode_mode = $new_rules && $powershell;
     my $escape = $powershell ? $BACKTICK : $BACKSLASH;
-    my $bare = $powershell ? $BARE_PS : $BARE_SH;
+    my $bare = $powershell ? $BARE_PS : $ansi_mode ? $BARE_SH_ANSI : $BARE_SH;
     my $quoted = $powershell ? $QUOTED_PS : $QUOTED_SH;
     my $len = length $s;
-    my @tok;
+    my (@tok, @opq);
     my $cur = '';
     my $in_token = 0;
+    my $opaque = 0;
+    my $lead_text = '';
     my $i = 0;
+
+    my $end_token = sub {
+        return if !$in_token;
+        push @tok, $cur;
+        push @opq, $opaque;
+        $cur = '';
+        $in_token = 0;
+        $opaque = 0;
+    };
+
+    # Decodes the backtick sequence at $i into the token and moves $i past it. Returns false,
+    # with nothing changed, when the text at $i is no sequence of the table.
+    my $decode_backtick = sub {
+        my $letter = substr($s, $i + 1, 1);
+        if (exists $BACKTICK_CHAR{$letter}) { $cur .= $BACKTICK_CHAR{$letter}; $i += 2; return 1; }
+        pos($s) = $i + 1;
+        return 0 if $s !~ /$UNICODE_ESCAPE/gc;
+        my $value = hex($1);
+        $cur .= $value >= 1 && $value <= 127 ? chr($value) : '?';
+        $i = pos($s);
+        return 1;
+    };
+
     while ($i <= $len) {
         pos($s) = $i;
         if ($s =~ /$bare/gc) {
@@ -178,26 +308,62 @@ sub classify_text {
         }
         my $c = $i < $len ? substr($s, $i, 1) : "\n";
         my $n = $i + 1 < $len ? substr($s, $i + 1, 1) : '';
-        if ($c eq ' ' || $c eq "\t" || $c eq "\r") {
-            if ($in_token) { push @tok, $cur; $cur = ''; $in_token = 0; }
-            $i++;
+
+        # The count of characters that end the statement here, or 0.
+        my $ends = 0;
+        if ($c eq "\n" || $c eq ';' || $c eq '|') { $ends = 1; }
+        elsif ($c eq '&' && !$new_rules) { $ends = 2 if $n eq '&'; }
+        elsif ($c eq '&') {
+            my $p = $i > 0 ? substr($s, $i - 1, 1) : '';
+            if ($p eq '>' || $p eq '<') {
+                my $k = $i - 2;
+                $k-- while $k >= 0 && substr($s, $k, 1) eq $escape;
+                $p = '' if ($i - 2 - $k) % 2;
+            }
+            $ends = 1 if $n ne '>' && $p ne '>' && $p ne '<';
         }
-        elsif ($c eq "\n" || $c eq ';' || $c eq '|' || ($c eq '&' && $n eq '&')) {
-            if ($in_token) { push @tok, $cur; $cur = ''; $in_token = 0; }
-            my $verdict = classify_statement(\@tok, $level);
+        elsif ($c eq "\r" && $decode_mode) { $ends = 1; }
+
+        if ($ends) {
+            $end_token->();
+            my $verdict = classify_statement(\@tok, \@opq, $lead_text, $level, $new_rules);
             return $verdict if $verdict ne '-';
             @tok = ();
-            $i += $c eq '&' ? 2 : 1;
+            @opq = ();
+            $i += $ends;
+        }
+        elsif ($c eq ' ' || $c eq "\t" || $c eq "\r") {
+            $end_token->();
+            $i++;
         }
         elsif ($c eq '&') {
             $cur .= $c;
             $in_token = 1;
             $i++;
         }
+        elsif ($c eq '$' && $ansi_mode) {
+            $in_token = 1;
+            if ($n eq '$') { $cur .= '$$'; $i += 2; }
+            elsif ($n ne "'") { $cur .= $c; $i++; }
+            else {
+                $lead_text = $cur if !$opaque && !@tok;
+                $opaque = 1;
+                $i += 2;
+                while ($i < $len) {
+                    pos($s) = $i;
+                    if ($s =~ /$ANSI_RUN/gc) { $i = pos($s); next; }
+                    if (substr($s, $i, 1) eq "'") { $i++; last; }
+                    $i += 2;
+                }
+                $i = $len if $i > $len;
+            }
+        }
         elsif ($c eq $escape) {
             if ($n eq '') { $i++; }
             elsif ($n eq "\n") { $i += 2; }
             elsif ($powershell && $n eq "\r" && $i + 2 < $len && substr($s, $i + 2, 1) eq "\n") { $i += 3; }
+            elsif ($decode_mode && $n eq "\r") { $i += 2; }
+            elsif ($decode_mode && $decode_backtick->()) { $in_token = 1; }
             else { $cur .= $n; $in_token = 1; $i += 2; }
         }
         elsif ($c eq "'") {
@@ -232,6 +398,7 @@ sub classify_text {
                     $i++;
                 }
                 elsif ($m eq '') { $i++; }
+                elsif ($decode_mode && $decode_backtick->()) { }
                 elsif ($powershell) { $cur .= $m; $i += 2; }
                 elsif ($m eq "\n") { $i += 2; }
                 elsif ($m eq '$' || $m eq $BACKTICK || $m eq '"' || $m eq $BACKSLASH) { $cur .= $m; $i += 2; }
@@ -261,7 +428,9 @@ else {
     utf8::encode($command);
 }
 exit 1 if index($command, "\0") >= 0;
-print classify_text($command, $powershell, 0), "\n", $command;
+my $verdict = classify_text($command, $powershell, 0, 0);
+$verdict = classify_text($command, $powershell, 0, 1) if $verdict eq '-';
+print $verdict, "\n", $command;
 PERL
 
 lower() { printf '%s' "$1" | tr 'A-Z' 'a-z'; }
@@ -292,7 +461,7 @@ classify() {
             [ $# -ge 1 ] || continue
             sub="$(lower "$1")"
             case "$sub" in
-                commit|add) echo git; return ;;
+                commit|add|stage) echo git; return ;;
                 stash)
                     next=""; [ $# -ge 2 ] && next="$(lower "$2")"
                     case "$next" in
@@ -328,12 +497,12 @@ split_output() {
         *)       SECOND="$2"; COMMAND="" ;;
     esac
     case "$SECOND" in
-        git|stack|-) return 0 ;;
+        git|stack|ansi|-) return 0 ;;
     esac
     return 1
 }
 
-# Prints "git", "stack", or "allow". The first pass's verdict comes first.
+# Prints "git", "stack", "ansi", or "allow". The first pass's verdict comes first.
 verdict() {
     local first
     first="$(classify "$COMMAND")"
@@ -364,5 +533,6 @@ fi
 case "$(verdict)" in
     git)   printf '%s\n' "$GIT_DENY" ;;
     stack) printf '%s\n' "$STACK_DENY" ;;
+    ansi)  printf '%s\n' "$ANSI_DENY" ;;
 esac
 exit 0

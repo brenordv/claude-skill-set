@@ -1,5 +1,33 @@
 # Changelog
 
+## v47
+- The second pass of `block-vcs-writes` now ends a statement at a single `&`. It finds a write
+  after `&`, after `|&`, and after the call operator of PowerShell.
+- The second pass reads each command two times: with the rules of v45, and with the new rules. It
+  denies a write that either reading finds.
+- The hook now denies a word in ANSI-C quoting (`$'...'`) where it must read the word. The places
+  are the command name, a git subcommand, and each word of a nested shell call.
+- An ordinary command that the hook now denies is `bash -c $'echo a\necho b'`. A variable
+  assignment such as `IFS=$'\n'` stays allowed.
+- That denial has a fourth deny message. The message tells the agent to type the real line break
+  or tab, or to use a script file.
+- Both passes now deny `git stage`. The git deny message now names `stage`. Its other text is the
+  same.
+- The second pass reads the command string of `pwsh -CommandWithArgs` and of `pwsh -cwa`.
+- In PowerShell, the second pass changes `` `n ``, `` `r ``, `` `t ``, `` `f ``, `` `v ``, and
+  `` `u{...} `` into their characters. A carriage return ends a statement.
+- For `powershell`, the second pass reads a command string that has no parameter name.
+- The hook now denies `& git commit` and a `powershell` call whose plain words start with a git
+  write.
+- The hook now denies an unquoted `&` before a git write word in a here-document body or a
+  comment. `hooks/README.md` lists this false denial and one other.
+- The list of known limits in `hooks/README.md` no longer has the forms that this version
+  closes. It has new entries, and one of them is locale quoting in bash (`$"..."`).
+- `hooks/README.md` now states the cost of each pass of the `.ps1` for a command of many
+  statements.
+- `tools/hook-cases.tsv` has 82 new rows for the hook. The case count is now 369.
+- This version adds no eval case, no lint check, no new hook, and no `CLAUDE.md` change.
+
 ## v46
 - Before you copy the new scripts on macOS or Linux, run `perl -MJSON::PP -e 1`. If the command
   fails, the three hooks that fail closed deny each call that they guard.

@@ -15,7 +15,7 @@
 # (one ~300KB line pinning pathological-input runtime).
 # Both harnesses verify the declared count below against the rows they parse; update it when
 # adding or removing rows.
-# cases: 287
+# cases: 369
 #
 # route-to-text-tools: file-probing, in-place-edit, and read-only-git shell commands
 route-to-text-tools	Bash	{"command":"grep -r foo ."}	deny	command's OWN output
@@ -274,6 +274,89 @@ block-vcs-writes	PowerShell	{"command":"pwsh --command \"git commit -m x\""}	den
 block-vcs-writes	Bash	"x"	deny	could not read a command from this tool call
 block-vcs-writes	Bash	{"command":{"a":1}}	deny	could not read a command from this tool call
 block-vcs-writes	PowerShell	{"command":true}	deny	could not read a command from this tool call
+block-vcs-writes	Bash	{"command":"sleep 1 & git commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"true&git commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"make |& git commit -F -"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"bash -c 'sleep 1 & git commit -m x'"}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"& git commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"& 'git' commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"Start-Sleep 1 & git stash"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"echo \"a & git commit\""}	allow	-
+block-vcs-writes	Bash	{"command":"make build > out.log 2>&1"}	allow	-
+block-vcs-writes	Bash	{"command":"make build &> out.log & echo started"}	allow	-
+block-vcs-writes	Bash	{"command":"echo a \\& git commit"}	allow	-
+block-vcs-writes	PowerShell	{"command":"Write-Output 'R&D: git commit'"}	allow	-
+block-vcs-writes	Bash	{"command":"git status & git log --oneline"}	allow	-
+block-vcs-writes	PowerShell	{"command":"Get-ChildItem 2>&1 | Out-String"}	allow	-
+block-vcs-writes	Bash	{"command":"$'git' commit -m x"}	deny	does not read a word in ANSI-C quoting
+block-vcs-writes	Bash	{"command":"IFS=$'\\n' read -r a < f.txt"}	allow	-
+block-vcs-writes	Bash	{"command":"nl=$'\\n'; echo \"$nl\""}	allow	-
+block-vcs-writes	Bash	{"command":"g$'\\u0069't commit -m x"}	deny	does not read a word in ANSI-C quoting
+block-vcs-writes	Bash	{"command":"bash -c $'git commit -m \\'x\\''"}	deny	does not read a word in ANSI-C quoting
+block-vcs-writes	Bash	{"command":"bash -c $'true\\ngit commit -m x'"}	deny	does not read a word in ANSI-C quoting
+block-vcs-writes	Bash	{"command":"echo $'git commit'"}	allow	-
+block-vcs-writes	Bash	{"command":"echo $'a\\' & git commit \\''"}	allow	-
+block-vcs-writes	Bash	{"command":"\"$'git'\" commit -m x"}	allow	-
+block-vcs-writes	Bash	{"command":"git stage ."}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"git -C 'my dir' stage ."}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"git stage -A"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"git log --grep stage"}	allow	-
+block-vcs-writes	Bash	{"command":"pwsh -CommandWithArgs 'git commit -m x'"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"pwsh -cwa 'git add .'"}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"pwsh -NoProfile -CWA \"git commit -m x\""}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"pwsh -cwa 'Write-Output $args' git commit"}	allow	-
+block-vcs-writes	PowerShell	{"command":"pwsh -Command \"Get-Date`ngit commit -m x\""}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"powershell -c \"Get-Date`r`ngit add .\""}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"pwsh -c \"Get-Date`rgit commit -m x\""}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"pwsh -c \"Get-Date`u{000A}git commit -m x\""}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"pwsh -c \"git`tcommit -m x\""}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"pwsh -c 'pwsh -c \"Get-Date`ngit commit -m x\"'"}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"Get-Date\rgit commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"Write-Output \"a`ngit commit\""}	allow	-
+block-vcs-writes	PowerShell	{"command":"pwsh -c 'Get-Date`ngit commit -m x'"}	allow	-
+block-vcs-writes	Bash	{"command":"powershell 'git commit -m x'"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"powershell -NoProfile \"git add .\""}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"powershell -NoProfile -ExecutionPolicy Bypass \"git commit -m x\""}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"powershell -nop -ep Bypass git commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"powershell -OutputFormat Text 'git stash'"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"powershell -NoProfile -ExecutionPolicy Bypass -File tools/test-hooks.ps1"}	allow	-
+block-vcs-writes	PowerShell	{"command":"powershell -NoLogo 'Get-ChildItem'"}	allow	-
+block-vcs-writes	Bash	{"command":"pwsh 'git commit -m x'"}	allow	-
+block-vcs-writes	Bash	{"command":"git -p&>/dev/null \"commit\" -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"'git' --no-pager>&2 commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"git -C \"a b\" -c x=$((1&2)) commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"git commit&"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"true & git -p&>/dev/null \"commit\" -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"cat > NOTES.md <<'EOF'\nRun the build & git add the output\nEOF"}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"& .\\build.ps1 -Message \"add commit hook\""}	allow	-
+block-vcs-writes	PowerShell	{"command":"Invoke-WebRequest \"https://x/?a=1&b=2\""}	allow	-
+block-vcs-writes	Bash	{"command":"$$'\\' & git commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"echo $'\\c\\\\' & git commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"echo $'\\\\' ; \"git\" commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"echo $'\\\\' & git commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"git --git-dir=$'a b' log"}	deny	does not read a word in ANSI-C quoting
+block-vcs-writes	Bash	{"command":"git $'comm\\x69t' -m x"}	deny	does not read a word in ANSI-C quoting
+block-vcs-writes	Bash	{"command":"bash run.sh $'a\\tb'"}	deny	does not read a word in ANSI-C quoting
+block-vcs-writes	PowerShell	{"command":"bash -c \"$'git' commit\""}	deny	does not read a word in ANSI-C quoting
+block-vcs-writes	Bash	{"command":"git -C $'a b' log"}	allow	-
+block-vcs-writes	Bash	{"command":"git log --format=$'%h\\t%s'"}	allow	-
+block-vcs-writes	Bash	{"command":"powershell git -C sub commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"pwsh -cwa 'git commit -m x' -c"}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"Write-Host $'x'"}	allow	-
+block-vcs-writes	Bash	{"command":"powershell echo a -c b"}	allow	-
+block-vcs-writes	Bash	{"command":"powershell /Git/bin/git.exe commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"Q:\\tools\\PowerShell.EXE \"git add .\""}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"powershell .\\build.ps1 -Target commit"}	allow	-
+block-vcs-writes	Bash	{"command":"powershell -NoProfile -File x.ps1 git add ."}	allow	-
+block-vcs-writes	PowerShell	{"command":"pwsh -c Get-Date`ngit commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"pwsh -c \"git`fcommit -m x\""}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"git `\rcommit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"echo \\>& git commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"echo a >& out.txt"}	allow	-
+block-vcs-writes	Bash	{"command":"echo \\\\>& out.txt"}	allow	-
+block-vcs-writes	Bash	{"command":"echo \\<& git add ."}	deny	never stage, never commit, never stash
+# Windows PowerShell 5.1 does not parse the command of the next row (a backtick before >&).
+block-vcs-writes	PowerShell	{"command":"echo `>& git commit -m x"}	deny	never stage, never commit, never stash
 #
 # warn-file-size (PostToolUse): oversized untracked source files warn; everything else is silent.
 # The last two rows pin the secret-skip anchoring both implementations regressed on or must never
