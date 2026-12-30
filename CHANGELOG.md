@@ -1,5 +1,39 @@
 # Changelog
 
+## v48
+- Check your workflows first: `block-secrets` and `guard-file-targets` now deny a command or a
+  target that names a sample file and a secret-looking file. Examples are `cp .env.example .env`
+  and `cat .env.example .env.local`.
+- The hooks also deny `ssh -i <key> user@host.example.com 'tail -f log'`. Before, the host name
+  cleared the command by accident.
+- The reason: the sample-file allowance now applies to the sample name only. Before, one
+  `.example`, `.template`, or `.sample` suffix cleared the whole command or target.
+- The hooks now deny a secret-looking name in a sample-named directory, such as
+  `cfg.sample/secrets.py`, and a sample file in a secret directory, such as
+  `~/.ssh/config.example`.
+- The hooks now deny a sample name that holds a wildcard, a brace, a variable, or a space, such
+  as `**/.env*.example`.
+- `block-secrets` now reads `gc`, the PowerShell alias of `Get-Content`, as a reader word where
+  it is a command word. It denies `gc .env`. It also denies `git gc && ls .env`, which runs no
+  read.
+- `cat .env.example`, `Read("config/secrets.sample.json")`, and a `Grep` with the glob
+  `*.example` stay allowed. `Copy-Item .env.example .env` also stays allowed, because
+  `Copy-Item` is no reader word.
+- Each secret deny message has new sentences about the rule and the next step.
+- The `.sh` scripts of the two hooks now read each text two times: with the locale of the
+  session, and with the C locale. Before, in a UTF-8 locale, a secret name beside an accented
+  letter was not found.
+- The `.ps1` scripts of the two hooks now test each pattern with culture-invariant case rules
+  too. Before, under a Turkish Windows culture, they allowed `cat CREDENTIALS.JSON`.
+- No call that the hooks denied before is now allowed.
+- The `.sh` scripts start `perl` one more time in each reading, for a text that holds a sample
+  suffix and a secret-file pattern.
+- `hooks/README.md` lists the new accepted false denials and the known residue, which includes
+  `server.example.pem`.
+- CI now runs the bash hook tests under the C locale and under a UTF-8 locale.
+- `tools/hook-cases.tsv` has 45 new rows for the two hooks. The case count is now 414.
+- This version adds no eval case, no lint check, no new hook, and no `CLAUDE.md` change.
+
 ## v47
 - The second pass of `block-vcs-writes` now ends a statement at a single `&`. It finds a write
   after `&`, after `|&`, and after the call operator of PowerShell.
