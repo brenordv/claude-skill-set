@@ -29,7 +29,10 @@ CTO_MIN_CHARS=1500
 CTO_BYTE_CAP=2000000
 export CTO_MIN_CHARS CTO_BYTE_CAP
 
+# The hook runs in the session directory, so the BEGIN line makes perl load its modules from its
+# own directories only.
 IFS= read -r -d '' PROG <<'PERL'
+BEGIN { @INC = grep { $_ ne "." } @INC }
 use strict;
 use warnings;
 use JSON::PP;

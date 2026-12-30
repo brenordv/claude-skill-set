@@ -151,8 +151,10 @@ $frags
 EOF
 }
 
+# The hook runs in the session directory, so the BEGIN line of each perl program makes perl load
+# its modules from its own directories only.
 emit_deny() {
-    MSG="$1" perl -MJSON::PP -e 'print encode_json({hookSpecificOutput=>{hookEventName=>"PreToolUse",permissionDecision=>"deny",permissionDecisionReason=>$ENV{MSG}}});' 2>/dev/null
+    MSG="$1" perl -e 'BEGIN { @INC = grep { $_ ne "." } @INC } use JSON::PP; print encode_json({hookSpecificOutput=>{hookEventName=>"PreToolUse",permissionDecision=>"deny",permissionDecisionReason=>$ENV{MSG}}});' 2>/dev/null
 }
 
 # --- main ---
@@ -162,7 +164,7 @@ if [ "$1" = "--command" ]; then
     exit 0
 fi
 
-cmd="$(perl -MJSON::PP -0777 -ne 'my $d=eval{decode_json($_)}; exit unless $d; my $c=$d->{tool_input}{command}; print $c if defined $c;' 2>/dev/null)"
+cmd="$(perl -0777 -ne 'BEGIN { @INC = grep { $_ ne "." } @INC } use JSON::PP; my $d=eval{decode_json($_)}; exit unless $d; my $c=$d->{tool_input}{command}; print $c if defined $c;' 2>/dev/null)"
 [ -n "$cmd" ] || exit 0
 
 case "$(classify "$cmd")" in

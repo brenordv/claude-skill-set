@@ -18,16 +18,21 @@
 # file_path with backslashes normalized to slashes.
 SKIP='(^|/)(writing-style\.md|lint-repo\.(sh|ps1)|hook-cases\.tsv|warn-writing-tells\.(sh|ps1))$'
 
+# The hook runs in the session directory, so the BEGIN line of each perl program makes perl load
+# its modules from its own directories only.
+
 # --- self-test: classify a raw text argument without JSON or Claude Code ---
 if [ "$1" = "--text" ]; then
-    c="$(printf '%s' "$2" | perl -CS -0777 -ne 'my $c = () = /[\x{2014}\x{2018}\x{2019}\x{201C}\x{201D}]/g; print $c;' 2>/dev/null)"
+    c="$(printf '%s' "$2" | perl -CS -0777 -ne 'BEGIN { @INC = grep { $_ ne "." } @INC } my $c = () = /[\x{2014}\x{2018}\x{2019}\x{201C}\x{201D}]/g; print $c;' 2>/dev/null)"
     case "$c" in '' | *[!0-9]*) c=0 ;; esac
     if [ "$c" -gt 0 ]; then printf 'warn\n'; else printf 'silent\n'; fi
     exit 0
 fi
 
 # --- main: parse, skip-check, and count in one Perl pass; only counts come back ---
-res="$(SKIP="$SKIP" perl -MJSON::PP -0777 -ne '
+res="$(SKIP="$SKIP" perl -0777 -ne '
+    BEGIN { @INC = grep { $_ ne "." } @INC }
+    use JSON::PP;
     my $d = eval { decode_json($_) }; exit unless $d;
     my $t = $d->{tool_input}{content};
     $t = $d->{tool_input}{new_string} unless defined $t;

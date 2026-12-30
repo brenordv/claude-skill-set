@@ -70,7 +70,9 @@ if [ "$1" = "--check" ]; then
     exit 0
 fi
 
-path="$(perl -MJSON::PP -0777 -ne 'my $d=eval{decode_json($_)}; exit unless $d; my $p=$d->{tool_input}{file_path}; print $p if defined $p;' 2>/dev/null)"
+# The hook runs in the session directory, so the BEGIN line makes perl load its modules from its
+# own directories only.
+path="$(perl -0777 -ne 'BEGIN { @INC = grep { $_ ne "." } @INC } use JSON::PP; my $d=eval{decode_json($_)}; exit unless $d; my $p=$d->{tool_input}{file_path}; print $p if defined $p;' 2>/dev/null)"
 [ -n "$path" ] || exit 0
 classify "$path"
 exit $?

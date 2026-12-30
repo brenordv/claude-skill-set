@@ -71,7 +71,12 @@ UNREAD_DENY=${UNREAD_DENY%$'\n'}
 #     again in PowerShell mode. The parameter is a token that starts with --, -, or / and whose
 #     rest is c or a longer prefix of command, in any case. The payload's command is level 0,
 #     nested text is read at levels 1 to 3, and a shell string found at level 3 is not read.
+#
+# The hook runs in the session directory, so the BEGIN line makes perl load its modules from its
+# own directories only.
 IFS= read -r -d '' SECOND_PASS <<'PERL'
+BEGIN { @INC = grep { $_ ne "." } @INC }
+use JSON::PP;
 use strict;
 use warnings;
 
@@ -343,13 +348,13 @@ verdict() {
 
 # --- main ---
 if [ "$1" = "--command" ]; then
-    out="$(BVW_COMMAND="$2" perl -MJSON::PP -e "$SECOND_PASS" env </dev/null 2>/dev/null)"
+    out="$(BVW_COMMAND="$2" perl -e "$SECOND_PASS" env </dev/null 2>/dev/null)"
     status=$?
     if split_output "$status" "$out"; then verdict; else printf 'unread\n'; fi
     exit 0
 fi
 
-out="$(perl -MJSON::PP -e "$SECOND_PASS" 2>/dev/null)"
+out="$(perl -e "$SECOND_PASS" 2>/dev/null)"
 status=$?
 if ! split_output "$status" "$out"; then
     printf '%s\n' "$UNREAD_DENY"
