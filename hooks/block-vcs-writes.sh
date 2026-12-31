@@ -142,6 +142,10 @@ UNREAD_DENY=${UNREAD_DENY%$'\n'}
 #   - A nested string is read with the rules of the reading that found it. The payload's command
 #     is level 0, nested text is read at levels 1 to 3, and a shell string found at level 3 is
 #     not read.
+#   - PowerShell mode, empty tokens: when a statement gets no verdict and a token after the first
+#     has length 0, the statement is checked again without those tokens. The first token stays.
+#     Windows PowerShell 5.1 passes no empty argument to a program. Bash passes it, so bash-mode
+#     text gets no second check.
 #
 # The hook runs in the session directory, so the BEGIN line makes perl load its modules from its
 # own directories only.
@@ -321,6 +325,10 @@ sub classify_statement {
     my $last = $#$tok;
     return '-' if $last < 0;
     my $verdict = classify_words($tok, $opq, $pre->[0], $level, $new_rules);
+    if ($verdict eq '-' && $powershell && grep { !length $_ } @$tok[1 .. $last]) {
+        my @keep = (0, grep { length $tok->[$_] } 1 .. $last);
+        $verdict = classify_words([@$tok[@keep]], [@$opq[@keep]], $pre->[0], $level, $new_rules);
+    }
     return $verdict if $verdict ne '-' || !$new_rules || $powershell;
     my $i = 0;
     if (!$st->{carry}) {

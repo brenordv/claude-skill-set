@@ -15,7 +15,7 @@
 # (one ~300KB line pinning pathological-input runtime).
 # Both harnesses verify the declared count below against the rows they parse; update it when
 # adding or removing rows.
-# cases: 505
+# cases: 527
 #
 # route-to-text-tools: file-probing, in-place-edit, and read-only-git shell commands
 route-to-text-tools	Bash	{"command":"grep -r foo ."}	deny	command's OWN output
@@ -495,6 +495,31 @@ block-vcs-writes	PowerShell	{"command":"# <#\n# <#\n# <#\n# <#\n# <#\n# <#\n# <#
 block-vcs-writes	Bash	{"command":">+(x) git commit -m x"}	deny	never stage, never commit, never stash
 block-vcs-writes	Bash	{"command":">!(x) git commit -m x"}	deny	never stage, never commit, never stash
 block-vcs-writes	Bash	{"command":">?(x) git commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"git '' commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"git \"\" commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"git '' '' add ."}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"git -C '' sub commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"gh '' stack submit"}	deny	stack management is the user's responsibility
+block-vcs-writes	PowerShell	{"command":"pwsh -cwa '' 'git commit -m x'"}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"powershell -ExecutionPolicy '' Bypass 'git commit -m x'"}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"& git.exe '' stage ."}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"<# c #> git '' commit -m x"}	deny	never stage, never commit, never stash
+block-vcs-writes	Bash	{"command":"powershell -Command \"git '' commit -m x\""}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"git '' stash list"}	allow	-
+block-vcs-writes	PowerShell	{"command":"git '' status"}	allow	-
+block-vcs-writes	PowerShell	{"command":"gh '' stack view"}	allow	-
+block-vcs-writes	PowerShell	{"command":"Write-Output ''"}	allow	-
+block-vcs-writes	PowerShell	{"command":"pwsh -NoProfile '' -Command 'git status'"}	allow	-
+block-vcs-writes	PowerShell	{"command":"git status; Write-Output ''"}	allow	-
+block-vcs-writes	PowerShell	{"command":"git '' 0 commit -m x"}	allow	-
+# bash passes an empty argument, so git does not get commit as its command in the next two rows.
+block-vcs-writes	Bash	{"command":"git '' commit -m x"}	allow	-
+block-vcs-writes	PowerShell	{"command":"bash -c \"git '' commit -m x\""}	allow	-
+# The rule for empty arguments must keep the next two denials.
+block-vcs-writes	PowerShell	{"command":"git stash '' list"}	deny	never stage, never commit, never stash
+block-vcs-writes	PowerShell	{"command":"gh stack '' view"}	deny	stack management is the user's responsibility
+# The next row pins a known limit that hooks/README.md lists: an argument that the hook cannot read as empty.
+block-vcs-writes	PowerShell	{"command":"git $null commit -m x"}	allow	-
 #
 # warn-file-size (PostToolUse): oversized untracked source files warn; everything else is silent.
 # The last two rows pin the secret-skip anchoring both implementations regressed on or must never
