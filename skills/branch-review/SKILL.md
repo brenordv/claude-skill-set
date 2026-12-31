@@ -40,7 +40,8 @@ Review the work done in the current branch by comparing it against the base bran
    Exit 2, or `gh`/the stack extension missing, means no stack: continue with the single-branch
    steps. Any other outcome follows the detection table in that file.
 2. Identify the base branch (`main` or `master`) via `git_branch_list`
-3. `git_log` with `ref: "<base>..HEAD"` to understand the commit narrative
+3. `git_log` with `ref: "<base>..HEAD"` to understand the commit narrative. In a run worktree, the
+   range of commits is `<start commit>..HEAD`.
 4. `git_diff` for the change set: pass `fromRef: "<oldest-sha-from-item-3>^"` (the fork point as a
    revision expression) and `toRef: "HEAD"`, with `statOnly: true` first to see all changed files. If
    the branch contains merges from the base (fork point ambiguous), use `fromRef: "<base>"` instead and
@@ -50,7 +51,10 @@ Review the work done in the current branch by comparing it against the base bran
    plus `git_status` for untracked and deleted files. With no commits ahead of the base, the
    `fromRef` is `HEAD`. A review that stops at `HEAD` reviews
    nothing the author just wrote. A brief can give a start commit in its `Change set:` line. Then
-   the `fromRef` is the start commit, unless the fork point is an earlier commit.
+   the `fromRef` is the start commit, unless the fork point is an earlier commit. On a coordinated
+   run with a run worktree, the `Change set:` line gives the start commit of the run, and the brief
+   has the `Where` lines. The `fromRef` is that start commit, with no `toRef`. The fork point does
+   not apply. Take `git_status` in the run worktree too. Run each command in that folder.
 5. Identify which languages/frameworks are present in the diff
 6. **Retrieve prior reviews.** `vault_list` with `project: "code-reviews"` (pass it explicitly) and scan
    for earlier reviews of this repo or these files; `vault_get` close matches so recurring issues and prior
@@ -67,7 +71,7 @@ Review the work done in the current branch by comparing it against the base bran
    - the project's `Expectations:` line with the merged expectations text
 
    On a coordinated run, the dispatcher also hands over these items:
-   - each dropped unit, with the paths that it left
+   - each dropped unit, with the commits and the paths that it left
    - the `read:` entry of each editing unit
    - each `unlisted` path
    - each path that an earlier dispatch of a unit left
@@ -96,7 +100,8 @@ Findings and the assessment verdict are per layer (each layer is its own PR and 
 a finding about code a lower layer introduced belongs to that lower layer. Item 6 (prior reviews)
 still runs once for the whole stack. A review runs no `gh stack` command other than `view` and
 never creates or restructures a stack; stack writes are a separate act the user asks for
-(`github-pr-stacks.md` ⛔ Hard Rules).
+(`github-pr-stacks.md` ⛔ Hard Rules). A run branch is in no stack. In a run worktree, the steps
+for a single branch apply.
 
 ### Step 1b: re-run the verify gate
 
@@ -307,6 +312,7 @@ For every changed file, evaluate it across the review dimensions defined in `bra
   - Read the change as `git_diff` from the base ref to the working tree (no `toRef`), since
     workflow changes are uncommitted, plus `git_status` for untracked and deleted files. A file
     is pre-existing when it exists at the base ref (`git_file_at_ref` with the base as `ref`).
+    In a run worktree, the base ref is the start commit.
   - Find test and config files by what they are: a path with a `test`, `tests`, `spec`, or
     `__tests__` segment or a test-like basename; snapshot and golden files; any changed source
     file that holds an assertion or a test marker; runner, coverage, and mutation configs; CI workflow
@@ -381,7 +387,8 @@ For every changed file, evaluate it across the review dimensions defined in `bra
   does not list, check the diff against that file yourself. Report the missing file as a finding.
 - [ ] **Dropped units and unlisted paths.** A path that a dropped unit left is part of the change
   set. An `unlisted` path is part of the change set too. So is a path that an earlier dispatch of
-  a unit left. Review each one, and name it in the review.
+  a unit left. A commit that a dropped unit left is part of the change set. Review each one, and
+  name it in the review.
 
 ### Step 5: produce feedback
 

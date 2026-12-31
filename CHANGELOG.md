@@ -1,5 +1,15 @@
 # Changelog
 
+## v53
+- Each run that edits now works in a run worktree, on a run branch that you merge. The new file
+  `run-worktree.md` has the rules.
+- The commit question has three answers: no, for this task, and permanently. The permanent grant
+  is a file under `~/.claude/.rn-skillset/`.
+- Before the handoff, the main conversation makes an end-of-run check with the read-only git
+  tools. The handoff reports the result.
+- `install-reference.md` has a new question 7 and a new verify check 6.
+- Leave `block-vcs-writes` out on a machine where subagents commit.
+
 ## v52
 - `task-workflows.md`, "Task records", and `subagent-dispatch.md`, "Escalation", now name two
   cases where a unit changes rows of a different unit. The cases are the copy at an escalation

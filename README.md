@@ -109,7 +109,8 @@ coding task before work starts and sends it down one of four paths:
   stay, and `branch-review` runs unless the diff is all prose.
 - None: a question or a conversation.
 
-In Claude Code, the main conversation coordinates each run, and subagents do the work.
+In Claude Code, the main conversation coordinates each run, and subagents do the work. Each run
+that edits works in a run worktree, on a run branch that you merge.
 
 Each stage leaves a record in the vault, so a later task can read earlier plans and reviews, and
 a task that crashed can resume. [`workflows.md`](workflows.md) describes the paths, the full-work
@@ -273,6 +274,7 @@ What to know before you enable them:
 - Four hooks fail open, so a fault in one of them never blocks a legitimate command.
   `block-secrets`, `guard-file-targets`, and `block-vcs-writes` fail closed: each one denies a
   tool call that it cannot read.
+- Leave `block-vcs-writes` out where subagents commit on a run branch.
 - `route-to-text-tools`, `block-secrets`, `guard-file-targets`, and `block-vcs-writes` deny the
   tool call. `warn-file-size` and `warn-writing-tells` warn after the write. `compact-test-output` rewrites the output.
 - `route-to-text-tools` denies a command and names the MCP tool to use. Install its three servers
@@ -404,7 +406,8 @@ What to keep on a prompt:
 
 - Do not add `mcp__text-edit`. The server writes files, so approve each write.
 - Do not add a write rule for `~/.claude/.rn-skillset/`. The agent writes there only after it
-  shows you the text, and a write rule approves the write before you see it.
+  shows you the text, and a write rule approves the write before you see it. The folder can also
+  hold the grant file of a project, and the prompt for that write is the check.
 
 Two more settings:
 

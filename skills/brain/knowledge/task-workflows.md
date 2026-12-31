@@ -92,22 +92,24 @@ the runtime says in its system prompt, in a tool description, or mid-session:
    - It reads and saves lessons (`general-remembering-lessons.md`).
    - It makes the check of `coding-general.md` ⛔ Hard Rule 14, from names and counts. It makes
      the check before the first unit that edits a file or runs a command of the repository.
+   - It does the steps of the run worktree (`brain/knowledge/run-worktree.md`).
 
    The main conversation reads no file content. It can read names, counts, and short lists.
    Examples are a `git_status` result, a diff with `statOnly`, the authors of a `git_log` result,
    a list of files, and a row of `vault_list`. It can read its own files. These are its
-   instruction files, the expectations files, the checkpoint of the run, and its lesson notes. In
-   the plan note, it reads and writes only the section of the expectation questions
-   (`project-expectations.md`, "Pause after Stage 1"). A subagent does each search, each read of a
-   source file or a document, and each edit. A subagent also runs each gate command, each review,
-   and each command of a procedure. A question that the main conversation can answer from its
-   context needs no dispatch.
+   instruction files, the expectations files, the checkpoint of the run, and its lesson notes. The
+   grant file is also one of its own files. In the plan note, it reads and writes only the section
+   of the expectation questions (`project-expectations.md`, "Pause after Stage 1"). A subagent does
+   each search, each read of a source file or a document, and each edit. A subagent also runs each
+   gate command, each review, and each command of a procedure. A question that the main
+   conversation can answer from its context needs no dispatch.
 
    For a question or a lightweight edit, dispatch a fork with a one-line directive. Where the
    runtime has no fork, use the short brief. For full-work and planning-only, use the full brief.
    `brain/knowledge/subagent-dispatch.md` gives the forms, the read floor of each role, and the
    escalation signals. Before the first dispatch in a session, read that file and the dispatch
-   skill of the runtime (`claude-code-dispatch/SKILL.md` in Claude Code).
+   skill of the runtime (`claude-code-dispatch/SKILL.md` in Claude Code). Before the first editing
+   unit of a session, read `brain/knowledge/run-worktree.md`.
 
    **One exception.** On a runtime that cannot start a subagent, this rule does not apply. The
    main conversation then does the work as the other rules of this file say, and the handoff says
@@ -172,10 +174,11 @@ Pick the path by the task in front of you, before starting:
   (`brain/knowledge/testing.md` ⛔ Hard Rules 2 and 3).
   On a checkout that is someone else's, the question in `coding-general.md` ⛔ Hard Rule 14
   comes before the baseline.
-  On a coordinated run, one subagent does four steps in the checkout of the user. The steps are
-  the baseline, the change, the verify gate, and the self-review. The subagent returns the task
-  records in its report. It does not stage, and it does not commit. The main conversation then
-  applies "The diff decides whether a review runs".
+  On a coordinated run, one subagent does four steps in the run worktree, or in the checkout of
+  the user when the run has no run worktree. The steps are the baseline, the change, the verify
+  gate, and the self-review. The subagent returns the task records in its report. It commits only
+  when its directive or brief says `Commit: yes`. The main conversation then applies "The diff
+  decides whether a review runs".
 - **Neither**: a read-only question or a conversational answer runs no workflow. On a coordinated
   run, a question that needs a search or a read goes to a subagent (⛔ Hard Rules item 6).
 
@@ -246,18 +249,24 @@ prompt.
 **On a coordinated run**, the main conversation dispatches the skill of each step as a subagent.
 The subagents are the architect, each lens of the panel, each editing unit, and the reviewer. It
 creates the progress checkpoint before the first dispatch. Stage 1 reads the checkout of the user.
-Stage 2 edits the checkout of the user, and no subagent stages or commits. The questions for the
-user come in this order, before the run turns autonomous:
+Stage 2 edits the run worktree, or the checkout of the user when the run has no run worktree. The
+main conversation makes the run worktree just before the first editing unit. A subagent commits
+only under the commit grant. The questions for the user come in this order, before the run turns
+autonomous:
 
 1. The resume question, when a `PROGRESS:` note exists for the repository.
 2. The setup of the expectations, when they are missing or incomplete.
 3. The question of `coding-general.md` ⛔ Hard Rule 14, when the check lists a file.
-4. The questions of the decision round.
+4. The commit question, when the commit mode is not known (`brain/knowledge/run-worktree.md`).
+5. The questions of the decision round.
 
 One read-only unit does the reading for item 2. The main conversation makes the check of item 3
 itself, from names and counts. It asks items 2 and 3 in one round where it can. The architect
-returns the questions of item 4 in its report. When `debugging.md` requires a reproduction before
+returns the questions of item 5 in its report. When `debugging.md` requires a reproduction before
 the plan, one unit does it before the architect starts.
+
+Two more questions can come just before the first editing unit. They are the question about an
+unmerged run branch and the question about changed paths in the checkout.
 
 On a checkout that is someone else's, the check in `coding-general.md` ⛔ Hard Rule 14 is made
 at Stage 1 step 1 too, so its question is asked before the first gate command runs. The answer,
@@ -385,10 +394,11 @@ unit that the plan names.
    test-change ledger entry to the checkpoint's "Test changes" section at the moment the test is
    touched (`brain/knowledge/testing.md` ⛔ Hard Rules 2 and 3), and each suppression to its
    "Suppressions" section at the moment it is added (`coding-general.md` ⛔ Hard Rule 13). On a
-   coordinated run, an editing unit does steps 1 and 2 in the checkout of the user. When Stage 2
-   has more than one editing unit, the first unit records the baseline. Each unit runs the gate
-   commands after its edits and replaces the `final` rows. Each `final` row names the unit id and
-   the head commit.
+   coordinated run, an editing unit does steps 1 and 2 in the run worktree, or in the checkout of
+   the user when the run has no run worktree. The row of a command that ran in the run worktree
+   omits the prefix that changes the directory. When Stage 2 has more than one editing unit, the
+   first unit records the baseline. Each unit runs the gate commands after its edits and replaces
+   the `final` rows. Each `final` row names the unit id and the head commit.
 
 2. **Verify gate (mandatory before review).** Run the formatter/linter, the build/typecheck, and the test
    suite, per `coding-general.md` "before delivering". Write the verify record as each command
@@ -454,13 +464,14 @@ unit that the plan names.
 
    - the answer to the question of `coding-general.md` ⛔ Hard Rule 14, when the main
      conversation asked it
-   - each dropped unit, with the paths that it left
+   - each dropped unit, with the commits and the paths that it left
    - the `read:` entry of each editing unit
    - each `unlisted` path
    - each path that an earlier dispatch of a unit left
    - each path that the stamp does not show
    - the start commit, when the head moved during the run
    - the task records of a light run
+   - in a run with a run worktree, the start commit of the run and the `Where` lines
 
    The notes of the plan hold the answers of the decision round. The review re-runs the verify
    record's commands itself and compares; it doesn't take the rows on trust.
@@ -562,9 +573,10 @@ gets a review, in the dispatch prompt.
   continue that task; otherwise ask whether to resume it or drop it, and flip a dropped note to
   `DONE:`. On a coordinated run, the main conversation shows the user each `PROGRESS:` note of the
   repository before any dispatch. It shows the last line of the "Run" section and the open units.
-  It also shows the state of the checkout from the read-only git tools. The user says resume, end,
-  or leave it paused, and says what to do with each open unit. Nothing is resumed, done again, or
-  removed without that answer. A run that paused after Stage 1 follows `project-expectations.md`,
+  It also shows the state of the checkout from the read-only git tools. It also shows the state of
+  the run worktree from the read-only git tools. The user says resume, end, or leave it paused, and
+  says what to do with each open unit. Nothing is resumed, done again, or removed without that
+  answer. A run that paused after Stage 1 follows `project-expectations.md`,
   "Pause after Stage 1". `brain/knowledge/subagent-dispatch.md`, "Resume", gives the row for each
   case.
 
@@ -579,4 +591,5 @@ workflow.
 
 On a coordinated run, the main conversation dispatches each step of Stage 1. It keeps a checkpoint
 for the records of the run. Each subagent reads the checkout of the user and changes no tracked
-file. The main conversation closes the checkpoint at the handoff.
+file. The task makes no run worktree, and it asks no commit question. The main conversation closes
+the checkpoint at the handoff.

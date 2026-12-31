@@ -94,3 +94,20 @@ Limits of this agent definition:
 
 An agent definition can also preload skills with a `skills` line. This skill set does not use
 that for the read floor. The brief names the files, and the report lists what the subagent read.
+
+## 7. The run worktree is hand-built
+
+Do not set `isolation: "worktree"` on a dispatch, and do not use it in an agent definition. That
+setting gives each subagent a temporary worktree of its own. By default, that worktree is on a
+branch from the default branch. A run needs one run worktree for all its units, at the commit of
+the user.
+
+Make the run worktree with shell `git worktree add -b <run branch> <folder> <start commit>`. Give
+each subagent the `Where` lines. A subagent starts in the folder of the session. Thus each command
+and each git tool call names the folder of the run worktree.
+
+In `acceptEdits` mode, Claude Code accepts an edit with no prompt in the folder of the session and
+in each folder that `additionalDirectories` names. Under `blockWritesOutsideWorkingDirectories`,
+the edit tools refuse a write outside those folders. The run worktree is outside the folder of the
+session. The user can add the one `.runs` folder with `additionalDirectories`. Never propose a
+wider rule.

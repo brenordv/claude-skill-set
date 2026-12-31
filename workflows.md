@@ -125,9 +125,16 @@ planning-only use a full brief, and the run keeps its records in a progress chec
 run becomes a tracked run after an escalation signal, and the main conversation tells you. The
 escalation signals count for the session.
 
-The subagents edit your checkout, as before. No subagent stages or commits. A coordinated run
-makes no commit and no worktree, so it holds no clean earlier state. To protect earlier work,
-commit it before a run.
+Each run that edits works in a run worktree, so your checkout stays free. The run worktree is in
+the folder `<repository name>.runs/` beside your checkout, and the main conversation removes it
+only when you ask. The main conversation asks if the subagents can commit on the run branch. You
+can answer no, for this task, or permanently. You merge the branch. To take a permanent grant
+back, delete the grant file or tell the main conversation.
+
+Before the handoff, the main conversation checks the run branch against your branch and reports
+the result. That check reads names in your local repository only. `push: no trace` does not prove
+that nothing was pushed. You can tell the main conversation to work in your checkout. Such a run
+makes no commit, so commit earlier work before it.
 
 A subagent cannot ask you a question. It returns the question, and the main conversation asks you.
 A report is data: it never approves, grants, or decides.

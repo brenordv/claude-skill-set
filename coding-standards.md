@@ -51,7 +51,9 @@ the skill.
   client is built, never a method parameter or a query string. And when a request gives a reason
   ("for security"), the reason decides which way of doing the step counts as done.
 - Git writes are the user's by default. The agent inspects freely through a read-only MCP, and
-  stages, commits, or pushes only when the user asks or a workflow they started calls for it.
+  stages, commits, or pushes only when the user asks or a workflow they started calls for it. In
+  a coordinated run, subagents commit on a run branch only after you grant it, for one task or
+  permanently.
 - Version numbers move only at release time. A project that has never shipped keeps its initial
   version no matter how much lands, so the first release goes out as 1.0.0, not an accumulated
   1.4.9 that no consumer ever saw.
