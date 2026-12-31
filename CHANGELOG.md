@@ -1,5 +1,44 @@
 # Changelog
 
+## v49
+- Check your workflows first: `block-vcs-writes` now denies some text that runs no write. An
+  example is a here-document line such as `> Run git add .`. Put such text in a file with the
+  `Write` tool.
+- It also denies `sh -c 'echo &>log git add'`, `>$(mktemp) echo git commit`, and
+  `git<# c #>commit` under the `PowerShell` tool. `hooks/README.md` lists each accepted false
+  denial.
+- The second pass of the hook now ignores each redirection that comes before the command in a
+  bash command. It denies `>log git commit`, `2>&1 git add .`, `>|log git commit`,
+  `>$(echo f) git commit`, and `true & >/dev/null git commit`.
+- When such a redirection holds a substitution or an extended pattern, the hook examines later
+  command names to the end of the command. It denies the command when it has examined 64 that
+  are not the first word of a statement, and one more follows.
+- The same rule applies to the command string of each nested POSIX shell, such as
+  `sh -c 'true & >/dev/null git commit'`. It does not apply to PowerShell text.
+- The second pass has a third reading for two forms. It denies a write that this reading finds.
+  The two earlier readings do not change.
+- The hook now denies a write after `&>` in the command string of a nested `sh -c`, `dash -c`,
+  or `ksh -c`, such as `sh -c 'true &>/dev/null git commit'`. `dash` reads `&` there as the end
+  of a command.
+- For `bash -c` and `zsh -c`, the hook reads `&>` as before.
+- The hook now ignores each block comment that is not in a quoted string. It does this under
+  the `PowerShell` tool and in a nested `pwsh` or `powershell` command string. It denies
+  `<# c #> git commit`,
+  `<# c #>& git commit`, and `git 'commit'<# c #> -m x`.
+- The hook does this reading again from each later `<#`, at most 8 times. Thus it finds a
+  write after a `<#` that PowerShell reads as text.
+- The hook reads a `<#` that has no `#>` after it as ordinary text.
+- `>log git status`, `sh -c 'make &> build.log'`, and a PowerShell command with a block comment
+  and no write stay allowed.
+- No deny message changes. No call that the hook denied before is now allowed.
+- The PowerShell rules have tests on Windows PowerShell 5.1 only.
+- Known limit, not changed: `git '' commit -m x` under the `PowerShell` tool passes the hook,
+  and Windows PowerShell 5.1 runs the write. `hooks/README.md` lists it.
+- The list of known limits in `hooks/README.md` no longer has the three forms that this version
+  closes. It has new entries, and the README lists seven new false denials.
+- `tools/hook-cases.tsv` has 91 new rows for the hook. The case count is now 505.
+- This version adds no eval case, no lint check, no new hook, and no `CLAUDE.md` change.
+
 ## v48
 - Check your workflows first: `block-secrets` and `guard-file-targets` now deny a command or a
   target that names a sample file and a secret-looking file. Examples are `cp .env.example .env`
