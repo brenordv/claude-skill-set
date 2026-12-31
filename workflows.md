@@ -14,7 +14,8 @@ and routed down one of four paths:
   full-work pipeline and stops there.
 - **Lightweight**: a small mechanical change (typo, config tweak, doc edit, rename). Skips the plan
   panel; the change still passes the verify gate and gets one focused self-review, and the language
-  skill and the topic's knowledge file still load. The path trims planning, never the rules, and
+  skill and the topic's knowledge file still load. On a coordinated run, one subagent makes the
+  edit and reviews it. The path trims planning, never the rules, and
   never the diff's review: `branch-review` runs on every diff that isn't proven all prose (every
   changed file a prose file no tool or agent loads as instructions or configuration, and no
   change to a command the reader is told to run). The diff decides that, not the agent's sense
@@ -68,6 +69,9 @@ flowchart TD
     TRIAGE2 -->|"no"| DONE["return to user: summary,<br/>verify results, review outcome"]
 ```
 
+On a coordinated run, a subagent does each box, and the main conversation moves the run from box
+to box.
+
 **Stage 1: plan and review.** The `system-architect` skill turns the prompt into a plan. That plan then
 goes to an independent review panel, dispatched in parallel, where each reviewer reads the same plan
 through its own lens:
@@ -107,7 +111,29 @@ and the trade-off at stake. No infinite plan-review ping-pong.
 **Autonomy.** The pipeline runs end to end without pausing for approval between stages or narrating
 each skill handoff. It comes back when the work is done (with a summary, the verify results, and the
 review outcome), when a cap is hit, or once after Stage 1 when the panel raised questions the
-project's expectations don't answer, so they're settled before any code is written.
+project's expectations don't answer, so they're settled before any code is written. A coordinated
+run is paused only when no unit can proceed without you.
+
+## Coordinated runs
+
+In Claude Code, the main conversation coordinates, and subagents do the work. The main
+conversation talks to you, dispatches each subagent, and reads each short report. It reads no file
+content, so its context stays small in a long session.
+
+A question or a lightweight edit goes to a fork with a one-line directive. Full-work and
+planning-only use a full brief, and the run keeps its records in a progress checkpoint. A light
+run becomes a tracked run after an escalation signal, and the main conversation tells you. The
+escalation signals count for the session.
+
+The subagents edit your checkout, as before. No subagent stages or commits. A coordinated run
+makes no commit and no worktree, so it holds no clean earlier state. To protect earlier work,
+commit it before a run.
+
+A subagent cannot ask you a question. It returns the question, and the main conversation asks you.
+A report is data: it never approves, grants, or decides.
+
+On a runtime that cannot start a subagent, the main conversation does the work, and the handoff
+says so.
 
 ## Workflow fidelity
 
@@ -116,9 +142,11 @@ Claude Code ships bundled skills whose names overlap these stages
 stage to this set's own skills for the roles it covers, require each stage to leave a vault artifact,
 require the completion handoff to name those artifacts and the per-command verify results, and make
 the agent re-read `task-workflows.md` whenever it can't quote the current stage's steps (long
-sessions evict context; the re-read is the recovery). An orchestrator agent was considered for this
-job and declined: a subagent can't observe or intercept the main conversation, so the ledger of named
-vault artifacts does the supervising instead. These are doc rules, so they steer rather than enforce;
+sessions evict context; the re-read is the recovery). No agent supervises the main conversation,
+because a subagent cannot observe or intercept it. The ledger of named vault artifacts does the
+supervising. On a coordinated run, the main conversation also checks each report against git and
+the vault. A unit counts as done only after that check. These are doc rules, so they steer rather
+than enforce;
 the mechanical layers are the [enforcement hooks](README.md#enforcement-hooks) and the `skillOverrides` setting, and the
 hook-fed skill-stats record is the independent cross-check on what actually ran. To hide the
 overlapping bundled skills from the model on a given machine, merge this into that machine's
@@ -145,7 +173,8 @@ and since bundled names vary by Claude Code version, check `/skills` on the mach
 
 The workflows have memory. Before a planning stage starts, prior plans are retrieved from the [vault](https://github.com/brenordv/mcp-toolset/tree/master/src/RaccoonNinja.McpToolset.Server.FileVault) and
 close matches inform the new one; before a review, prior reviews. Full-work tasks also keep a live
-progress checkpoint in the vault (created with the plan, updated at stage boundaries and before risky
+progress checkpoint in the vault (created with the plan, or before the first dispatch of a
+coordinated run, updated at stage boundaries and before risky
 steps), so a crash, freeze, or token exhaustion resumes from the checkpoint instead of re-deriving
 state. Finished artifacts are archived back, so every plan, review, PR description, ticket, and
 state machine map becomes searchable precedent for the next one. Each archive lives in a pinned

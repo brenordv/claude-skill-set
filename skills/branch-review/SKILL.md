@@ -49,7 +49,8 @@ Review the work done in the current branch by comparing it against the base bran
    for every step is that `fromRef` with no `toRef`, which reads through to the working tree,
    plus `git_status` for untracked and deleted files. With no commits ahead of the base, the
    `fromRef` is `HEAD`. A review that stops at `HEAD` reviews
-   nothing the author just wrote.
+   nothing the author just wrote. A brief can give a start commit in its `Change set:` line. Then
+   the `fromRef` is the start commit, unless the fork point is an earlier commit.
 5. Identify which languages/frameworks are present in the diff
 6. **Retrieve prior reviews.** `vault_list` with `project: "code-reviews"` (pass it explicitly) and scan
    for earlier reviews of this repo or these files; `vault_get` close matches so recurring issues and prior
@@ -65,12 +66,22 @@ Review the work done in the current branch by comparing it against the base bran
      Stage 2)
    - the project's `Expectations:` line with the merged expectations text
 
+   On a coordinated run, the dispatcher also hands over these items:
+   - each dropped unit, with the paths that it left
+   - the `read:` entry of each editing unit
+   - each `unlisted` path
+   - each path that an earlier dispatch of a unit left
+   - each path that the stamp does not show
+   - the task records of a light run
+
    The notes of the plan hold the answers of the decision round. A lightweight task has no
-   checkpoint. Its dispatch prompt carries the prompt, the declared path, the task records, and
-   the expectations verbatim. Inside a workflow the
+   checkpoint, unless an escalation signal opened one. With no checkpoint, its dispatch prompt
+   carries the prompt, the declared path, the task records, and the expectations verbatim. Inside
+   a workflow the
    reviewer is a subagent that wrote none of the diff (`brain/knowledge/task-workflows.md` Stage 2
    step 3). Reviewing your own work in the same conversation happens only when the user asks for a
    review outside a workflow, or when the runtime can't spawn a subagent; say which in the Summary.
+   On a coordinated run, it happens only when the runtime cannot start a subagent.
    The prompt is then the user's messages above and the expectations are the ones the conversation
    read, set up at its first evaluation when they were missing. Reviewing a branch with none of
    these, say so in the Summary: the test-integrity item in Step 4 then grades every weakening
@@ -365,6 +376,12 @@ For every changed file, evaluate it across the review dimensions defined in `bra
   review at the severities it assigns, each tagged `[State machine F<n>]`, and record the lens line
   in the Summary. The trigger is what the diff touches, never its size; a flag added to make a
   symptom stop is the first case to check.
+- [ ] **Read floor.** Compare the `read:` entry of each editing unit with the read floor
+  (`brain/knowledge/subagent-dispatch.md`, "The read floor"). For each floor file that an entry
+  does not list, check the diff against that file yourself. Report the missing file as a finding.
+- [ ] **Dropped units and unlisted paths.** A path that a dropped unit left is part of the change
+  set. An `unlisted` path is part of the change set too. So is a path that an earlier dispatch of
+  a unit left. Review each one, and name it in the review.
 
 ### Step 5: produce feedback
 
@@ -443,6 +460,9 @@ full review as the body. Name, summary (carry the overall assessment), and tags 
 For a stacked branch, open with a stack summary (the layers bottom-up, each with its branch, PR,
 and verdict), then produce one full review block per layer in that order, titled with the layer's
 branch and PR.
+
+When a brief dispatched you, end with the report lines of a reviewer
+(`brain/knowledge/subagent-dispatch.md`, "The report").
 
 ## Severity classification
 
