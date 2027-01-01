@@ -12,9 +12,11 @@
 # (and the `gh stack` writes) even when the user asked the agent for them. It has two passes. The
 # first pass splits the command on whitespace. The second pass honors quotes, escape characters,
 # and line continuations, and reads the command string of a nested shell again, up to three levels
-# deep. The second pass reads the command two times, with two sets of tokenizer rules, and the
-# perl program below states both. A write that any reading finds is denied. A word in ANSI-C
-# quoting that stands where the second pass must read a word is denied with its own message.
+# deep. The second pass reads the command two times, with two sets of tokenizer rules, and has a
+# third reading for a nested sh, dash, or ksh string that holds &> and for PowerShell text that
+# holds <#. The perl program below states each reading. A write that any reading finds is denied.
+# A word in ANSI-C quoting that stands where the second pass must read a word is denied with its
+# own message.
 # Wrapper words, aliases, and the other forms listed in hooks/README.md are not read. Don't
 # install it if you want the agent making commits. Other git writes (push, checkout, merge, ...)
 # are untouched; those happen on explicit request and still pass the permission prompt.
@@ -57,7 +59,8 @@ UNREAD_DENY=${UNREAD_DENY%$'\n'}
 #
 # The second pass reads the command two times, each time in one scan, left to right, as bytes.
 # The first reading uses the base rules. When it finds no write, the second reading uses the base
-# rules with the changes listed after them. The first verdict other than "-" ends the pass.
+# rules with the changes listed after them. A third reading follows for two kinds of text. The
+# first verdict other than "-" ends the pass.
 #
 # Base rules:
 #   - Statements end at &&, ||, ;, |, and a line feed, only outside quotes. A single & is an
@@ -91,8 +94,33 @@ UNREAD_DENY=${UNREAD_DENY%$'\n'}
 #     space, or the character of that value (a question mark when the value is not 1 to 127). The
 #     character stays in the token as text. Outside quotes, a carriage return ends a statement,
 #     and a backtick and a lone carriage return are both dropped.
+#   - Bash mode, redirection words: when a statement gets no verdict and starts with redirection
+#     words, the words after them are checked as a statement of their own. A redirection word is
+#     a word with no ANSI-C span that starts with a redirection operator, with an optional file
+#     descriptor before it. A word that is only the operator takes the next word as its operand,
+#     and an operand that ends in <, >, or & takes one more word. A statement that follows >|
+#     after a statement of redirection words only starts with the operand of that operator.
+#   - Bash mode, open redirection: a redirection is open when one of its words holds $(, ${, $[,
+#     a backtick, <(, >(, or an extended pattern opener (?(, *(, +(, @(, !( ). From there to the
+#     end of the text, each later start of each statement is checked as a statement of its own.
+#     A later start is a word after the first checked word that is opaque or that names git, gh,
+#     or a nested shell. One text gets at most 64 such checks, and one more later start gives
+#     the verdict "git".
 #
-# Both readings check each statement in the same way:
+# The third reading uses the rules of the second reading with one change for each mode. It runs
+# only when the second reading of the same text finds no write:
+#   - For the command string of a nested sh, dash, or ksh that holds &>. Bash mode: an & outside
+#     quotes that > follows at once, with no > or < at once before it, ends a statement.
+#   - For PowerShell-mode text that holds <#. Outside quotes, each <# that has a #> at or after
+#     the second character behind the < starts a block comment. The comment is dropped up to
+#     and including that #>, and it ends the open token. An & at once after a comment is no part
+#     of a redirection. After the first <# with no #> after it, a <# is two ordinary characters.
+#     When the scan finds no write, it runs again with the first <# outside quotes read as two
+#     ordinary characters, then the first two, up to 8 such scans, and never more scans than
+#     the text has <#.
+#   - A nested string that the third reading finds is read one time, with its rules.
+#
+# Each reading checks each statement in the same way:
 #   - git: commit, add, stage, and stash (but not stash list or stash show) are writes.
 #   - gh: each stack subcommand but view is a write.
 #   - An opaque token gives the verdict "ansi" when it is the lead word, a token of a git
@@ -135,12 +163,22 @@ my %BACKTICK_CHAR = (n => "\n", r => "\r", t => "\t", f => ' ', v => ' ');
 my $BACKSLASH = chr(92);
 my $BACKTICK = chr(96);
 my $MAX_NESTED_LEVEL = 3;
+my $MAX_LATER_STARTS = 64;
+my $MAX_COMMENT_RESTARTS = 8;
+my %LEAD_WORD = map { $_ => 1 } qw(git gh pwsh powershell bash sh zsh dash ksh);
+
+# A redirection word: an optional file descriptor, an operator, and the rest of the word.
+my $REDIRECTION = qr/\A(?:[0-9]+|\{[A-Za-z_][A-Za-z0-9_]*\})?(?:&>>?|<<<|<<-?|<>|>>|>\||[<>]&|[<>])(.*)\z/s;
+# Text in a redirection word that lets the shell read more words as part of the operand.
+my $OPEN_OPERAND = qr/\$[({\[]|\x60|[<>?*+@!]\(/;
+my $ENDS_IN_OPERATOR = qr/[<>&]\z/;
 
 # Runs of characters with no special meaning: outside quotes, inside double quotes, and inside an
 # ANSI-C span.
 my $BARE_SH = qr/\G[^ \t\r\n;|&'"\\]+/;
 my $BARE_SH_ANSI = qr/\G[^ \t\r\n;|&'"\\\$]+/;
 my $BARE_PS = qr/\G[^ \t\r\n;|&'"\x60]+/;
+my $BARE_PS_COMMENT = qr/\G[^ \t\r\n;|&'"\x60<]+/;
 my $QUOTED_SH = qr/\G[^"\\]+/;
 my $QUOTED_PS = qr/\G[^"\x60]+/;
 my $ANSI_RUN = qr/\G[^'\\]+/;
@@ -191,17 +229,25 @@ sub classify_host {
     return classify_text(join(' ', @$tok[$i .. $last]), 1, $level + 1, $new_rules);
 }
 
-# Returns "git", "stack", "ansi", or "-" for the tokens of one statement. $opq marks each opaque
-# token. $lead_text is the text of an opaque lead token before its first span.
-sub classify_statement {
+# Returns the word without its directory part and without a trailing .exe, in lower case.
+sub lead_name {
+    my ($word) = @_;
+    my $slash = rindex($word, '/');
+    my $backslash = rindex($word, $BACKSLASH);
+    my $lead = lc substr($word, ($slash > $backslash ? $slash : $backslash) + 1);
+    $lead =~ s/\.exe\z//;
+    return $lead;
+}
+
+# Returns "git", "stack", "ansi", or "-" for the tokens of one statement, judged by its first
+# token. $opq marks each opaque token. $lead_text is the text of an opaque lead token before its
+# first span.
+sub classify_words {
     my ($tok, $opq, $lead_text, $level, $new_rules) = @_;
     my $last = $#$tok;
     return '-' if $last < 0;
     if ($opq->[0]) { return $lead_text =~ $ASSIGNMENT ? '-' : 'ansi'; }
-    my $slash = rindex($tok->[0], '/');
-    my $backslash = rindex($tok->[0], $BACKSLASH);
-    my $lead = lc substr($tok->[0], ($slash > $backslash ? $slash : $backslash) + 1);
-    $lead =~ s/\.exe\z//;
+    my $lead = lead_name($tok->[0]);
     my $ansi = 0;
 
     if ($lead eq 'git') {
@@ -249,8 +295,11 @@ sub classify_statement {
             my $i = 1;
             $i++ while $i <= $last
                 && !($tok->[$i] =~ /\A-[A-Za-z]+\z/ && index($tok->[$i], 'c') >= 0);
+            my $ampersand_shell = $lead eq 'sh' || $lead eq 'dash' || $lead eq 'ksh';
             for my $j ($i + 1 .. $last) {
                 my $verdict = classify_text($tok->[$j], 0, $level + 1, $new_rules);
+                $verdict = classify_text($tok->[$j], 0, $level + 1, 2)
+                    if $verdict eq '-' && $new_rules == 1 && $ampersand_shell && index($tok->[$j], '&>') >= 0;
                 return $verdict if $verdict ne '-';
             }
         }
@@ -259,30 +308,106 @@ sub classify_statement {
     return '-';
 }
 
-# Returns "git", "stack", "ansi", or "-" for a command text. $new_rules selects the second
-# reading. The end of the text closes the last statement the way a line feed does.
+# Returns "git", "stack", "ansi", or "-" for the tokens of one statement. $opq marks each opaque
+# token, and $pre holds the text of each token before its first ANSI-C span. $st is the state
+# that one scan keeps between its statements: clobber (this statement follows >| after a
+# statement of redirection words only), redir_only (this statement is redirection words only),
+# carry (an open redirection came before), and starts (the count of later starts checked).
+sub classify_statement {
+    my ($tok, $opq, $pre, $level, $new_rules, $powershell, $st) = @_;
+    my $after_clobber = $st->{clobber};
+    $st->{clobber} = 0;
+    $st->{redir_only} = 0;
+    my $last = $#$tok;
+    return '-' if $last < 0;
+    my $verdict = classify_words($tok, $opq, $pre->[0], $level, $new_rules);
+    return $verdict if $verdict ne '-' || !$new_rules || $powershell;
+    my $i = 0;
+    if (!$st->{carry}) {
+        my $open = 0;
+        # Moves $i past the operand that starts at token $i.
+        my $skip_operand = sub {
+            while ($i <= $last) {
+                $open = 1 if $tok->[$i] =~ $OPEN_OPERAND;
+                my $more = $tok->[$i] =~ $ENDS_IN_OPERATOR;
+                $i++;
+                last if !$more;
+            }
+        };
+        $skip_operand->() if $after_clobber;
+        while ($i <= $last && !$opq->[$i] && $tok->[$i] =~ $REDIRECTION) {
+            $i++ if !length($1);
+            $skip_operand->();
+        }
+        return '-' if $i == 0;
+        if ($i > $last) { $st->{redir_only} = 1; }
+        else {
+            $verdict = classify_words([@$tok[$i .. $last]], [@$opq[$i .. $last]], $pre->[$i], $level, $new_rules);
+            return $verdict if $verdict ne '-';
+        }
+        return '-' if !$open;
+        $st->{carry} = 1;
+    }
+    for my $j ($i + 1 .. $last) {
+        next if !$opq->[$j] && !$LEAD_WORD{lead_name($tok->[$j])};
+        return 'git' if ++$st->{starts} > $MAX_LATER_STARTS;
+        $verdict = classify_words([@$tok[$j .. $last]], [@$opq[$j .. $last]], $pre->[$j], $level, $new_rules);
+        return $verdict if $verdict ne '-';
+    }
+    return '-';
+}
+
+sub scan_text;
+
+# Returns "git", "stack", "ansi", or "-" for a command text. $new_rules is 0 for the first
+# reading, 1 for the second, and 2 for the third. A PowerShell-mode text that holds <# and gets
+# no verdict from the second reading gets the third reading here, one scan for each count of
+# leading <# that the scan reads as ordinary characters.
 sub classify_text {
     my ($s, $powershell, $level, $new_rules) = @_;
+    my $verdict = scan_text($s, $powershell, $level, $new_rules, 0);
+    return $verdict if $verdict ne '-' || $new_rules != 1 || !$powershell || index($s, '<#') < 0;
+    my $openers = () = $s =~ /<#/g;
+    for my $skip (0 .. $MAX_COMMENT_RESTARTS) {
+        last if $skip >= $openers;
+        $verdict = scan_text($s, 1, $level, 2, $skip);
+        return $verdict if $verdict ne '-';
+    }
+    return '-';
+}
+
+# Returns "git", "stack", "ansi", or "-" for one scan of a command text. $comment_skip is the
+# count of <# outside quotes that the third reading reads as ordinary characters before it
+# reads a block comment. The end of the text closes the last statement the way a line feed does.
+sub scan_text {
+    my ($s, $powershell, $level, $new_rules, $comment_skip) = @_;
     my $ansi_mode = $new_rules && !$powershell;
     my $decode_mode = $new_rules && $powershell;
+    my $split_mode = $new_rules == 2 && !$powershell;
+    my $comment_mode = $new_rules == 2 && $powershell;
     my $escape = $powershell ? $BACKTICK : $BACKSLASH;
-    my $bare = $powershell ? $BARE_PS : $ansi_mode ? $BARE_SH_ANSI : $BARE_SH;
+    my $bare = $comment_mode ? $BARE_PS_COMMENT : $powershell ? $BARE_PS : $ansi_mode ? $BARE_SH_ANSI : $BARE_SH;
     my $quoted = $powershell ? $QUOTED_PS : $QUOTED_SH;
     my $len = length $s;
-    my (@tok, @opq);
+    my (@tok, @opq, @pre);
+    my %st = (clobber => 0, redir_only => 0, carry => 0, starts => 0);
     my $cur = '';
     my $in_token = 0;
     my $opaque = 0;
     my $lead_text = '';
+    my $no_comment_end = 0;
+    my $after_comment = -1;
     my $i = 0;
 
     my $end_token = sub {
         return if !$in_token;
         push @tok, $cur;
         push @opq, $opaque;
+        push @pre, $lead_text;
         $cur = '';
         $in_token = 0;
         $opaque = 0;
+        $lead_text = '';
     };
 
     # Decodes the backtick sequence at $i into the token and moves $i past it. Returns false,
@@ -314,22 +439,24 @@ sub classify_text {
         if ($c eq "\n" || $c eq ';' || $c eq '|') { $ends = 1; }
         elsif ($c eq '&' && !$new_rules) { $ends = 2 if $n eq '&'; }
         elsif ($c eq '&') {
-            my $p = $i > 0 ? substr($s, $i - 1, 1) : '';
+            my $p = $i > 0 && $i != $after_comment ? substr($s, $i - 1, 1) : '';
             if ($p eq '>' || $p eq '<') {
                 my $k = $i - 2;
                 $k-- while $k >= 0 && substr($s, $k, 1) eq $escape;
                 $p = '' if ($i - 2 - $k) % 2;
             }
-            $ends = 1 if $n ne '>' && $p ne '>' && $p ne '<';
+            $ends = 1 if ($n ne '>' || $split_mode) && $p ne '>' && $p ne '<';
         }
         elsif ($c eq "\r" && $decode_mode) { $ends = 1; }
 
         if ($ends) {
             $end_token->();
-            my $verdict = classify_statement(\@tok, \@opq, $lead_text, $level, $new_rules);
+            my $verdict = classify_statement(\@tok, \@opq, \@pre, $level, $new_rules, $powershell, \%st);
             return $verdict if $verdict ne '-';
             @tok = ();
             @opq = ();
+            @pre = ();
+            $st{clobber} = $c eq '|' && $st{redir_only} && substr($s, $i - 1, 1) eq '>';
             $i += $ends;
         }
         elsif ($c eq ' ' || $c eq "\t" || $c eq "\r") {
@@ -346,7 +473,7 @@ sub classify_text {
             if ($n eq '$') { $cur .= '$$'; $i += 2; }
             elsif ($n ne "'") { $cur .= $c; $i++; }
             else {
-                $lead_text = $cur if !$opaque && !@tok;
+                $lead_text = $cur if !$opaque;
                 $opaque = 1;
                 $i += 2;
                 while ($i < $len) {
@@ -378,6 +505,16 @@ sub classify_text {
                 $cur .= "'";
                 $i++;
             }
+        }
+        elsif ($c eq '<' && $comment_mode) {
+            my $end = -1;
+            if ($n eq '#' && $comment_skip > 0) { $comment_skip--; }
+            elsif ($n eq '#' && !$no_comment_end) {
+                $end = index($s, '#>', $i + 2);
+                $no_comment_end = 1 if $end < 0;
+            }
+            if ($end >= 0) { $end_token->(); $i = $end + 2; $after_comment = $i; }
+            else { $cur .= $c; $in_token = 1; $i++; }
         }
         else {
             $in_token = 1;

@@ -684,8 +684,34 @@ The hook reads each command two times. It denies a write that either pass finds.
   value, such as `git -C '<path with spaces>' commit`.
 - The second pass also ends a statement at a single `&`. It finds `sleep 1 & git commit`,
   `make |& git commit`, and the call operator of PowerShell (`& git commit`).
-- The second pass reads each command two times: with the rules of the earlier version, and with
-  the new rules. It denies a write that either reading finds.
+- The second pass reads each command two times: with its first rules, and with its later rules.
+  It denies a write that either reading finds.
+- In a bash command, the second pass ignores each redirection that comes before the command.
+  Thus it finds `>log git commit`, `2>&1 git add .`, `>|log git commit`, and
+  `true & >/dev/null git commit`.
+- A redirection can hold `$(`, `${`, `$[`, a backtick, `<(`, `>(`, or an extended pattern such
+  as `@(`. Then the hook cannot tell where the redirection ends.
+- It then looks for a git or gh write at each later command name, to the end of the command.
+  Thus it finds `>$(echo f) git commit` and `>$(echo a | cat) git commit`.
+- After one such redirection, the hook examines at most 64 later command names that are not
+  the first word of a statement. It denies the command at the next one.
+- This rule also applies to the command string of each nested `bash -c`, `sh -c`, `zsh -c`,
+  `dash -c`, and `ksh -c`.
+- Windows PowerShell 5.1 does not run a command that comes after a redirection, so the rule does
+  not apply to PowerShell text. PowerShell 7 is not tested.
+- The second pass has a third reading for two forms. It denies a write that this reading finds.
+- First form: the command string of a nested `sh -c`, `dash -c`, or `ksh -c` that holds `&>`. In
+  the third reading, the `&` ends the statement. `dash` reads `&>` in this way. Thus the hook
+  finds `sh -c 'true &>/dev/null git commit'`.
+- For `bash -c` and `zsh -c`, the hook reads `&>` as one redirection, as those shells do.
+- Second form: PowerShell text that holds `<#`. In the third reading, the hook ignores each block
+  comment (`<# ... #>`) that is not in a quoted string. A comment ends the word before it.
+- Thus the hook finds `<# c #> git commit`, `git 'commit'<# c #> -m x`, and
+  `git -C (Get-Location)<# c #> commit`.
+- Windows PowerShell 5.1 reads some `<#` as text, such as a `<#` in a line comment. Thus the hook
+  does the third reading again from each later `<#`, at most 8 times.
+- The hook reads a `<#` that has no `#>` after it as ordinary text. Windows PowerShell 5.1 does
+  not run such a command.
 - In a bash command, the hook does not decode ANSI-C quoting (`$'...'`). It denies the call when
   such a word is the command name, a git subcommand, or a word of a nested shell call.
 - A variable assignment such as `IFS=$'\n'` stays allowed.
@@ -716,7 +742,7 @@ prompt.
 
 | Command                                                                      | Verdict   |
 |------------------------------------------------------------------------------|-----------|
-| `git commit -m x`, `git add .`, `git stash`, `git stash pop`, `git -C sub commit`, `git -C '<path with spaces>' commit`, `bash -c 'git commit -m x'`, `git stage .`, `sleep 1 & git commit -m x`, `powershell 'git commit -m x'` | deny (git write the user owns) |
+| `git commit -m x`, `git add .`, `git stash`, `git stash pop`, `git -C sub commit`, `git -C '<path with spaces>' commit`, `bash -c 'git commit -m x'`, `git stage .`, `sleep 1 & git commit -m x`, `powershell 'git commit -m x'`, `>log git commit -m x`, `sh -c 'true &>/dev/null git commit -m x'`, `<# c #> git commit -m x` | deny (git write the user owns) |
 | `$'git' commit -m x`, `git $'commit'`, `bash -c $'git commit'` | deny (a word in ANSI-C quoting that the hook does not read) |
 | `gh stack submit`, `gh stack sync`, `gh stack modify`, `gh stack init`       | deny (stack mutation)          |
 | `git stash list`, `git stash show stash@{0}`                                 | **allow** (read-only stash forms) |
@@ -734,10 +760,11 @@ apply to each form.
 - Text that touches a closing quote in PowerShell (`git 'commit'-m x`), or a redirection that
   touches the subcommand (`git commit>log`), or a redirection between the words of a git command
   (`git &>/dev/null commit`).
-- A word before the command: a variable assignment, a redirection, a keyword such as `then` or
-  `!`, or a wrapper. The wrappers include `env`, `command`, `sudo`, `xargs`, `eval`,
+- A word before the command: a variable assignment, a keyword such as `then` or `!`, or a
+  wrapper. The wrappers include `env`, `command`, `sudo`, `xargs`, `eval`,
   `Invoke-Expression`, and `Start-Process`. The dot operator of PowerShell (`. git commit`) is
-  such a word too.
+  such a word too. A variable assignment hides the command also after a redirection, as in
+  `>f X=1 git commit`.
 - A command in parentheses, in braces, in a PowerShell script block, in a command substitution, or
   in backticks.
 - A subcommand that a variable or a git alias supplies.
@@ -758,11 +785,28 @@ apply to each form.
 - A `sh` that has no ANSI-C quoting. Such a shell and the hook read `$'` in different ways.
 - An `&` inside an expansion in a git option, after an `&` between commands, such as
   `true & git -c x=$((1&2)) "commit"`.
-- A nested `sh -c` or `dash -c` string that has `&>` before a write, such as
-  `sh -c 'true &>/dev/null git commit'`. The hook reads `&>` as bash does. `dash` reads it as `&`
-  and `>`, and runs the write.
-- Under the `PowerShell` tool, a write after a block comment, such as `<# c #> git commit` or
-  `<# c #>& git commit`.
+- A here-document or a pipe that feeds `sh` or `dash`, with `&>` before a write in the text. An
+  example is `sh <<'EOF'` with the line `true &>/dev/null git commit`. The third reading is
+  only for a `-c` command string.
+- Under the `PowerShell` tool, an empty argument between the words, such as
+  `git '' commit -m x`. Windows PowerShell 5.1 does not pass an empty argument to the program,
+  so git runs the write.
+- Under the `PowerShell` tool, a block comment before a write, when more than 8 earlier `<#`
+  are text for PowerShell. An example is nine lines `# <#` before `<# c #> git commit`.
+- A redirection before the command whose operand ends in a quoted or escaped `<`, `>`, or `&`,
+  such as `>a\& git commit -m x` or `>"a>" git commit -m x`. The hook reads the command name as
+  one more word of the operand. This form also passed before v49.
+- An empty quoted word after `<<<` or `<<` before the command, such as `<<<'' git commit -m x`.
+  This form also passed before v49.
+- Under the `PowerShell` tool, a `<#` that is text, after the block comment and before the
+  subcommand, with a `#>` later in the command. An example is
+  `<# c #> git -c user.name=a<#b commit -m x #>`. This form also passed before v49.
+- A nested `pwsh` or `powershell` command string that only the third reading opens, with a `<#`
+  that is text before the block comment. An example is
+  `<# a #> powershell -Command "echo a<#b; <# c #> git commit -m x"`. The hook reads such a
+  string one time. This form also passed before v49.
+- A redirection before the command under PowerShell 7. That version is not tested.
+- For `ksh`, the hook uses the `dash` reading of `&>`. No test of `ksh` supports this.
 
 This list is not complete. The hook finds the forms that this section names, and no others.
 
@@ -770,7 +814,8 @@ The hook also has accepted false denials. The first pass ignores quotes. It deni
 only text inside quotes after a separator, such as `git log --grep "a; git commit -m x"`. The
 second pass reads each word after `bash -c` as a command, so it denies `bash -c 'echo "$1"' _ 'git commit'`.
 
-The second pass has two more accepted false denials:
+The second pass has nine more accepted false denials. For each one, the message starts with
+"Blocked: this command runs a git write", or it is the stack message or the ANSI-C message:
 
 - It reads the body of a here-document and a comment as commands. It denies an unquoted `&`, `;`,
   or line break before a git write word there, such as the line `Run the build & git add it`.
@@ -780,6 +825,29 @@ The second pass has two more accepted false denials:
   `bash -c $'echo a\necho b'`. It also denies a line that starts with such a word, such as an
   element of a multi-line array or a `case` pattern. Type the real line break or tab inside
   ordinary quotes, or put the commands in a script file.
+- It reads a line of a here-document that starts with `>` or `<` as a command with a
+  redirection. It denies such a line when git write words follow the operand of the
+  redirection. Examples are `> Run git add .`, `> - git add .`, and `> $ git commit -m x`.
+  Put such text in a file with the `Write` tool.
+- In such a line, a word that ends in `<`, `>`, or `&` takes the next word into the operand.
+  Thus the hook also denies `> see <https://x.y> then git add`.
+- It also denies such a line when the operand holds a backtick, `$(`, or `${`, and git write
+  words come later. An example is a quote line with a code span and then `git add .`.
+- In a `sh -c`, `dash -c`, or `ksh -c` string, it denies git write words directly after `&>` and
+  a file name, such as `sh -c 'echo &>log git add'`. A `sh` that is bash runs only `echo` there.
+  Under the `PowerShell` tool, after a block comment, this applies to `bash -c` and `zsh -c`
+  too. It also applies to a `bash -c` or `zsh -c` string inside such a string, as in
+  `sh -c 'bash -c "true &>/dev/null git commit"'`. Use `>log 2>&1` at the end of the command.
+- A redirection can hold `$(`, `${`, `$[`, a backtick, `<(`, `>(`, or an extended pattern.
+  After such a redirection, it denies git write words at a later place. It also denies a later
+  word with ANSI-C quoting.
+  Examples are `>$(mktemp) echo git commit` and `>$(mktemp) printf $'a\n'`. It also denies the
+  command at later command name 65. Put the redirection at the end of the command.
+- It denies git write words after a quoted or escaped first word that starts with `>` or `<`,
+  such as `'>f' git commit -m x`. bash does not run a write there.
+- Under the `PowerShell` tool, it denies git write words around a block comment that touches a
+  word, such as `git<# c #>commit -m x`. Windows PowerShell 5.1 reads `<#` as text there and
+  runs no write.
 
 ### Install
 

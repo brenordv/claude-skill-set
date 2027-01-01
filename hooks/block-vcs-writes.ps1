@@ -10,10 +10,12 @@
 # (and the `gh stack` writes) even when the user asked the agent for them. It has two passes. The
 # first pass splits the command on whitespace. The second pass honors quotes, escape characters,
 # and line continuations, and reads the command string of a nested shell again, up to three levels
-# deep. The second pass reads the command two times, with two sets of tokenizer rules, and the
-# comment above Get-SecondPassVerdict states both. A write that any reading finds is denied. A
-# word in ANSI-C quoting that stands where the second pass must read a word is denied with its own
-# message. Wrapper words, aliases, and the other forms listed in hooks/README.md are not read.
+# deep. The second pass reads the command two times, with two sets of tokenizer rules, and has a
+# third reading for a nested sh, dash, or ksh string that holds &> and for PowerShell text that
+# holds <#. The comment above Get-ScanVerdict states each reading. A write that any reading finds
+# is denied. A word in ANSI-C quoting that stands where the second pass must read a word is denied
+# with its own message. Wrapper words, aliases, and the other forms listed in hooks/README.md are
+# not read.
 # Don't install it if you want the agent making commits. Other git writes (push, checkout, merge,
 # ...) are untouched; those happen on explicit request and still pass the permission prompt.
 #
@@ -52,6 +54,14 @@ $gitValueOpts = @('-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec
 $posixShells = @('bash', 'sh', 'zsh', 'dash', 'ksh')
 $pathSeparators = [char[]]@('/', '\')
 $maxNestedLevel = 3
+$maxLaterStarts = 64
+$maxCommentRestarts = 8
+
+# A redirection word: an optional file descriptor, an operator, and the rest of the word.
+$redirectionPattern = '(?s)\A(?:[0-9]+|\{[A-Za-z_][A-Za-z0-9_]*\})?(?:&>>?|<<<|<<-?|<>|>>|>\||[<>]&|[<>])(.*)\z'
+# Text in a redirection word that lets the shell read more words as part of the operand.
+$openOperandPattern = '\$[({\[]|`|[<>?*+@!]\('
+$endsInOperatorPattern = '[<>&]\z'
 
 # The lead words that give a statement a verdict in the second pass.
 $leadWords = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
@@ -159,7 +169,7 @@ function Get-FirstPassVerdict([string]$command) {
 #      spaces. A parameter that takes a value is skipped with its value, a token whose rest is
 #      empty or not letters only is no parameter, and a prefix of file or of command ends this
 #      rule with no verdict.
-function Get-HostVerdict([string[]]$tokens, [string]$lead, [int]$level, [bool]$newRules) {
+function Get-HostVerdict([string[]]$tokens, [string]$lead, [int]$level, [int]$newRules) {
     $names = New-Object 'string[]' $tokens.Count
     for ($i = 1; $i -lt $tokens.Count; $i += 1) {
         $token = $tokens[$i]
@@ -206,20 +216,25 @@ function Get-HostVerdict([string[]]$tokens, [string]$lead, [int]$level, [bool]$n
 
 # Returns the verdict for a nested shell call in the statement, or 'allow'.
 #   - bash, sh, zsh, dash, ksh: each token after the first option that is one dash and letters
-#     with a lower-case c is read again in bash mode.
+#     with a lower-case c is read again in bash mode. For sh, dash, and ksh, a token that holds &>
+#     and gets no verdict from the second reading gets the third reading.
 #   - pwsh, powershell: the rules of Get-HostVerdict.
 #   - A nested string is read at levels 1 to 3, and a shell string found at level 3 is not read.
 #   - When no nested string gives a verdict, an opaque token anywhere in the statement gives 'ansi'.
-function Get-NestedVerdict([string[]]$tokens, [bool[]]$opaque, [int]$level, [bool]$newRules) {
+function Get-NestedVerdict([string[]]$tokens, [bool[]]$opaque, [int]$level, [int]$newRules) {
     $lead = Get-LeadWord $tokens[0]
     $isPosixShell = $posixShells -ccontains $lead
     if (-not $isPosixShell -and $lead -cne 'pwsh' -and $lead -cne 'powershell') { return 'allow' }
     if ($level -lt $maxNestedLevel) {
         if ($isPosixShell) {
+            $ampersandShell = $lead -ceq 'sh' -or $lead -ceq 'dash' -or $lead -ceq 'ksh'
             $i = 1
             while ($i -lt $tokens.Count -and -not ($tokens[$i] -cmatch '\A-[A-Za-z]+\z' -and $tokens[$i].Contains('c'))) { $i += 1 }
             for ($j = $i + 1; $j -lt $tokens.Count; $j += 1) {
                 $verdict = Get-SecondPassVerdict $tokens[$j] $false ($level + 1) $newRules
+                if ($verdict -ceq 'allow' -and $newRules -eq 1 -and $ampersandShell -and $tokens[$j].Contains('&>')) {
+                    $verdict = Get-SecondPassVerdict $tokens[$j] $false ($level + 1) 2
+                }
                 if ($verdict -cne 'allow') { return $verdict }
             }
         }
@@ -257,8 +272,25 @@ function Add-UnicodeEscape([string]$text, [int]$at, [System.Text.StringBuilder]$
     return ($j + 1 - $at)
 }
 
-# The second pass. Returns 'git', 'stack', 'ansi', or 'allow' for a command text, scanned one
-# time, left to right. The scan uses the base rules. $newRules adds the changes listed after them.
+# The second pass. Returns 'git', 'stack', 'ansi', or 'allow' for a command text. $newRules is 0
+# for the first reading, 1 for the second, and 2 for the third. A PowerShell-mode text that holds
+# <# and gets no verdict from the second reading gets the third reading here, one scan for each
+# count of leading <# that the scan reads as ordinary characters.
+function Get-SecondPassVerdict([string]$text, [bool]$powerShellMode, [int]$level, [int]$newRules) {
+    $verdict = Get-ScanVerdict $text $powerShellMode $level $newRules 0
+    if ($verdict -cne 'allow' -or $newRules -ne 1 -or -not $powerShellMode -or -not $text.Contains('<#')) { return $verdict }
+    $openers = [regex]::Matches($text, '<#').Count
+    for ($skip = 0; $skip -le $maxCommentRestarts -and $skip -lt $openers; $skip += 1) {
+        $verdict = Get-ScanVerdict $text $true $level 2 $skip
+        if ($verdict -cne 'allow') { return $verdict }
+    }
+    return 'allow'
+}
+
+# One scan of a command text, left to right. Returns 'git', 'stack', 'ansi', or 'allow'. The scan
+# uses the base rules. A $newRules of 1 or 2 adds the changes listed after them, and 2 adds the
+# changes of the third reading. $commentSkip is the count of <# outside quotes that the third
+# reading reads as ordinary characters before it reads a block comment.
 #
 # Base rules:
 #   - Statements end at &&, ||, ;, |, and a line feed, only outside quotes. A single & is an
@@ -293,24 +325,58 @@ function Add-UnicodeEscape([string]$text, [int]$at, [System.Text.StringBuilder]$
 #     or u{x} becomes a line feed, a carriage return, a tab, a space, a space, or the character of
 #     that value. The character stays in the token as text. Outside quotes, a carriage return ends
 #     a statement, and a backtick and a lone carriage return are both dropped.
+#   - Bash mode, redirection words: when a statement gets no verdict and starts with redirection
+#     words, the words after them are checked as a statement of their own. A redirection word is
+#     a word with no ANSI-C span that starts with a redirection operator, with an optional file
+#     descriptor before it. A word that is only the operator takes the next word as its operand,
+#     and an operand that ends in <, >, or & takes one more word. A statement that follows >|
+#     after a statement of redirection words only starts with the operand of that operator.
+#   - Bash mode, open redirection: a redirection is open when one of its words holds $(, ${, $[,
+#     a backtick, <(, >(, or an extended pattern opener (?(, *(, +(, @(, !( ). From there to the
+#     end of the text, each later start of each statement is checked as a statement of its own.
+#     A later start is a word after the first checked word that is opaque or that is in
+#     $leadWords. One text gets at most $maxLaterStarts such checks, and one more later start
+#     gives 'git'.
 #
-# A statement gets a verdict only when its lead word is in $leadWords or is opaque. An opaque lead
-# word gives 'ansi', but no verdict when its text before the first span starts as a variable
-# assignment.
-function Get-SecondPassVerdict([string]$text, [bool]$powerShellMode, [int]$level, [bool]$newRules) {
-    $ansiMode = $newRules -and -not $powerShellMode
-    $decodeMode = $newRules -and $powerShellMode
+# Changes of the third reading ($newRules is 2):
+#   - Bash mode: an & outside quotes that > follows at once, with no > or < at once before it,
+#     ends a statement.
+#   - PowerShell mode: outside quotes, each <# that has a #> at or after the second character
+#     behind the < starts a block comment. The comment is dropped up to and including that #>,
+#     and it ends the open token. An & at once after a comment is no part of a redirection.
+#     After the first <# with no #> after it, a <# is two ordinary characters.
+#
+# A statement gets a verdict only when the word where its check starts is in $leadWords or is
+# opaque. An opaque word there gives 'ansi', but no verdict when its text before the first span
+# starts as a variable assignment.
+function Get-ScanVerdict([string]$text, [bool]$powerShellMode, [int]$level, [int]$newRules, [int]$commentSkip) {
+    $ansiMode = $newRules -gt 0 -and -not $powerShellMode
+    $decodeMode = $newRules -gt 0 -and $powerShellMode
+    $splitMode = $newRules -eq 2 -and -not $powerShellMode
+    $commentMode = $newRules -eq 2 -and $powerShellMode
     $escape = [char]92
     if ($powerShellMode) { $escape = [char]96 }
     $bareStops = [char[]]@(' ', "`t", "`r", "`n", ';', '|', '&', "'", '"', $escape)
     if ($ansiMode) { $bareStops = [char[]]@(' ', "`t", "`r", "`n", ';', '|', '&', "'", '"', $escape, '$') }
+    if ($commentMode) { $bareStops = [char[]]@(' ', "`t", "`r", "`n", ';', '|', '&', "'", '"', $escape, '<') }
     $quotedStops = [char[]]@('"', $escape)
     $tokens = New-Object 'System.Collections.Generic.List[string]'
     $opaqueFlags = New-Object 'System.Collections.Generic.List[bool]'
+    # The text of each token before its first ANSI-C span.
+    $preTexts = New-Object 'System.Collections.Generic.List[string]'
     $current = New-Object System.Text.StringBuilder
     $inToken = $false
     $opaqueToken = $false
     $leadText = ''
+    # The state that one scan keeps between its statements: this statement follows >| after a
+    # statement of redirection words only, this statement is redirection words only, an open
+    # redirection came before, and the count of later starts checked.
+    $afterClobber = $false
+    $redirOnly = $false
+    $carry = $false
+    $starts = 0
+    $noCommentEnd = $false
+    $afterComment = -1
     $length = $text.Length
     $i = 0
     while ($i -le $length) {
@@ -333,51 +399,102 @@ function Get-SecondPassVerdict([string]$text, [bool]$powerShellMode, [int]$level
         # The count of characters that end the statement here, or 0.
         $ends = 0
         if ($c -ceq "`n" -or $c -ceq ';' -or $c -ceq '|') { $ends = 1 }
-        elseif ($c -ceq '&' -and -not $newRules) {
+        elseif ($c -ceq '&' -and $newRules -eq 0) {
             if ($next -ceq '&') { $ends = 2 }
         }
         elseif ($c -ceq '&') {
             $previous = [char]0
-            if ($i -gt 0) { $previous = $text[$i - 1] }
+            if ($i -gt 0 -and $i -ne $afterComment) { $previous = $text[$i - 1] }
             if ($previous -ceq '>' -or $previous -ceq '<') {
                 $k = $i - 2
                 while ($k -ge 0 -and $text[$k] -ceq $escape) { $k -= 1 }
                 if ((($i - 2 - $k) % 2) -eq 1) { $previous = [char]0 }
             }
-            if ($next -cne '>' -and $previous -cne '>' -and $previous -cne '<') { $ends = 1 }
+            if (($next -cne '>' -or $splitMode) -and $previous -cne '>' -and $previous -cne '<') { $ends = 1 }
         }
         elseif ($c -ceq "`r" -and $decodeMode) { $ends = 1 }
 
         if ($ends -gt 0) {
             if ($inToken) {
-                [void]$tokens.Add($current.ToString()); [void]$opaqueFlags.Add($opaqueToken)
+                [void]$tokens.Add($current.ToString()); [void]$opaqueFlags.Add($opaqueToken); [void]$preTexts.Add($leadText); $leadText = ''
                 [void]$current.Clear(); $inToken = $false; $opaqueToken = $false
             }
+            $clobber = $afterClobber
+            $afterClobber = $false
+            $redirOnly = $false
             if ($tokens.Count -gt 0) {
                 $verdict = 'allow'
-                if ($opaqueFlags[0]) {
-                    if ($leadText -cnotmatch $assignmentPattern) { $verdict = 'ansi' }
-                }
-                else {
-                    $leadToken = $tokens[0]
-                    $lead = $leadToken.Substring($leadToken.LastIndexOfAny($pathSeparators) + 1).ToLowerInvariant()
-                    if ($lead.EndsWith('.exe', [System.StringComparison]::Ordinal)) { $lead = $lead.Substring(0, $lead.Length - 4) }
-                    if ($leadWords.Contains($lead)) {
-                        $statement = $tokens.ToArray()
-                        $statementOpaque = $opaqueFlags.ToArray()
-                        $verdict = Get-StatementVerdict $statement $statementOpaque
-                        if ($verdict -ceq 'allow') { $verdict = Get-NestedVerdict $statement $statementOpaque $level $newRules }
+                # The index of the token where the check starts.
+                $first = 0
+                # 0: the whole statement. 1: the words after the redirection words. 2: a later start.
+                $stage = 0
+                $open = $false
+                while ($true) {
+                    if ($opaqueFlags[$first]) {
+                        if ($preTexts[$first] -cnotmatch $assignmentPattern) { $verdict = 'ansi' }
                     }
+                    else {
+                        $leadToken = $tokens[$first]
+                        $lead = $leadToken.Substring($leadToken.LastIndexOfAny($pathSeparators) + 1).ToLowerInvariant()
+                        if ($lead.EndsWith('.exe', [System.StringComparison]::Ordinal)) { $lead = $lead.Substring(0, $lead.Length - 4) }
+                        if ($leadWords.Contains($lead)) {
+                            $statement = $tokens.GetRange($first, $tokens.Count - $first).ToArray()
+                            $statementOpaque = $opaqueFlags.GetRange($first, $tokens.Count - $first).ToArray()
+                            $verdict = Get-StatementVerdict $statement $statementOpaque
+                            if ($verdict -ceq 'allow') { $verdict = Get-NestedVerdict $statement $statementOpaque $level $newRules }
+                        }
+                    }
+                    if ($verdict -cne 'allow' -or $newRules -eq 0 -or $powerShellMode) { break }
+                    if ($stage -eq 0 -and -not $carry) {
+                        $skipOperand = $clobber
+                        while ($true) {
+                            if (-not $skipOperand) {
+                                if ($first -ge $tokens.Count -or $opaqueFlags[$first] -or $tokens[$first] -cnotmatch $redirectionPattern) { break }
+                                if ($Matches[1].Length -eq 0) { $first += 1 }
+                            }
+                            $skipOperand = $false
+                            while ($first -lt $tokens.Count) {
+                                $word = $tokens[$first]
+                                if ($word -cmatch $openOperandPattern) { $open = $true }
+                                $first += 1
+                                if ($word -cnotmatch $endsInOperatorPattern) { break }
+                            }
+                        }
+                        if ($first -eq 0) { break }
+                        if ($first -lt $tokens.Count) { $stage = 1; continue }
+                        $redirOnly = $true
+                    }
+                    if ($stage -lt 2) {
+                        if (-not $carry) {
+                            if (-not $open) { break }
+                            $starts = 0
+                            $carry = $true
+                        }
+                        $stage = 2
+                    }
+                    $first += 1
+                    while ($first -lt $tokens.Count -and -not $opaqueFlags[$first]) {
+                        $word = $tokens[$first]
+                        $name = $word.Substring($word.LastIndexOfAny($pathSeparators) + 1).ToLowerInvariant()
+                        if ($name.EndsWith('.exe', [System.StringComparison]::Ordinal)) { $name = $name.Substring(0, $name.Length - 4) }
+                        if ($leadWords.Contains($name)) { break }
+                        $first += 1
+                    }
+                    if ($first -ge $tokens.Count) { break }
+                    $starts += 1
+                    if ($starts -gt $maxLaterStarts) { $verdict = 'git'; break }
                 }
                 if ($verdict -cne 'allow') { return $verdict }
                 [void]$tokens.Clear()
                 [void]$opaqueFlags.Clear()
+                [void]$preTexts.Clear()
             }
+            $afterClobber = $c -ceq '|' -and $redirOnly -and $i -gt 0 -and $i -lt $length -and $text[$i - 1] -ceq '>'
             $i += $ends
         }
         elseif ($c -ceq ' ' -or $c -ceq "`t" -or $c -ceq "`r") {
             if ($inToken) {
-                [void]$tokens.Add($current.ToString()); [void]$opaqueFlags.Add($opaqueToken)
+                [void]$tokens.Add($current.ToString()); [void]$opaqueFlags.Add($opaqueToken); [void]$preTexts.Add($leadText); $leadText = ''
                 [void]$current.Clear(); $inToken = $false; $opaqueToken = $false
             }
             $i += 1
@@ -392,7 +509,7 @@ function Get-SecondPassVerdict([string]$text, [bool]$powerShellMode, [int]$level
             if ($next -ceq '$') { [void]$current.Append('$$'); $i += 2 }
             elseif ($next -cne "'") { [void]$current.Append($c); $i += 1 }
             else {
-                if (-not $opaqueToken -and $tokens.Count -eq 0) { $leadText = $current.ToString() }
+                if (-not $opaqueToken) { $leadText = $current.ToString() }
                 $opaqueToken = $true
                 $i += 2
                 while ($i -lt $length) {
@@ -433,6 +550,23 @@ function Get-SecondPassVerdict([string]$text, [bool]$powerShellMode, [int]$level
                 [void]$current.Append([char]39)
                 $i += 1
             }
+        }
+        elseif ($commentMode -and $c -ceq '<') {
+            $end = -1
+            if ($next -ceq '#' -and $commentSkip -gt 0) { $commentSkip -= 1 }
+            elseif ($next -ceq '#' -and -not $noCommentEnd -and ($i + 2) -le $length) {
+                $end = $text.IndexOf('#>', $i + 2, [System.StringComparison]::Ordinal)
+                if ($end -lt 0) { $noCommentEnd = $true }
+            }
+            if ($end -ge 0) {
+                if ($inToken) {
+                    [void]$tokens.Add($current.ToString()); [void]$opaqueFlags.Add($opaqueToken); [void]$preTexts.Add($leadText); $leadText = ''
+                    [void]$current.Clear(); $inToken = $false; $opaqueToken = $false
+                }
+                $i = $end + 2
+                $afterComment = $i
+            }
+            else { [void]$current.Append($c); $inToken = $true; $i += 1 }
         }
         else {
             $inToken = $true
@@ -493,9 +627,10 @@ try {
             $powerShellMode = ($null -ne $toolName) -and ($toolName.Value -ceq 'PowerShell')
             $verdict = Get-FirstPassVerdict $command
             # The second pass reads the command two times: with the base rules, and, when that
-            # reading finds no write, with the changes of $newRules.
-            if ($verdict -ceq 'allow') { $verdict = Get-SecondPassVerdict $command $powerShellMode 0 $false }
-            if ($verdict -ceq 'allow') { $verdict = Get-SecondPassVerdict $command $powerShellMode 0 $true }
+            # reading finds no write, with the changes of the second reading. The second call
+            # also makes the third reading where the text needs one.
+            if ($verdict -ceq 'allow') { $verdict = Get-SecondPassVerdict $command $powerShellMode 0 0 }
+            if ($verdict -ceq 'allow') { $verdict = Get-SecondPassVerdict $command $powerShellMode 0 1 }
         }
     }
 } catch {
