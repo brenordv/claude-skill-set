@@ -407,7 +407,6 @@ a requeue risks.
   https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/ide0072
 - Erlang/OTP, `gen_statem` behaviour (state time-outs): https://www.erlang.org/doc/system/statem.html
 - Biffle, "The Typestate Pattern in Rust": https://cliffle.com/blog/rust-typestate/
-- Mermaid, state diagrams: https://mermaid.js.org/syntax/stateDiagram.html
 - hashicorp/raft `state.go`: https://github.com/hashicorp/raft/blob/main/state.go
 - Node.js writable stream state bits:
   https://github.com/nodejs/node/blob/main/lib/internal/streams/writable.js

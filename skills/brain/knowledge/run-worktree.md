@@ -222,8 +222,9 @@ someone else's, a permanent grant does not apply. Ask the commit question for th
 
 ### End of a run
 
-The main conversation never merges the run branch, never pushes it, and never removes the run
-worktree or the branch. Before the handoff, it makes the end-of-run check
+The main conversation never merges the run branch, never pushes it, and never removes the branch,
+and removes the run worktree only when the user asks in their own message (below). Before the
+handoff, it makes the end-of-run check
 ("The end-of-run check"). Then it takes `git_status` of the checkout again. It tells the user each
 changed path that the `Not taken` line does not name. Such a path can be work of the user. The
 compare reads names only. It does not show a second change to a path that the line names.
@@ -322,9 +323,10 @@ Rules for the file:
 - Never add a permission rule that lets a write to this folder run with no prompt.
 - The user takes the grant back when they delete the file or say so.
 
-When the user takes the grant back by word, do these things. Remove the file with the write steps
-below. Write a `commit:` event. Name each unit that works under `Commit: yes`, and ask the user:
-stop it, or let it end.
+When the user takes the grant back by word, do these things. Write a `commit:` event first. Show
+the user the place of the file, and ask for a yes. Then delete the file. If the file stays, tell
+the user that later sessions still read it as a grant. Name each unit that works under
+`Commit: yes`, and ask the user: stop it, or let it end.
 
 Write the file with the steps of `project-expectations.md`, "Recording an answer":
 
@@ -358,7 +360,7 @@ When the report of an editing unit arrives, make these checks in place of checks
   The paths that differ from the `before:` line, in name or in counts, are the paths under
   `Artifacts`.
 
-Three cases pass with one more rule:
+Three cases have one more rule:
 
 - A path that the `before:` line shows as `new` passes on the report. Write
   `not shown by the stamp` for that path on the line of the unit. Name the path in the brief of

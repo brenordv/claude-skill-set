@@ -52,6 +52,10 @@ These guidelines apply to code review processes regardless of language or projec
 - Does it follow project conventions?
 - Are dependencies justified and minimal? Is each one the diff adds or upgrades at the latest
   compatible stable version, or is the reason stated?
+- When the diff adds a dependency, examine two points. Where the package manager passes a
+  dependency through a project reference (NuGet, for example), does a referenced project already
+  supply it? Does its version agree with the version that the other projects of the repository
+  use? Report a problem with either point as a finding.
 - Is there unnecessary complexity?
 - Does the diff re-implement logic that already exists elsewhere in the repo? See
   `coding-general.md` ⛔ Hard Rules and `review-heuristics.md` §Maintainability.

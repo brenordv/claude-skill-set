@@ -15,9 +15,9 @@ cannot start a subagent.
 - **Unit**: one goal that one subagent does. A unit has one id.
 - **Editing unit**: a unit that changes a file of the repository. Each other unit is a read-only
   unit.
-- **Run**: the units for one request of the user, in one repository and one session. A run ends
-  at its handoff. A follow-up that the user accepts before the handoff joins the run. After the
-  handoff, a follow-up or a new request starts a new run.
+- **Run**: the units for one request of the user, in one repository. A run can continue in a
+  later session ("Resume"). A run ends at its handoff. A follow-up that the user accepts before
+  the handoff joins the run. After the handoff, a follow-up or a new request starts a new run.
 - **Light run, tracked run**: a run is light while it has no checkpoint. A run with a checkpoint
   is tracked.
 
@@ -460,9 +460,10 @@ resumed: <date>
 ended: <complete | by the user>
 ```
 
-Write a `stage` line at the start of each cycle of Stage 1 and of Stage 2. The count of those
-lines is the count for the cap. A cycle that an expectation answer causes writes no `stage` line.
-An automatic re-dispatch writes no `stage` line.
+Write a `stage` line at the start of each cycle of Stage 1 and of Stage 2. For Stage 2, the count
+of those lines is the count for the cap. For Stage 1, the first line is the first pass of the
+panel, and the count for the cap is the count of the lines after it. A cycle that an expectation
+answer causes writes no `stage` line. An automatic re-dispatch writes no `stage` line.
 
 `run-worktree.md` gives the start lines of a run worktree, the `commit:` event, and the
 `end check:` event.

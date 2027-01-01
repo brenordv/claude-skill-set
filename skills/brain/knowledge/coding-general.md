@@ -35,7 +35,7 @@ silenced to get a green run is not.
    and put that story in the handoff summary or commit message. This bites hardest when fixing
    code: the urge to annotate the fix at the fix site is exactly the pattern banned here.
 4. **New code respects the file-size tiers; never mass-refactor to hit them.** The per-language tier
-   table in §3 (File organization) sets a warn threshold and a hard cap per language (Python warn 800,
+   table in §3 (File size) sets a warn threshold and a hard cap per language (Python warn 800,
    C#/Rust warn 700; cap 1,500 for all three, comparisons inclusive). A file you create, or a
    pre-existing file your change grows across the cap, must not sail past it: split the new code into a
    new cohesive module on a real boundary. New code that pushes a file past "worth reviewing" is the
