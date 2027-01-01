@@ -379,7 +379,7 @@ and two tool-backed gates:
   code and fails when the scoped mutation score drops below 100, meaning the code could be broken
   without any test noticing.
 
-The threshold is a detection signal, and this file's standing rule holds: do not add tests purely
+The threshold is a detection signal: do not add tests only
 to move the number. A failing gate means "look at what is untested and decide", never "pad until
 green". The decision is between writing the missing test and reporting the gap to the user;
 lowering `--cov-threshold` or adding an `--exclude` to pass is a weakening move that needs a
@@ -490,7 +490,7 @@ paths separate.
   user's to run, so ask them first.
 - Child-process output streams to stderr raw and unsanitized, by design; only the script's own
   report on stdout strips control sequences from echoed source lines.
-- On failure the temp directory (test results, Stryker output) is retained and its path printed.
+- When the gate exits 2, 3, or 70, the temp directory (test results, Stryker output) is retained and its path printed.
   Delete it freely once inspected; CI runners should clean these up between runs.
 
 ### Trust boundary

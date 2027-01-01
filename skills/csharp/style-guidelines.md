@@ -70,7 +70,7 @@ These rules reflect the `.editorconfig` and formatting conventions for C# projec
 | Enums (singular) | PascalCase | `UserStatus` |
 | [Flags] enums (plural) | PascalCase | `Permissions` |
 | Private instance fields | `_camelCase` | `_userRepository` |
-| Private static fields | `s_camelCase` | `s_instance` |
+| Private static fields | `_camelCase` | `_instance` |
 | Private static readonly | PascalCase | `DefaultTimeout` |
 | Type parameters | Prefix with `T` | `TModel`, `TRequest` |
 | Async methods | Suffix with `Async` | `GetUserAsync` |
