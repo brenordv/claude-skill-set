@@ -50,5 +50,5 @@ technology. For Azure Cosmos DB specifics, use the `azure-cosmos` skill.
 - Cypher query language: `MATCH (u:User)-[:FOLLOWS]->(f:User) RETURN f`
 - Index node properties used in `MATCH` or `WHERE` clauses
 - Use relationship types to encode meaning: `:PURCHASED`, `:REVIEWED`, `:FOLLOWS`
-- APOC library for advanced algorithms (shortest path, page rank, community detection)
+- APOC library for path procedures (Dijkstra, A*, all simple paths). PageRank and community detection are in the Graph Data Science library
 - Avoid unbounded variable-length path queries without limits: `[:KNOWS*1..5]` not `[:KNOWS*]`

@@ -56,14 +56,14 @@ Pick one deliberately per project; vary across projects.
   content on the other. Collapses to a full-width vertical stack, type block first.
 
 Universal mobile override: below 768px everything falls back to full width with modest
-padding, and full-height sections use `min-h-[100dvh]`, never `h-screen`, to avoid the iOS
+padding, and full-height sections use `min-height: 100dvh`, never `height: 100vh`, to avoid the iOS
 Safari viewport jump.
 
 ## Component patterns
 
 - **Double-bezel nesting**: premium cards sit in a thin outer shell (a subtle background,
   hairline ring, small padding, large radius) with an inner core whose radius is calculated
-  concentrically (`rounded-[calc(2rem-0.375rem)]` style), like a glass plate in a machined
+  concentrically (`border-radius: calc(2rem - 0.375rem)` style), like a glass plate in a machined
   tray. This one move separates "template with nice fonts" from crafted hardware feel.
 - **Island buttons**: primary CTAs are full pills with generous padding; a trailing arrow
   never sits naked next to the label, it gets its own small circular wrapper flush with the
@@ -71,7 +71,7 @@ Safari viewport jump.
 - **Eyebrow tags**: major headings are preceded by a microscopic pill badge (10px uppercase,
   wide tracking).
 - **Hairlines over borders**: 1px solid gray borders read as bootstrap; use low-opacity
-  hairlines (`black/5`, `white/10`) and background steps.
+  hairlines (black at 5% opacity, white at 10%) and background steps.
 
 ## Copy on the page
 
@@ -107,7 +107,8 @@ Instant fails, no exceptions:
 - Fonts: Arial/system-default headings on a premium brief; the same pairing on every project.
 - Purple/indigo accents (`#6366F1` family) and purple-blue mesh/aurora gradients as defaults.
   The one exception: purple genuinely is the client's brand color; then use it confidently.
-- The centered-headline-over-gradient hero; edge-to-edge sticky navbars glued to the top.
+- The centered-headline-over-gradient hero; edge-to-edge sticky navbars glued to the top
+  (exception: the frosted nav strip of `apple-style.md`).
 - Uniform border radius everywhere; identical same-size card grids; "three of everything"
   (3 features, 3 testimonials, 3 tiers); perfect center alignment on every block.
 - Zero-chroma neutral grays; timid 400/600 weight contrast.
@@ -125,10 +126,10 @@ unexpected element per page (an oversized number, a giant pulled quote, an asymm
 - `backdrop-filter` only on chrome and overlay layers (fixed/sticky bars, modals, popovers,
   menus); never on scrolling containers or large content areas; never animate blur radius
   outside a brief enter/exit materialize.
-- Noise/grain overlays only as fixed, `pointer-events-none` pseudo-elements at very low
+- Noise/grain overlays only as fixed, `pointer-events: none` pseudo-elements at very low
   opacity, never attached to scrolling containers.
 - Z-index discipline: reserve layers for systemic chrome (nav, modal, overlay, tooltip); no
-  arbitrary `z-[9999]`.
+  arbitrary `z-index: 9999`.
 - Images: AVIF/WebP with fallbacks, responsive `srcset`, explicit width/height (prevents
   CLS), `loading="lazy"` below the fold only. The LCP image loads eager with
   `fetchpriority="high"`, never lazy.

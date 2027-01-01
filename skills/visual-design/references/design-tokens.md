@@ -120,7 +120,7 @@ Sourcing rules:
 
 ```css
 :root {
-  /* 8px grid */
+  /* 8px grid, with 4px and 12px half steps */
   --space-1: 0.25rem; --space-2: 0.5rem;  --space-3: 0.75rem; --space-4: 1rem;
   --space-6: 1.5rem;  --space-8: 2rem;    --space-12: 3rem;   --space-16: 4rem;
   --space-24: 6rem;   --space-32: 8rem;   --space-40: 10rem;
@@ -135,7 +135,7 @@ Sourcing rules:
 }
 ```
 
-Every dimension sits on the 8px grid. Section padding: 80-120px desktop / 60-80px mobile for
+Dimensions sit on the 8px grid. The 4px and 12px steps are for small gaps. Section padding: 80-120px desktop / 60-80px mobile for
 standard content, 120-200px for heroes. Content-to-whitespace ratio around 40:60 for a
 premium feel. Headings take 1.5-2x more space above than below.
 

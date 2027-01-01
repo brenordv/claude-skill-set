@@ -1,15 +1,3 @@
----
-name: security-scanning-security-sast
-description: "Static Application Security Testing (SAST) for code vulnerability"
-  analysis across multiple languages and frameworks
-metadata:
-  globs: "**/*.py, **/*.js, **/*.ts, **/*.java, **/*.rb, **/*.go, **/*.rs, **/*.php"
-  keywords: sast, static analysis, code security, vulnerability scanning, bandit,
-    semgrep, eslint, sonarqube, codeql, security patterns, code review, ast
-    analysis
-risk: unknown
-source: community
----
 # SAST security plugin
 
 Static Application Security Testing (SAST) for comprehensive code vulnerability detection across multiple languages, frameworks, and security patterns.
@@ -22,11 +10,11 @@ Static Application Security Testing (SAST) for comprehensive code vulnerability 
 - **Framework analysis**: Django, Flask, React, Express, Spring Boot, Rails, Laravel
 - **Custom rule authoring**: Semgrep pattern development for organization-specific security policies
 
-## Use this skill when
+## Use this file when
 
 Use for code review security analysis, injection vulnerabilities, hardcoded secrets, framework-specific patterns, custom security policy enforcement, pre-deployment validation, legacy code assessment, and compliance (OWASP, PCI-DSS, SOC2).
 
-## Do not use this skill when
+## Do not use this file when
 
 - You only need runtime testing or penetration testing
 - You cannot access the source code or build outputs
@@ -65,14 +53,14 @@ skips: [B101]
 ### JavaScript/TypeScript: ESLint Security
 
 ```bash
-npm install --save-dev eslint @eslint/plugin-security eslint-plugin-no-secrets
+npm install --save-dev eslint eslint-plugin-security eslint-plugin-no-secrets
 eslint . --ext .js,.jsx,.ts,.tsx --format json > eslint-security.json
 ```
 
 **Configuration**: `.eslintrc-security.json`
 ```json
 {
-  "plugins": ["@eslint/plugin-security", "eslint-plugin-no-secrets"],
+  "plugins": ["eslint-plugin-security", "eslint-plugin-no-secrets"],
   "extends": ["plugin:security/recommended"],
   "rules": {
     "security/detect-object-injection": "error",
@@ -365,13 +353,6 @@ class MultiLanguageSASTScanner:
         if self.run_semgrep_scan():
             scan_results['tools_executed'].append('semgrep')
 
-        if 'python' in languages:
-            self.run_bandit_scan()
-            scan_results['tools_executed'].append('bandit')
-        if 'javascript' in languages or 'typescript' in languages:
-            self.run_eslint_security_scan()
-            scan_results['tools_executed'].append('eslint-security')
-
         scan_results['findings'] = [vars(f) for f in self.findings]
         scan_results['failed_scans'] = self.failed_scans
         scan_results['complete'] = not self.failed_scans
@@ -438,9 +419,9 @@ class MultiLanguageSASTScanner:
 
 A Semgrep ruleset that exits non-zero, prints nothing, or raises is recorded in `failed_scans` with
 its reason, and the results carry `complete: False` with no risk score, so a Semgrep run that
-failed never reads as a clean one. The bandit and ESLint helpers need the same contract (return
-whether they ran, record failures in `failed_scans`) before their results can count toward
-`complete`. The caller (a CLI or CI step) exits non-zero when `complete` is false. Semgrep
+failed never reads as a clean one. This sample runs Semgrep only. A helper for a different scanner
+needs the same contract (return whether it ran, record failures in `failed_scans`) before its
+results can count toward `complete`. The caller (a CLI or CI step) exits non-zero when `complete` is false. Semgrep
 exits 0 when it finds issues unless `--error` is passed, so a non-zero exit always means the run
 failed ([Semgrep exit codes](https://docs.semgrep.dev/cli-reference)).
 
@@ -466,7 +447,7 @@ jobs:
       - name: Install tools
         run: |
           pip install bandit semgrep
-          npm install -g eslint @eslint/plugin-security
+          npm install -g eslint eslint-plugin-security
 
       - name: Run scans
         run: |

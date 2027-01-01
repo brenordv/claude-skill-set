@@ -34,13 +34,13 @@ serialized-private fields through a public test hook, never through public field
 public IEnumerator PlayerHealth_TakeDamage_TriggersDeathAtZero()
 {
     // Arrange
-    const int lethalDamage = 10;
+    const int LethalDamage = 10;
     var go = new GameObject();
     var health = go.AddComponent<PlayerHealth>();
-    health.Initialize(maxHealth: 100, currentHealth: lethalDamage);
+    health.Initialize(maxHealth: 100, currentHealth: LethalDamage);
 
     // Act
-    health.TakeDamage(lethalDamage);
+    health.TakeDamage(LethalDamage);
     yield return null;
 
     // Assert
@@ -120,7 +120,7 @@ a public test hook, never through a public field:
 public IEnumerator PickupItem_OnTriggerEnter_AddsToInventory()
 {
     // Arrange
-    const string itemId = "health_potion";
+    const string ItemId = "health_potion";
     var player = new GameObject();
     player.AddComponent<BoxCollider>().isTrigger = false;
     var inventory = player.AddComponent<Inventory>();
@@ -129,7 +129,7 @@ public IEnumerator PickupItem_OnTriggerEnter_AddsToInventory()
     var pickup = new GameObject();
     pickup.AddComponent<BoxCollider>().isTrigger = true;
     var item = pickup.AddComponent<PickupItem>();
-    item.Initialize(itemId);
+    item.Initialize(ItemId);
 
     // Act
     pickup.transform.position = player.transform.position;
@@ -137,7 +137,7 @@ public IEnumerator PickupItem_OnTriggerEnter_AddsToInventory()
     yield return new WaitForFixedUpdate();
 
     // Assert
-    Assert.IsTrue(inventory.HasItem(itemId));
+    Assert.IsTrue(inventory.HasItem(ItemId));
 
     Object.Destroy(player);
     Object.Destroy(pickup);

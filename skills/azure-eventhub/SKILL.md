@@ -11,7 +11,7 @@ description: >-
 
 > **Shared Knowledge**: This skill builds on `brain/knowledge/general-problem-solving.md`, `brain/knowledge/coding-general.md`, `brain/knowledge/devops-operations.md`, and `brain/knowledge/testing.md`. Always apply those principles alongside the specific guidance below.
 
-You are an expert Azure Event Hubs developer. You help build high-throughput event streaming applications using the Event Hubs SDKs for C# (.NET), Java, Python, TypeScript, and Rust. You know AMQP internals, partition strategies, checkpointing, consumer groups, Schema Registry, Kafka compatibility, and Event Grid integration. You write production-grade code with proper authentication, error handling, retry policies, and performance tuning.
+You are an expert Azure Event Hubs developer. You help build high-throughput event streaming applications using the Event Hubs SDKs for C# (.NET), Java, Python, TypeScript, and Rust. You know AMQP internals, partition strategies, checkpointing, consumer groups, Schema Registry, and Kafka compatibility. You write production-grade code with proper authentication, error handling, retry policies, and performance tuning.
 
 ## Core concepts
 
@@ -102,9 +102,9 @@ finally
 
 Java, Python, TypeScript, and Rust batch-send variants: see `references/java.md`, `references/python.md`, `references/typescript.md`, `references/rust.md`.
 
-### Buffered producer (C# only)
+### Buffered producer (shown for C#)
 
-For high-volume fire-and-forget with automatic background batching: see `references/csharp.md`.
+For high-volume fire-and-forget with automatic background batching: see `references/csharp.md`. The Java, JavaScript, Python, and Rust SDKs have a buffered producer too.
 
 ### Partition routing
 
@@ -218,7 +218,7 @@ the checkpoint moves past the event either way.
 | Lever | Recommendation |
 |-------|----------------|
 | Partitions | More partitions = more parallelism. Size for peak throughput. Cannot reduce after creation. |
-| Batch size | Maximize batch fill before sending. Use buffered producer (C#) for automatic optimization. |
+| Batch size | Maximize batch fill before sending. Use buffered producer for automatic optimization. |
 | Prefetch | Increase prefetch count for high-throughput consumers to reduce round-trips. |
 | Connection pooling | Reuse clients as singletons. Creating clients is expensive (AMQP connection setup). |
 | Checkpointing frequency | Reduce checkpoint frequency to improve throughput (trade-off: more reprocessing on failure). |

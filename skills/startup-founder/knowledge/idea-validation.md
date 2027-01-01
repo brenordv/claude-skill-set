@@ -58,7 +58,7 @@ The guide is a heuristic to force a ranking, not a formula.
 
 Recommend 3 experiments to run before writing code. Each one names a single assumption to test,
 the exact steps (never "talk to users" without a script and a target count), a numeric success
-criterion, and its time and cost. Every experiment fits in under 2 weeks and under $200. When an
+criterion, and its time and cost. Every experiment fits in under 2 weeks and under $500. When an
 experiment involves interviews, build the script per `user-interviews.md`.
 
 ## 5. The verdict

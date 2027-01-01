@@ -124,7 +124,7 @@ Query gotchas (all backed by the query-language docs):
 - Compute min/max/avg/count in one scoped aggregate query, not by iterating documents
 - "Latest item" needs an explicit `ORDER BY c.ts DESC` plus `TOP 1`; nothing is implicitly ordered
 - An `IN` list spanning partition keys costs more than targeted reads; prefer point reads,
-  Java `readMany`, or bounded parallel point reads (see the language references)
+  Java `readMany`, Python `read_items`, or bounded parallel point reads (see the language references)
 
 Per-language query examples (parameterized, cross-partition, pagination): see `references/python.md`, `references/java.md`, `references/typescript.md`.
 
@@ -370,9 +370,8 @@ Use continuous backup for production workloads requiring granular recovery.
 
 | Policy | Behavior |
 |--------|----------|
-| Last Writer Wins (LWW) | Highest `_ts` (or custom path) wins. Default. |
-| Custom | Merge procedure (stored procedure) resolves conflicts |
-| Async | Conflicts written to conflict feed for manual resolution |
+| Last Write Wins (LWW) | Highest `_ts` (or custom path) wins. Default. |
+| Custom | A merge stored procedure resolves conflicts. With no procedure, or when it fails, conflicts go to the conflicts feed |
 
 ## Service limits
 
@@ -410,7 +409,7 @@ Hard limits that shape data models, from the
 2. **Optimize indexing** -- exclude unused paths to reduce write RU cost
 3. **Use TTL** to auto-expire stale data
 4. **Use projections** (`SELECT c.id, c.name`) instead of `SELECT *`
-5. **Use reserved capacity** for predictable production workloads (up to 65% savings)
+5. **Use reserved capacity** for predictable production workloads (up to 63% savings)
 
 ## Security checklist
 

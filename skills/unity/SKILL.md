@@ -305,10 +305,10 @@ Pool reusable objects per the pooling rule in `coding-gamedev.md` §4. Unity imp
 | ----------------- | ------------------------ | ----------------------- | -------------------- |
 | **Target**        | Mobile, mid-range PC     | High-end PC, console    | Legacy projects only |
 | **Performance**   | Optimized for scale      | Feature-rich, heavier   | Unpredictable        |
-| **Shader Graph**  | Yes                      | Yes                     | No (ShaderLab only)  |
+| **Shader Graph**  | Yes                      | Yes                     | Partial (some targets only) |
 | **VR/AR**         | Primary choice           | Supported               | Legacy               |
 | **2D Renderer**   | Yes (2D Renderer)        | No                      | Sprite Renderer      |
-| **Ray Tracing**   | Limited (6.x+)           | Full                    | No                   |
+| **Ray Tracing**   | No                       | Full                    | No                   |
 
 **Rule of thumb:** Start with URP. Switch to HDRP only if you need its specific features (volumetric fog, ray tracing, subsurface scattering). Never start a new project on Built-in.
 

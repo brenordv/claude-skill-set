@@ -433,11 +433,12 @@ Open: Unreal Insights → load .utrace file
 
 ### Actor tick best practices
 
-Disable processing when idle (`coding-gamedev.md` §4). In UE, default tick off in the constructor and toggle it at runtime with `SetActorTickEnabled`; use timers for periodic work.
+Disable processing when idle (`coding-gamedev.md` §4). In UE, register the tick and start it disabled in the constructor and toggle it at runtime with `SetActorTickEnabled`; use timers for periodic work.
 
 ```cpp
-// Default tick OFF; enable on demand via SetActorTickEnabled(true/false)
-PrimaryActorTick.bCanEverTick = false;
+// Tick is registered and starts OFF; SetActorTickEnabled(true/false) toggles it
+PrimaryActorTick.bCanEverTick = true;
+PrimaryActorTick.bStartWithTickEnabled = false;
 
 // For periodic work, use timers instead of tick
 GetWorldTimerManager().SetTimer(

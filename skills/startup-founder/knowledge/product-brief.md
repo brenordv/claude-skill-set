@@ -19,7 +19,7 @@ competitor tracking". For full persona work, use `personas.md`.
 "[Product] helps [audience] [achieve outcome] by [mechanism], unlike [alternative] which
 [limitation]."
 
-**4. Core MVP features.** Exactly 5-7 features. For each: name, one-line description, and why
+**4. Core MVP features.** 3-6 features, no more. For each: name, one-line description, and why
 launch fails without it ("nice to have" disqualifies it from this list). Deep triage belongs to
 `mvp-scope.md`.
 

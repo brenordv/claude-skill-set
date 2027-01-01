@@ -26,7 +26,7 @@ like. If the founder cannot articulate assumptions, derive them from the idea an
 
 ## 3. The script
 
-Write exact words to say, not paraphrases. Target a 25-minute conversation.
+Write exact words to say, not paraphrases. Target a 27-minute conversation.
 
 **Opening (2 min).** Set expectations, ask for honest and negative feedback explicitly, and get
 recording permission with a one-line consent ask.

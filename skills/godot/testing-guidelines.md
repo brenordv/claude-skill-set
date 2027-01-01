@@ -51,7 +51,7 @@ func test_health_depleted_emits_died_signal() -> void:
 
 ```gdscript
 func test_state_transitions_from_idle_to_running() -> void:
-    var state_machine: PlayerStateMachine = PlayerStateMachine.new()
+    var state_machine: StateMachine = StateMachine.new()
     state_machine.current_state = state_machine.idle_state
     
     state_machine.handle_input(mock_move_input())
@@ -59,7 +59,7 @@ func test_state_transitions_from_idle_to_running() -> void:
     assert_eq(state_machine.current_state, state_machine.running_state)
 
 func test_state_transitions_from_running_to_jumping() -> void:
-    var state_machine: PlayerStateMachine = PlayerStateMachine.new()
+    var state_machine: StateMachine = StateMachine.new()
     state_machine.current_state = state_machine.running_state
     
     state_machine.handle_input(mock_jump_input())
@@ -71,12 +71,12 @@ func test_state_transitions_from_running_to_jumping() -> void:
 
 ```gdscript
 func test_weapon_resource_loads_correct_stats() -> void:
-    var weapon: WeaponResource = load("res://resources/weapons/iron_sword.tres") as WeaponResource
+    var weapon: WeaponData = load("res://resources/weapons/iron_sword.tres") as WeaponData
     
     assert_not_null(weapon)
     assert_eq(weapon.damage, 10)
     assert_eq(weapon.attack_speed, 1.2)
-    assert_eq(weapon.weapon_type, WeaponResource.Type.MELEE)
+    assert_eq(weapon.weapon_type, WeaponData.Type.MELEE)
 ```
 
 ## CI automation

@@ -146,7 +146,7 @@ class ItemService:
         if container is None:
             raise ServiceUnavailableError("Cosmos container is not available")
         try:
-            doc = container.read_item(item=item_id, partition_key=partition_key)
+            doc = await container.read_item(item=item_id, partition_key=partition_key)
             return self._doc_to_model(doc)
         except CosmosHttpResponseError as e:
             if e.status_code == 404:

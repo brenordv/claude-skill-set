@@ -355,7 +355,7 @@ See `references/ecosystem.md` for ORM integration (SQLAlchemy, Prisma, general O
 - **FK indexes**: Not auto-created. Add them manually.
 - **Sequences have gaps**: Normal behavior. Do not try to make IDs consecutive.
 - **Sequences are not streaming cursors**: values are allocated before commit and commit order differs from allocation order, so a reader paging on `id > last_seen` under concurrent writers can permanently skip a row whose lower id commits late. Use a committed watermark (e.g. a timestamp column with lag tolerance) or logical decoding for at-least-once readers.
-- **Day buckets follow the session timezone**: a raw `date_trunc('day', ts)` or `ts::date` on `timestamptz` buckets in the database's timezone (usually UTC), filing near-midnight events on the wrong calendar day for the user and corrupting every daily total, streak, and "today" query. Bucket with `ts AT TIME ZONE <user_tz>` at the source.
+- **Day buckets follow the session timezone**: a raw `date_trunc('day', ts)` or `ts::date` on `timestamptz` buckets in the session `TimeZone` setting (often UTC), filing near-midnight events on the wrong calendar day for the user and corrupting every daily total and "today" query. Bucket with `ts AT TIME ZONE <user_tz>` at the source.
 - **Heap storage**: No clustered PK by default. `CLUSTER` is a one-off reorganization.
 - **MVCC dead tuples**: Updates/deletes leave dead tuples. VACUUM handles cleanup. Design to avoid hot wide-row churn.
 
