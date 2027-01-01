@@ -1,5 +1,46 @@
 # Changelog
 
+## v45
+- `block-vcs-writes` now reads each command two times, and it denies a write that either pass
+  finds. The first pass is the old pass. The second pass honors quotes, escape characters, and
+  line continuations.
+- The second pass finds a write behind a quoted option value. Before,
+  `git -C '<path with spaces>' commit` passed both scripts.
+- The second pass reads the command string of a nested shell again, to a maximum of three
+  levels. The nested shells are `bash`, `sh`, `zsh`, `dash`, and `ksh` with `-c`, and `pwsh` and
+  `powershell` with `-Command`.
+- The escape character is the backtick for the `PowerShell` tool and the backslash for each
+  other tool. In PowerShell mode, a doubled quote inside a string of the same kind is one quote
+  character.
+- Both passes know three more git options that take a value: `--config-env`, `--attr-source`,
+  and `--shallow-file`.
+- `block-vcs-writes` now fails closed. It denies a tool call when the payload is empty, is not
+  valid JSON, or has no `tool_input.command`. It also denies the tool call when it cannot
+  complete a pass. The other six hooks still fail open.
+- Without `perl` or `JSON::PP`, the `.sh` denies each `Bash` and `PowerShell` call.
+- A tool call that the hook cannot read gets a third deny message. The message names the
+  possible causes.
+- The `.ps1` now reads its input as UTF-8 and uses strict mode. Before, it used the code page of
+  the console, and code page 932 broke a valid payload.
+- The four install snippets for `block-vcs-writes` in `hooks/README.md` now have
+  `"onFailure": "block"`. Claude Code then blocks the tool call when the hook reaches its
+  timeout or cannot start.
+- Before you copy the new script on macOS or Linux, run `perl -MJSON::PP -e 1`. If the command
+  fails, the new script denies each `Bash` and `PowerShell` call.
+- Run `claude --version`. Add `"onFailure": "block"` to your settings only on v2.1.295 or later.
+- After the edit, open `/hooks` and make sure that the hook is in the list.
+- `hooks/README.md` has the steps for a hook that denies each call, and the step that turns the
+  hook off.
+- `hooks/README.md` has a new list of the forms that the hook does not find. Three of them are a
+  single `&` between commands, ANSI-C quoting in bash, and `pwsh -CommandWithArgs`. The list is
+  not complete.
+- `tools/hook-cases.tsv` has 36 new rows for the hook. The case count is now 269.
+- `README.md`, `install-reference.md`, and `docs/index.html` no longer say that each hook fails
+  open.
+- A comment in `tools/test-hooks.sh` no longer says that each hook fails open without
+  `JSON::PP`.
+- This version adds no eval case, no lint check, no new hook, and no `CLAUDE.md` change.
+
 ## v44
 - `README.md` is shorter and has a new structure. The intro states the problems that the skill
   set solves. Two sections moved to new files, and the README points to them.

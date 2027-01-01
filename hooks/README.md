@@ -7,7 +7,8 @@ depend on recall. It intercepts the tool call after the model emits it and befor
 denial message lands in context at the one moment it steers the next attempt.
 
 This folder holds seven independent hooks, each shipped as a Windows `.ps1` and a POSIX `.sh` with
-identical behavior, each failing open. Four are `PreToolUse`: three match the shell tools
+identical behavior. Six hooks fail open. `block-vcs-writes` fails closed: it denies a tool call
+that it cannot read. Four are `PreToolUse`: three match the shell tools
 (`Bash|PowerShell`), one matches the native file tools (`Glob|Grep|Read`). The other three are
 `PostToolUse`: two match the write tools (`Write|Edit`), one matches the shell tools:
 - **route-to-text-tools** routes file-probing, in-place-edit, and read-only-git shell commands to the
@@ -495,27 +496,81 @@ whoever asked for them:
   (`../skills/brain/knowledge/github-pr-stacks.md`); installed, this hook denies them either way.
   `view` is the one read the detection protocol needs.
 
-Statements are split on `&&`, `||`, `;`, `|`, and newlines, and a write anywhere in the command is
-denied, so `build && git add -A` is caught. git global flags are tolerated (`git -C path commit`,
-`git -c k=v commit`). Push, checkout, merge, and the other git writes stay allowed: those happen on
-explicit request and still pass the permission prompt.
+The hook reads each command two times. It denies a write that either pass finds.
+
+- The first pass splits the command on `&&`, `||`, `;`, `|`, and newlines. Then it splits each
+  statement on whitespace, so it finds `build && git add -A`.
+- The second pass honors quotes and escape characters. It finds a write behind a quoted option
+  value, such as `git -C '<path with spaces>' commit`.
+- The second pass joins a line that ends in a line continuation with the next line.
+- The second pass reads the command string of a nested shell again, to a maximum of three levels.
+  The nested shells are `bash -c`, `sh -c`, `zsh -c`, `dash -c`, `ksh -c`, `pwsh -Command`, and
+  `powershell -Command`.
+- For `pwsh` and `powershell`, the hook also reads each shorter form of `-Command`, such as `-c`.
+  It reads `/` and `--` as the parameter prefix.
+- For the `PowerShell` tool, the escape character is the backtick. For each other tool, the escape
+  character is the backslash.
+
+git global flags are tolerated (`git -C path commit`, `git -c k=v commit`). Both passes skip the
+value of each of these options: `-C`, `-c`, `--git-dir`, `--work-tree`, `--namespace`,
+`--exec-path`, `--config-env`, `--attr-source`, and `--shallow-file`. Push, checkout, merge, and
+the other git writes stay allowed: those happen on explicit request and still pass the permission
+prompt.
 
 ### What it blocks, and what it does not
 
 | Command                                                                      | Verdict   |
 |------------------------------------------------------------------------------|-----------|
-| `git commit -m x`, `git add .`, `git stash`, `git stash pop`, `git -C sub commit` | deny (git write the user owns) |
+| `git commit -m x`, `git add .`, `git stash`, `git stash pop`, `git -C sub commit`, `git -C '<path with spaces>' commit`, `bash -c 'git commit -m x'` | deny (git write the user owns) |
 | `gh stack submit`, `gh stack sync`, `gh stack modify`, `gh stack init`       | deny (stack mutation)          |
 | `git stash list`, `git stash show stash@{0}`                                 | **allow** (read-only stash forms) |
 | `git push`, `git checkout -b x`, `git merge`                                 | **allow** (user-requested writes; the permission prompt still applies) |
 | `gh stack view --json`, bare `gh stack`, `gh pr create`                      | **allow** |
+| a tool call with no command that the hook can read                           | deny (the hook fails closed) |
+
+### Known limits
+
+The hook does not find a write in the forms below. The rule text and the permission prompt still
+apply to each form.
+
+- A separator that the hook does not split on: a single `&`, `|&`, and the call operator of
+  PowerShell (`& git commit`).
+- ANSI-C quoting in bash (`$'...'`), and typographic quotes in PowerShell.
+- An escape sequence such as `` `n `` in a double-quoted PowerShell string. PowerShell changes the
+  sequence into a line break.
+- Text that touches a closing quote in PowerShell (`git 'commit'-m x`), or a redirection that
+  touches the subcommand (`git commit>log`).
+- A word before the command: a variable assignment, a redirection, a keyword such as `then` or
+  `!`, or a wrapper. The wrappers include `env`, `command`, `sudo`, `xargs`, `eval`,
+  `Invoke-Expression`, and `Start-Process`.
+- A command in parentheses, in braces, in a PowerShell script block, in a command substitution, or
+  in backticks.
+- A subcommand that a variable or a git alias supplies, and `git stage`.
+- A command that a shell reads from standard input or from a script file
+  (`echo 'git commit' | bash`).
+- A nested form other than those above: `pwsh -CommandWithArgs`, `-EncodedCommand`, `cmd /c`,
+  another shell (`fish`, `busybox sh`, `wsl`, `ssh`), or a fourth nested level.
+- A `powershell` call that has the command string with no parameter name, or with a Unicode dash
+  before the name.
+- A `-c` or `/c` token that is the value of a different `pwsh` parameter, such as
+  `pwsh -WorkingDirectory /c -Command "git commit"`.
+- A whitespace character other than a space, a tab, or a line break between words in PowerShell.
+- A double quote inside a string that Windows PowerShell 5.1 passes to a child program.
+- A quote character with no pair in a comment or a here-document. The second pass then reads the
+  statements after it as quoted text.
+
+This list is not complete. The hook finds the forms that this section names, and no others.
+
+The hook also has accepted false denials. The first pass ignores quotes. It denies a write that is
+only text inside quotes after a separator, such as `git log --grep "a; git commit -m x"`. The
+second pass reads each word after `bash -c` as a command, so it denies `bash -c 'echo "$1"' _ 'git commit'`.
 
 ### Install
 
 Same mechanics as the other shell hooks: copy the script for your OS to `~/.claude/hooks/` and add
 another hook group under `hooks.PreToolUse` with matcher `Bash|PowerShell` pointing at it.
 Requirements are identical (Windows `powershell.exe`; macOS/Linux `bash` + `perl` with `JSON::PP`
-core), and it fails open. **Append** the group to the existing array; don't replace the other hooks.
+core). **Append** the group to the existing array; don't replace the other hooks.
 
 **Windows** (exec-form, absolute `-File` path):
 
@@ -534,7 +589,8 @@ core), and it fails open. **Append** the group to the existing array; don't repl
               "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
               "-File", "C:\\Users\\<you>\\.claude\\hooks\\block-vcs-writes.ps1"
             ],
-            "timeout": 10
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       }
@@ -553,7 +609,7 @@ core), and it fails open. **Append** the group to the existing array; don't repl
       {
         "matcher": "Bash|PowerShell",
         "hooks": [
-          { "type": "command", "command": "bash \"$HOME/.claude/hooks/block-vcs-writes.sh\"", "timeout": 10 }
+          { "type": "command", "command": "bash \"$HOME/.claude/hooks/block-vcs-writes.sh\"", "timeout": 10, "onFailure": "block" }
         ]
       }
     ]
@@ -563,6 +619,50 @@ core), and it fails open. **Append** the group to the existing array; don't repl
 
 Reload afterwards: open `/hooks` once or restart Claude Code (a mid-session settings edit is not
 picked up until then).
+
+### Failure behavior
+
+`block-vcs-writes` fails closed, and the other six hooks fail open.
+
+- The hook denies a tool call when it cannot read a command from the payload. This occurs when the
+  payload is empty, is not valid JSON, or has no `tool_input.command`.
+- The hook also denies the tool call when it cannot complete a pass.
+- Without `perl` or `JSON::PP`, the `.sh` denies each `Bash` and `PowerShell` call. Install `perl`
+  with `JSON::PP`, or remove the hook group.
+- Each of these denials is the usual deny JSON with exit status 0. As a result, the denial applies
+  with or without `onFailure`.
+- A command that is an empty string or only whitespace runs nothing, so the hook allows it.
+- `"onFailure": "block"` in the snippets tells Claude Code to block the tool call when the hook
+  fails. A hook fails when it exits with an error, reaches its timeout, or cannot start.
+- Without `onFailure`, or on an earlier Claude Code version, the tool call proceeds when the hook
+  exits with an error, reaches its timeout, or cannot start.
+- `onFailure` requires Claude Code v2.1.295 or later. Make sure that your version is v2.1.295 or
+  later before you add the field.
+- With `onFailure`, a wrong script path or a missing `powershell.exe` blocks each `Bash` and
+  `PowerShell` call until you correct the setup.
+- The `.sh` starts one process for each statement in its first pass. A command with many lines can
+  reach the 10-second timeout, and `onFailure` then blocks that command. The first pass of the
+  `.sh` is also slow when the first word of a statement has about 100,000 characters or more (4.6
+  seconds at 100,000 characters on one machine).
+- Keep the matcher as `Bash|PowerShell`. A tool call that has no `command` gets the could-not-read
+  denial.
+
+You can tell a denial from the hook and a block from Claude Code apart:
+
+- A denial from the hook starts with `Blocked:` and names `block-vcs-writes`. The hook read the
+  call and gave a verdict, or it could not read the call.
+- A block that has no such text comes from Claude Code. The hook exited with an error, reached its
+  timeout, or did not start. Run the "Verify" commands to find the cause.
+
+If each shell call gets the message `could not read a command from this tool call`, do these steps
+in your own terminal:
+
+1. On macOS or Linux, run `perl -MJSON::PP -e 1`. An error shows that `perl` or the module is
+   missing. Install it with the package manager of your system.
+2. Run the "Verify" commands. A wrong verdict there shows a damaged copy of the script. Copy the
+   script from the repository again.
+3. To turn the hook off, remove its group from `hooks.PreToolUse` in your settings. Then open
+   `/hooks` or restart Claude Code.
 
 ### Verify
 
@@ -576,17 +676,29 @@ bash "$s" --command 'git commit -m x'       # -> git
 bash "$s" --command 'git stash list'        # -> allow
 bash "$s" --command 'gh stack submit'       # -> stack
 bash "$s" --command 'gh stack view --json'  # -> allow
+bash "$s" --command "git -C '/w/my runs' commit"   # -> git
+bash "$s" --command "bash -c 'git add .'"          # -> git
+printf '{}' | bash "$s"                             # -> deny JSON: could not read a command
 ```
 
 PowerShell: pipe a `{"tool_name":"Bash","tool_input":{"command":"git commit -m x"}}` payload into
-`powershell.exe -File block-vcs-writes.ps1`; a deny prints the JSON, allow prints nothing.
+`powershell.exe -File block-vcs-writes.ps1`; a deny prints the JSON, allow prints nothing. Escape
+each backslash in a payload that you write by hand (`\\`). An invalid JSON escape makes the hook
+deny the call with its could-not-read message.
+
+Only the `.sh` has the `--command` self-test. The self-test needs `perl`, and it prints `unread`
+when `perl` does not run.
 
 ### Tuning
 
-The write lists live in the fragment loop: the `commit|add` pair, the `stash` branch (its
-`list`/`show` carve-out), and the `gh stack` allowlist of one (`view`). To permit stashing, drop the
-`stash` branch; to permit stack submission, you are better off uninstalling the hook. Keep both
-scripts in sync.
+The write lists are the `commit` and `add` pair, the `stash` branch with its `list` and `show`
+exception, and the `gh stack` allowlist of one (`view`). The `.ps1` has the lists in one function,
+and both passes call it. The `.sh` has the lists in two places: the `classify` function for the
+first pass, and the perl program for the second pass. The list of git options that take a value is
+next to each write list.
+
+To permit `git stash`, remove the `stash` branch in each place. To permit stack submission,
+uninstall the hook. Make each change in both scripts.
 
 ## warn-file-size
 
@@ -969,7 +1081,8 @@ when done.
               "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
               "-File", "C:\\Users\\<you>\\.claude\\hooks\\block-vcs-writes.ps1"
             ],
-            "timeout": 10
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       },
@@ -1057,7 +1170,7 @@ when done.
       {
         "matcher": "Bash|PowerShell",
         "hooks": [
-          { "type": "command", "command": "bash \"$HOME/.claude/hooks/block-vcs-writes.sh\"", "timeout": 10 }
+          { "type": "command", "command": "bash \"$HOME/.claude/hooks/block-vcs-writes.sh\"", "timeout": 10, "onFailure": "block" }
         ]
       },
       {

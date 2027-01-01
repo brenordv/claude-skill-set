@@ -266,7 +266,8 @@ enforces it.
 What to know before you enable them:
 
 - Each hook ships as a Windows `.ps1` and a POSIX `.sh` with the same behavior.
-- Each hook fails open, so a fault in a hook never blocks a legitimate command.
+- Six hooks fail open, so a fault in one of them never blocks a legitimate command.
+  `block-vcs-writes` fails closed: it denies a tool call that it cannot read.
 - `route-to-text-tools`, `block-secrets`, `guard-file-targets`, and `block-vcs-writes` deny the
   tool call. `warn-file-size` and `warn-writing-tells` warn after the write. `compact-test-output` rewrites the output.
 - `route-to-text-tools` denies a command and names the MCP tool to use. Install its three servers
