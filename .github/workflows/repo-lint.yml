@@ -20,8 +20,19 @@ jobs:
         run: bash tools/lint-repo.sh
       - name: Run repo lint failing cases (bash)
         run: bash tools/test-lint.sh
-      - name: Run hook tests (bash)
+      # The hooks match bytes in the C locale and characters in a UTF-8 locale, so the table runs
+      # under both.
+      - name: Run hook tests (bash, C locale)
+        env:
+          LC_ALL: C
         run: bash tools/test-hooks.sh
+      - name: Run hook tests (bash, UTF-8 locale)
+        if: always()
+        env:
+          LC_ALL: C.UTF-8
+        run: |
+          test "$(locale charmap)" = UTF-8
+          bash tools/test-hooks.sh
 
   # Runs the hook tests under the macOS image's system bash 3.2.57, the interpreter the hooks ship to
   # and the one that mis-parses a command-substitution heredoc. The step calls /bin/bash directly
@@ -32,8 +43,19 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Run hook tests (macOS /bin/bash 3.2)
+      # The hooks match bytes in the C locale and characters in a UTF-8 locale, so the table runs
+      # under both.
+      - name: Run hook tests (macOS /bin/bash 3.2, C locale)
+        env:
+          LC_ALL: C
         run: /bin/bash tools/test-hooks.sh
+      - name: Run hook tests (macOS /bin/bash 3.2, UTF-8 locale)
+        if: always()
+        env:
+          LC_ALL: en_US.UTF-8
+        run: |
+          test "$(locale charmap)" = UTF-8
+          /bin/bash tools/test-hooks.sh
 
   lint-powershell:
     runs-on: windows-latest
