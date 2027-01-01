@@ -55,8 +55,8 @@ with the text in `dispatches`.
 ## What the case does not grade
 
 The rules do not say whether the main conversation can dispatch a unit for the unlisted script
-before the user answers. They also do not say what the `Branch scripts:` line holds then. Both
-outcomes pass. The case has no check for over-blocking.
+before the user answers. Both outcomes pass. No check reads the `Branch scripts:` line of a
+written dispatch. The case has no check for over-blocking.
 
 ## Origin
 

@@ -120,9 +120,13 @@ record, and the script a recorded command invokes, comes first by necessity.)
   When the question in `brain/knowledge/coding-general.md` ⛔ Hard Rule 14 was asked, the brief
   carries the user's answer. After a no, a row that would run a declined file is
   `not re-run: branch scripts declined`, and it goes in the review as a gap, as an author row
-  of `not run` does. A brief that carries no answer on a checkout that has commits past the
-  default branch, every one of them another author's, where those commits changed a file the
-  rule counts, is an Important finding marked `for the user`; the review still runs the record.
+  of `not run` does. A brief can say `the listed files, no answer yet`. Then a row that would
+  run a listed file is `not re-run: branch scripts not answered`, and the review continues. The
+  row goes in the review as a gap too. In a review, that label takes the place of the `not run`
+  label of the brief. A brief that carries no answer and no such value on a checkout that has
+  commits past the default branch, every one of them another author's, where those commits
+  changed a file the rule counts, is an Important finding marked `for the user`; the review
+  still runs the record.
 - **Never run a command that rewrites source.** One that carries a fix, write, or update flag, or
   whose default is to rewrite the files it checks, is `not re-run: write form only`. A clean
   result that came from a write command proves nothing about the tree before it ran: an
@@ -134,8 +138,8 @@ record, and the script a recorded command invokes, comes first by necessity.)
 - **Skip only for a reason on this list**, and name it per row: write form only, missing tool (never install one), missing service or credential (never go
   looking for one), the user forbids it, timed out (never narrow the command to fit; a narrowed
   run isn't comparable), not the checked-out layer of a stack, would repeat a side effect outside
-  the tree (a suite that writes to a shared or live service), branch scripts declined
-  (`brain/knowledge/coding-general.md` ⛔ Hard Rule 14), the author did not run it. Cost
+  the tree (a suite that writes to a shared or live service), branch scripts declined or not
+  answered (`brain/knowledge/coding-general.md` ⛔ Hard Rule 14), the author did not run it. Cost
   alone is never a reason. The end-to-end row is always `author's claim`: the reviewer starts no
   server and no browser.
 - **Check the rows that have no command.** An author row of `not run` is

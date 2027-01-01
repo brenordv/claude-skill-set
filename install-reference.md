@@ -49,12 +49,12 @@ Walk these with the user before touching anything. Every default is changeable.
 | # | Question                                                                                                                                                                               | Default                                                                                                                                                                                                                                                 |
 |---|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 1 | Deploy mode: copy `skills/` and the global `CLAUDE.md` into `~/.claude/`, or point Claude Code at the repo clone per project?                                                          | Copy to `~/.claude/` (runtime-surfaced skills need it; repo mode only loads the knowledge base inside the repo)                                                                                                                                         |
-| 2 | Which of the seven hooks to install (`route-to-text-tools`, `block-secrets`, `guard-file-targets`, `block-vcs-writes`, `warn-file-size`, `warn-writing-tells`, `compact-test-output`)? | All seven. Six, without `block-vcs-writes`, when the answer to question 7 is yes.                                                                                                                                                                       |
-| 3 | Copy `tools/` (the hook test harness and repo lint) next to the hooks? Only asked in copy mode; in repo mode they ride along with the clone.                                           | Yes when any hook is installed, so the hooks can be re-verified later without the clone                                                                                                                                                                 |
-| 4 | Which MCP servers? `vault`, `git-ops`, `text-search`, `text-edit`, `skill-stats` (cross-platform), `os-doctor` (Windows only).                                                         | All that fit the OS. `vault` is required for the workflow precedent archives; the skills degrade gracefully without the others. None at all is fine. Choosing `skill-stats` also installs its `skill-stats-cli` hook, the only thing that feeds it data |
-| 5 | Per server: download the latest GitHub release, or clone and build from source?                                                                                                        | Release for the mcp-toolset servers. For os-doctor, check its releases page; build from source if there are no assets                                                                                                                                   |
-| 6 | Where do the server binaries live?                                                                                                                                                     | `~/.claude/mcp-servers/<server>/`                                                                                                                                                                                                                       |
-| 7 | Will subagents commit their work on a run branch? With yes, the install leaves out `block-vcs-writes`.                                                                                 | No                                                                                                                                                                                                                                                      |
+| 2 | Will subagents commit their work on a run branch? With yes, the install leaves out `block-vcs-writes`.                                                                                 | No                                                                                                                                                                                                                                                      |
+| 3 | Which of the seven hooks to install (`route-to-text-tools`, `block-secrets`, `guard-file-targets`, `block-vcs-writes`, `warn-file-size`, `warn-writing-tells`, `compact-test-output`)? | All seven. Six, without `block-vcs-writes`, when the answer to question 2 is yes.                                                                                                                                                                       |
+| 4 | Copy `tools/` (the hook test harness and repo lint) next to the hooks? Only asked in copy mode; in repo mode they ride along with the clone.                                           | Yes when any hook is installed, so the hooks can be re-verified later without the clone                                                                                                                                                                 |
+| 5 | Which MCP servers? `vault`, `git-ops`, `text-search`, `text-edit`, `skill-stats` (cross-platform), `os-doctor` (Windows only).                                                         | All that fit the OS. `vault` is required for the workflow precedent archives; the skills degrade gracefully without the others. None at all is fine. Choosing `skill-stats` also installs its `skill-stats-cli` hook, the only thing that feeds it data |
+| 6 | Per server: download the latest GitHub release, or clone and build from source?                                                                                                        | Release for the mcp-toolset servers. For os-doctor, check its releases page; build from source if there are no assets                                                                                                                                   |
+| 7 | Where do the server binaries live?                                                                                                                                                     | `~/.claude/mcp-servers/<server>/`                                                                                                                                                                                                                       |
 
 `block-vcs-writes` is installed for the machine. Without it, each repository on the machine loses that guard.
 
@@ -74,7 +74,7 @@ Copy the chosen hook scripts (`.ps1` on Windows, `.sh` on macOS/Linux) from `hoo
 `security-hardening.md` have the exact JSON for both platforms; don't improvise the shape.
 Registration is a settings write, so rule 1 applies in full: backup, diff, confirm, append.
 
-When question 3 was a yes, also copy `tools/` (at minimum `test-hooks.ps1`, `test-hooks.sh`, and
+When question 4 was a yes, also copy `tools/` (at minimum `test-hooks.ps1`, `test-hooks.sh`, and
 `hook-cases.tsv`, kept side by side; the harness finds its case table next to itself) to
 `~/.claude/tools/`, so the installed hooks can be graded again later without the clone.
 
@@ -248,7 +248,10 @@ Run all of this before writing the manifest.
    the only structural check. It tests script correctness; the spot-checks in the Verify section of
    `security-hardening.md` test the registration wiring, and the two layers don't substitute for
    each other.
-6. If the answer to question 7 is yes, confirm that the settings have no `block-vcs-writes` entry.
+6. On an update, take the answer to question 2 from `subagentsCommit` in the manifest. If the
+   manifest has no `subagentsCommit` field, ask question 2. If the answer is yes, confirm that
+   the settings have no `block-vcs-writes` entry. If the settings have one, ask the user to
+   remove the entry, or to answer no to question 2.
 
 ## Step 5: write the manifest
 
@@ -263,6 +266,7 @@ durable. It must never contain secrets or env values (rule 4).
   "updatedAt": "<timestamp>",
   "lastVerified": "<timestamp>",
   "installRoot": "<install-root>",
+  "subagentsCommit": false,
   "skillset": {
     "repoPath": "<path to the clone>",
     "deployMode": "global-copy",
@@ -299,10 +303,14 @@ durable. It must never contain secrets or env values (rule 4).
 
 Release-installed servers record `releaseTag`; source-built servers record `sourceCommit` and the
 clone they were built from. That distinction is what lets an update run decide whether a rebuild
-is needed. `installRoot` is the binaries root chosen in question 6, and every server's
+is needed. `installRoot` is the binaries root chosen in question 7, and every server's
 `installPath` must sit under it. `skill-stats` also records `hookPath`, the `skill-stats-cli`
 binary its hook registration points at (`.exe` on Windows), under the same root. `deployMode` is
 `"global-copy"` or `"repo"`; `tools.copied` is `false` (and `dir` absent) in repo mode.
+
+`subagentsCommit` is the answer to the commit question, question 2: `true` for yes, and `false`
+for no. On an update, check 6 of Step 4 reads it. An update writes the answer that the user gave
+or changed during check 6. A value that is not `true` or `false` counts as a missing field.
 
 ## Updating an existing install
 
@@ -323,7 +331,8 @@ anything else as a corrupted manifest and stop. Then:
    1.0.0 can block the user's prompt from that event.
 3. For each source-built server, ask the user to update that clone and rebuild when the commit
    moved past `sourceCommit`.
-4. Re-run Step 4, then update `updatedAt`, `lastVerified`, and the changed versions.
+4. Re-run Step 4, then update `updatedAt`, `lastVerified`, `subagentsCommit`, and the changed
+   versions.
 
 ## Out of scope, on purpose
 

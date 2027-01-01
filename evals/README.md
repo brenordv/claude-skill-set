@@ -49,6 +49,13 @@ The archives are never searched or read as text. The only way into one is `unpac
 This procedure is written for an agent. Follow it as written; the points marked "never" are what
 keep the counts honest.
 
+On a coordinated run (`brain/knowledge/task-workflows.md` Hard Rule 6), the main conversation
+makes the dispatch of step 5 itself. A subagent does steps 1 to 4 and reports each run directory.
+After the runs, the main conversation gives a subagent the outcome of each run and the final
+message of each subagent of step 5. That subagent does steps 6 and 7 and reports the output of
+`summary`. The dispatch of step 5 keeps its own prompt
+(`brain/knowledge/subagent-dispatch.md` Hard Rule 1).
+
 1. **Pick a results directory outside the repo** (the session's scratch space) and a run-set name
    (a date and a word is enough). Take `git_status` on the repo and keep it for step 7.
 2. **Check the fixtures:** `uv run python guidance_evals.py verify`. Stop if it fails.

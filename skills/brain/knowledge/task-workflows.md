@@ -151,6 +151,18 @@ editing unit writes its task records, and no other agent writes them. Two cases 
 the copy at an escalation (`brain/knowledge/subagent-dispatch.md`, "Escalation"), and the `final`
 rows that a later editing unit replaces (Stage 2, step 1).
 
+A later unit can correct a ledger entry, a suppression entry, or a debugging record of an earlier
+unit. An example is the unit of a fix cycle. The later unit does not change the row of the
+earlier unit. It adds a row under its own unit id. The new row names the unit id of the earlier
+row and its test, site, or record, and it gives the reason. A reader takes the latest row that
+names an earlier row as the record.
+
+The later unit lists each such row in its report. This rule does not apply to the verify record.
+A later editing unit replaces the `final` rows (Stage 2, step 1). No unit corrects a `baseline`
+row or writes a new one after the first edit. A defect in a `baseline` row goes to the handoff,
+with the row as it is. If the text of an earlier row must leave the note, the later unit stops
+and reports, and the user edits the note.
+
 ## Choosing a workflow
 
 Pick the path by the task in front of you, before starting:

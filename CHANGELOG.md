@@ -1,5 +1,26 @@
 # Changelog
 
+## v54
+- A brief can now say `the listed files, no answer yet` on its `Branch scripts:` line. The line
+  then tells the unit to run none of the listed files. `branch-review` does not run such a row
+  again.
+- A later unit can now correct a ledger entry, a suppression entry, or a debugging record of an
+  earlier unit. It adds a row under its own unit id, and it does not change the earlier row. No
+  unit corrects a `baseline` row. `task-workflows.md`, "Task records", has the rule.
+- `evals/README.md` now says who makes the dispatch of step 5 on a coordinated run.
+- `install-reference.md`: the commit question is now question 2. The earlier questions 2 to 6
+  are now questions 3 to 7. The manifest records the answer as `subagentsCommit`.
+- Verify check 6 of `install-reference.md` now says what to do when the settings already have a
+  `block-vcs-writes` entry.
+- `hooks/README.md` lists two more run-time forms that pass `block-vcs-writes`:
+  `git $() commit -m x` and `git $x commit -m x`. No hook script changes.
+- `tools/hook-cases.tsv` has two new rows for `block-vcs-writes`. The case count is now 529.
+- `README.md` has a row for `run-worktree.md` in the table of knowledge files.
+- `run-worktree.md`: two instruction sentences of more than 20 words are now five sentences.
+  Their meaning does not change.
+- The `## v51` entry now says "lists these forms" and "No test runs the rule on PowerShell 7."
+- `CHANGELOG.md` now ends with a line break.
+
 ## v53
 - Each run that edits now works in a run worktree, on a run branch that you merge. The new file
   `run-worktree.md` has the rules.
@@ -35,9 +56,9 @@
 - On PowerShell 7.3 or later, the program gets the empty argument by default. The hook denies
   the command there too.
 - Known limit: `git $null commit -m x`, `git "$x" commit -m x` with no value in `$x`, and an
-  empty here-string still pass the hook. `hooks/README.md` lists the form.
+  empty here-string still pass the hook. `hooks/README.md` lists these forms.
 - No deny message changes. No call that the hook denied before is now allowed.
-- The rule has tests on Windows PowerShell 5.1 only.
+- No test runs the rule on PowerShell 7.
 - `tools/hook-cases.tsv` has 22 new rows for the hook. The case count is now 527.
 - This version adds no eval case, no lint check, no new hook, and no `CLAUDE.md` change.
 

@@ -151,7 +151,7 @@ Task records: <the checkpoint note and the sections that you write | in your rep
 Records handed over: <the task records of earlier units, verbatim, with unit ids | none>
 Left by the earlier dispatch: <the commits and the paths that differ from the `before:` line of this unit | none>
 Expectations: <the line, then the merged text | not passed>
-Branch scripts: <not checked: default branch | no file listed | the listed files and the answer of the user>
+Branch scripts: <not checked: default branch | no file listed | the listed files and the answer of the user | the listed files, no answer yet, then the hold sentences>
 Decision round: <each question and the answer of the user, verbatim | none>
 User decisions: <the entries that bear on this unit, verbatim | none>
 Dropped units: <each dropped unit, with the commits and the paths that it left | none>
@@ -190,6 +190,12 @@ Rules for the lines:
   text (`project-expectations.md`, "Visibility").
 - **Branch scripts**, **Decision round**, and **User decisions** relay the answers of the user. A
   subagent never asks these questions again.
+- **Branch scripts** says `the listed files, no answer yet` for each listed file that has no
+  answer to the question of `coding-general.md` ⛔ Hard Rule 14. Write the hold sentences after
+  the value, word for word: "Run none of the listed files. A command that starts a listed file
+  counts as a run of that file. Open no listed instruction file that is not loaded yet. Name
+  each step that you do not run as `not run: branch scripts not answered`, with the files, in
+  your record or in your report. If your goal needs a listed file, stop and report."
 - **Records handed over**: the brief of a reviewer carries the task records of a light run. In a
   light run, it also carries three lists. They are the `read:` entry of each editing unit, each
   `unlisted` path, and each path that the stamp does not show. After an escalation, the brief of
@@ -476,6 +482,10 @@ Rules for the records:
 - An answer about the expectations lives only in the plan note and in the expectations files.
 - An editing unit writes its own sections and no other section. Each row that it writes names its
   unit id.
+- A later unit can correct a ledger entry, a suppression entry, or a debugging record of an
+  earlier unit. It does not change that row. It adds a row under its own unit id, and a reader
+  takes the latest such row as the record. No unit corrects a `baseline` row
+  (`task-workflows.md`, "Task records").
 - Each `final` row of the verify record also names the head commit.
 - If the vault does not answer, a tracked run is paused. Tell the user. A light run continues.
 
