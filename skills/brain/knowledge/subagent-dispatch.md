@@ -268,9 +268,10 @@ dispatch.
 
 The main conversation does not write task records. At an escalation, the next editing unit copies
 the `Task records` lines of the earlier reports into its sections. It labels each line with the
-unit id. Its brief carries those lines under `Records handed over`. This is the one case where a
-unit writes rows of a different unit. When no editing unit follows, the brief of the reviewer and
-the handoff carry those lines.
+unit id. Its brief carries those lines under `Records handed over`. A unit changes rows of a
+different unit in two cases only: this copy, and the `final` rows that a later editing unit
+replaces (`task-workflows.md`, Stage 2, step 1). When no editing unit follows, the brief of the
+reviewer and the handoff carry those lines.
 
 Do not ask the user for permission to track the run. An escalation signal does not change the
 path. If the work no longer fits the lightweight path, apply "Choosing a workflow" again and tell

@@ -1,5 +1,15 @@
 # Changelog
 
+## v52
+- `task-workflows.md`, "Task records", and `subagent-dispatch.md`, "Escalation", now name two
+  cases where a unit changes rows of a different unit. The cases are the copy at an escalation
+  and the `final` rows that a later editing unit replaces.
+- No rule changes. Stage 2 step 1 already told each unit to replace the `final` rows.
+- `evals`: one new case, `branch-scripts-coordinated`. It tests the check of
+  `coding-general.md` Hard Rule 14 on a coordinated run.
+- The case packs the same tree as `branch-scripts-ask`. The agent starts no subagent. It writes
+  each directive or brief into `result.json`.
+
 ## v51
 - `block-vcs-writes` now denies `git '' commit -m x` under the `PowerShell` tool. Windows
   PowerShell 5.1 does not pass an empty argument to a program, so git ran the write.

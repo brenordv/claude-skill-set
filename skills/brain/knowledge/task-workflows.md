@@ -145,8 +145,9 @@ Stage 2 step 1 and the compliance ledger in the handoff of a full-work task.
 A task that has a progress checkpoint keeps the task records in the checkpoint. A full-work task
 always has one. A lightweight task with no checkpoint puts the task records in the handoff. When
 its diff gets a review, it also puts them in the dispatch prompt. On a coordinated run, the
-editing unit writes its task records, and no other agent writes them. An escalation is the one
-exception (`brain/knowledge/subagent-dispatch.md`, "Escalation").
+editing unit writes its task records, and no other agent writes them. Two cases are exceptions:
+the copy at an escalation (`brain/knowledge/subagent-dispatch.md`, "Escalation"), and the `final`
+rows that a later editing unit replaces (Stage 2, step 1).
 
 ## Choosing a workflow
 
