@@ -44,7 +44,8 @@ a clean install (settings.json is strict JSON, so no comments in the real file):
       "mcp__text-search",
       "mcp__skill-stats",
       "mcp__os-doctor",
-      "Read(~/.claude/skills/**)"
+      "Read(~/.claude/skills/**)",
+      "Read(~/.claude/.rn-skillset/**)"
     ],
     "deny": [
       "Read(**/.env)",
@@ -113,6 +114,8 @@ Notes:
 - `text-edit` is deliberately absent from `allow`; keep write tools on prompt.
 - `skill-stats` is on the list because it only reads: every connection to its usage store opens
   read-only, and it never creates or migrates the store.
+- `Read(~/.claude/.rn-skillset/**)` lets the agent read the expectations and grant files of each
+  project. Do not add a write rule for this folder. The prompt for that write is the check.
 - `text-edit` can write agent and client config that sits inside its base root (`.mcp.json`,
   `.claude/settings.json`, `.claude/settings.local.json`, a `.claude.json`). Those files register
   servers and hooks, so approving each write is the control. To block text-edit from them outright,
@@ -132,45 +135,12 @@ Notes:
 
 ## 2. Install the enforcement hooks (covers the Bash path)
 
-`permissions` cannot stop `cat .env` in Bash; a hook can. `hooks/` (at the repo root) ships four
-`PreToolUse` hooks (`hooks/README.md` documents the scripts and per-OS install, including
-`guard-file-targets` for the native file tools and `block-vcs-writes` for git/`gh stack` writes).
-Copy the script for your OS into `~/.claude/hooks/`, then add one group per hook under
-`hooks.PreToolUse`; the two shell groups below show the pattern:
-
-Windows (exec-form, absolute `-File` path):
-
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          { "type": "command", "command": "powershell.exe",
-            "args": ["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File","C:\\Users\\<you>\\.claude\\hooks\\block-secrets.ps1"],
-            "timeout": 10 }
-        ]
-      },
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          { "type": "command", "command": "powershell.exe",
-            "args": ["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File","C:\\Users\\<you>\\.claude\\hooks\\route-to-text-tools.ps1"],
-            "timeout": 10 }
-        ]
-      }
-    ]
-  }
-}
-```
-
-macOS / Linux: use `bash` instead, one hook per group:
-
-```json
-{ "type": "command", "command": "bash \"$HOME/.claude/hooks/block-secrets.sh\"", "timeout": 10 }
-{ "type": "command", "command": "bash \"$HOME/.claude/hooks/route-to-text-tools.sh\"", "timeout": 10 }
-```
+`permissions` cannot stop `cat .env` in Bash; a hook can. `hooks/` (at the repo root) ships seven
+hooks: four `PreToolUse` hooks and three `PostToolUse` hooks. `hooks/README.md` documents each
+script. Copy the scripts for your OS into `~/.claude/hooks/`. Then take the `hooks` block from
+"Full install: all seven hooks at once" in `hooks/README.md`. Do not write the block by hand:
+three entries for each OS need `"onFailure": "block"`. The field needs Claude Code v2.1.295 or
+later.
 
 - **block-secrets** hard-blocks commands that read or copy secret files (the Bash counterpart to the
   Read deny list above).
@@ -178,13 +148,13 @@ macOS / Linux: use `bash` instead, one hook per group:
   `text-search`, `text-edit`, and `git-ops` MCPs.
 - The `.sh` versions parse JSON with Perl (present by default on macOS/Ubuntu), so there is nothing to
   install.
-- If you already keep other `PreToolUse` hooks, append to the array rather than replacing it.
+- If you already keep other hooks, append to the array rather than replacing it.
 
 ## 3. Discourage dangerous Bash commands
 
 There is no `blockedCommands` key. To restrict commands you either add `Bash(...)` deny rules or use a
 hook. Deny rules are prefix-matched and **bypassable** (`bash -c "sudo ..."`, `env sudo`, a wrapper
-script), so treat them as a speed bump, not a wall. A practical baseline, added to `permissions.deny`:
+script), so treat them as a speed bump, not a wall. The block in section 1 already has this baseline:
 
 ```json
 "Bash(sudo *)", "Bash(su *)", "Bash(rm -rf *)", "Bash(rm -fr *)",
@@ -236,18 +206,17 @@ and/or add those to the settings when you ask to make things more secure.
 
 ## Putting it together
 
-A hardened clean-install `settings.json` is just the `permissions` block (section 1, plus the optional
-`Bash(...)` rules from section 3), the `hooks` block (section 2), and your normal preferences (`model`,
-`effortLevel`, `enabledPlugins`, and so on) as siblings in one JSON object. The `sandbox` block
-(section 4) is optional.
+A hardened clean-install `settings.json` is just the `permissions` block (section 1), the `hooks`
+block (section 2), and your normal preferences (`model`, `effortLevel`, `enabledPlugins`, and so
+on) as siblings in one JSON object. The `sandbox` block (section 4) is optional.
 
 ## Verify
 
-The settings watcher does not pick up mid-session edits to `~/.claude/settings.json`, so open `/hooks`
-once or restart Claude Code. Then spot-check:
+Claude Code reloads `~/.claude/settings.json` when the file changes. Open `/hooks` to confirm that
+the hooks are in the list, or restart Claude Code. Then spot-check:
 
 - `cat .env` in Bash is denied (secrets hook).
 - `grep -r foo .` is redirected to text-search (routing hook).
 - Reading `~/.ssh/id_rsa` with the Read tool is denied (permission rule).
 
-If a check does not fire, the config likely has not reloaded yet; reopen `/hooks` or restart.
+If a check does not fire, open `/hooks` and look for the hook, then restart.
