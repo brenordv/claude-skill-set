@@ -171,7 +171,7 @@ and two tool-backed gates:
   the added code and fails when a mutant survives, meaning the code could be broken without any
   test noticing.
 
-The threshold is a detection signal, and the coverage rule above holds: do not add tests purely to
+The threshold is a detection signal: do not add tests only to
 move the number. A failing gate means "look at what is untested and decide", never "pad until
 green". The decision is between writing the missing test and reporting the gap to the user;
 lowering `--cov-threshold` or adding an `--exclude` to pass is a weakening move that needs a
@@ -284,7 +284,7 @@ paths separate.
   user's to run, so ask them first.
 - Child-process output streams to stderr raw and unsanitized, by design; only the script's own
   report on stdout strips control sequences from echoed source lines.
-- On failure the temp directory (lcov output, the generated Cosmic Ray config, the session
+- When the gate exits 2, 3, or 70, the temp directory (lcov output, the generated Cosmic Ray config, the session
   database) is retained and its path printed. Delete it freely once inspected; CI runners should
   clean these up between runs.
 

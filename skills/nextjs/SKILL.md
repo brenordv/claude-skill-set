@@ -337,7 +337,7 @@ export async function updateProduct(id: string, data: ProductData) {
 }
 ```
 
-See `references/caching.md` for cross-request LRU caching and non-blocking post-response work with `after()`.
+See `references/caching.md` for cross-request LRU caching and non-blocking post-response work with `after()` (Next.js 15.1 or later).
 
 ## 7. Metadata and SEO
 

@@ -61,7 +61,6 @@ import { ChangeDetectionStrategy, Component, input, output, model } from '@angul
 
 @Component({
   selector: 'app-user-card',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h3>{{ name() }}</h3>
@@ -105,12 +104,11 @@ export class ContainerComponent {
 
 ## 2. Standalone components
 
-All new components should be standalone. No NgModule required.
+Components are standalone by default since Angular 19. Before 19.0.0, set `standalone: true`. No NgModule is required.
 
 ```typescript
 @Component({
   selector: 'app-header',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
@@ -187,7 +185,6 @@ type PublishStatus = 'draft' | 'published';
 
 @Component({
   selector: 'app-publish-badge',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<span [class.published]="status() === 'published'">{{ statusLabel() ?? 'Unknown' }}</span>`,
 })
@@ -305,14 +302,7 @@ export const userResolver: ResolveFn<User> = (route) => {
 
 Zoneless apps skip zone.js entirely, yielding smaller bundles, cleaner stack traces, and better micro-frontend compatibility.
 
-```typescript
-// main.ts
-import { provideZonelessChangeDetection } from '@angular/core';
-
-bootstrapApplication(AppComponent, {
-  providers: [provideZonelessChangeDetection()],
-});
-```
+Zoneless is the default in Angular v21 and later. A v20 app adds `provideZonelessChangeDetection()` to its bootstrap providers.
 
 In a zoneless app this skill sets `ChangeDetectionStrategy.OnPush` on every component (§11) and keeps state in Signals. Angular recommends OnPush for zoneless and does not require it ([zoneless guide](https://angular.dev/guide/zoneless)). Signal updates trigger change detection without zone.js.
 
@@ -406,7 +396,7 @@ bootstrapApplication(AppComponent, {
 
 - Always use `ChangeDetectionStrategy.OnPush`
 - Use Signals for all component state
-- Enable zoneless for new projects
+- Keep a new project zoneless (the default from v21); do not add `provideZoneChangeDetection()`
 
 ### Priority 2: eliminate async waterfalls (CRITICAL)
 
@@ -517,7 +507,6 @@ export class CardComponent {}
 ```typescript
 @Component({
   selector: 'app-button',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [
     { directive: TooltipDirective, inputs: ['tooltip: title'] },
@@ -626,10 +615,10 @@ src/
 ### CLI commands
 
 ```bash
-ng generate component features/dashboard/dashboard --standalone
+ng generate component features/dashboard/dashboard
 ng generate service core/auth
-ng generate pipe shared/filter-active --standalone
-ng generate directive shared/tooltip --standalone
+ng generate pipe shared/filter-active
+ng generate directive shared/tooltip
 ng add @angular/ssr
 ng build --configuration=production
 ng test
@@ -666,7 +655,6 @@ ng e2e
 
 ## New component checklist
 
-- [ ] `standalone: true`
 - [ ] `changeDetection: ChangeDetectionStrategy.OnPush`
 - [ ] Signals for state (`signal()`, `input()`, `output()`)
 - [ ] `inject()` for dependencies

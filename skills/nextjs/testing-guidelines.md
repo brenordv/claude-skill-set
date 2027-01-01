@@ -33,6 +33,7 @@ Call Server Actions directly with mock data:
 
 ```typescript
 import { createUser } from './actions';
+import { insertUser } from '@/lib/db';
 
 vi.mock('@/lib/db', () => ({
   insertUser: vi.fn().mockResolvedValue({ id: '1' }),
@@ -46,7 +47,7 @@ it('should create a user and return success', async () => {
   const result = await createUser(formData);
 
   expect(result.success).toBe(true);
-  expect(db.insertUser).toHaveBeenCalledWith({
+  expect(insertUser).toHaveBeenCalledWith({
     name: 'Alice',
     email: 'alice@example.com',
   });
@@ -113,6 +114,7 @@ it('should show fallback then content', async () => {
 ## Testing error.tsx and not-found.tsx
 
 ```typescript
+import { render, screen, fireEvent } from '@testing-library/react';
 import ErrorBoundary from './error';
 import NotFound from './not-found';
 
