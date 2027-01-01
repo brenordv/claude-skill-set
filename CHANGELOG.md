@@ -1,5 +1,23 @@
 # Changelog
 
+## v50
+- The main conversation now coordinates each run, and subagents do the work. The rule is
+  `task-workflows.md` Hard Rule 6 and `CLAUDE.md` rule 15.
+- The new file `subagent-dispatch.md` has the forms of a dispatch, the read floor of each role,
+  and the report.
+- The same file has the rules for escalation, units, the change stamp, the records of a run, and
+  resume.
+- The new skill `claude-code-dispatch` names the Claude Code tool for each step. It has an
+  optional agent definition for units that only read files.
+- The subagents edit your checkout, as before. No subagent stages or commits.
+- On a coordinated run, the progress checkpoint has four more sections: "Run", "Units",
+  "User decisions", and "Deviations and caveats".
+- Two eval cases have one more clause in their prompt. No check of the two cases changed.
+- On a runtime that cannot start a subagent, the main conversation still does the work. Two
+  things change on that runtime. Each progress checkpoint has a "User decisions" section. The
+  answer to the question of `coding-general.md` Hard Rule 14 goes in that section, not in
+  "Verify".
+
 ## v49
 - Check your workflows first: `block-vcs-writes` now denies some text that runs no write. An
   example is a here-document line such as `> Run git add .`. Put such text in a file with the

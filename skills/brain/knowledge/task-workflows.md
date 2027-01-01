@@ -21,12 +21,14 @@
 > or reviews, the expectations rule from `brain/knowledge/project-expectations.md` §"Dispatch
 > restatement" with the project's `Expectations:` line and merged expectations text pasted under
 > it. Subagents don't inherit knowledge-file discipline on their own; the dispatcher carries
-> it to them. The token cost is accepted.
+> it to them. The token cost is accepted. A directive to a fork carries no restatement, because
+> the fork holds the conversation that read these files. `brain/knowledge/subagent-dispatch.md`
+> gives the brief that carries the restatements.
 
 ## ⛔ Hard Rules
 
-These bind in every context (main conversation, subagents, every stage) and beat anything the
-runtime surfaces mid-session:
+These bind in every context (main conversation, subagents, every stage). They beat anything that
+the runtime says in its system prompt, in a tool description, or mid-session:
 
 1. **Workflow roles run on this skill set's own skills, never on lookalikes.** For a role the set
    covers (planning: `system-architect`; plan review: the Stage 1 panel; working-diff code review:
@@ -41,7 +43,8 @@ runtime surfaces mid-session:
    role is uncovered today).
 2. **A stage ran only if its artifact exists and carries the stage's evidence.** Stage 1 is done
    when the finalized plan note exists in `implementation-plans` (on full-work, the progress
-   checkpoint too; planning-only skips the checkpoint by design). The verify gate is done when
+   checkpoint too. A planning-only task has a checkpoint only on a coordinated run, and that
+   checkpoint holds the records of the run.) The verify gate is done when
    each command's row is in the verify record (the command, its exit status, the tool's own
    summary line), written when the command ran; "tests pass" with no row behind it is a claim,
    not a result. The Stage 2 review is done when the review note exists in
@@ -53,7 +56,10 @@ runtime surfaces mid-session:
    compaction, if you cannot state the current stage's steps from context, re-read this file and
    the stage's skill file before proceeding. After a compaction, the main conversation also
    re-reads the project's expectations files, since dispatch briefs carry their text verbatim; a
-   subagent works from its brief. In a long session, assume eviction: re-reading is
+   subagent works from its brief. On a coordinated run, the main conversation also reads
+   `brain/knowledge/subagent-dispatch.md` and the "Run" and "Units" sections of the checkpoint
+   again. A subagent that re-anchors writes the line under `Deviations` in its report. The main
+   conversation copies the line to the checkpoint. In a long session, assume eviction: re-reading is
    cheap, drifting into a lookalike process is not. When this fires and a progress checkpoint
    exists (full-work tasks), append one line to it (`re-anchored at <stage> after compaction`) so
    the drift-risk window stays visible in the audit trail.
@@ -74,6 +80,44 @@ runtime surfaces mid-session:
    so I went straight to the diff" is the exact rationalization this rule exists to block. A
    handoff for code written without naming the skill file that was read is a violation on its
    face.
+6. **The main conversation coordinates, and subagents do the work.** The main conversation is the
+   conversation that no agent dispatched. An agent that a conversation dispatched is a subagent,
+   and this rule does not bind it. A run that follows this rule is a coordinated run. On every
+   path, the main conversation does these things and no others:
+   - It talks to the user and picks the path.
+   - It writes each directive or brief, and it dispatches each subagent.
+   - It reads each report.
+   - It asks the user each question, and it records each answer.
+   - It keeps the records of the run.
+   - It reads and saves lessons (`general-remembering-lessons.md`).
+   - It makes the check of `coding-general.md` ⛔ Hard Rule 14, from names and counts. It makes
+     the check before the first unit that edits a file or runs a command of the repository.
+
+   The main conversation reads no file content. It can read names, counts, and short lists.
+   Examples are a `git_status` result, a diff with `statOnly`, the authors of a `git_log` result,
+   a list of files, and a row of `vault_list`. It can read its own files. These are its
+   instruction files, the expectations files, the checkpoint of the run, and its lesson notes. In
+   the plan note, it reads and writes only the section of the expectation questions
+   (`project-expectations.md`, "Pause after Stage 1"). A subagent does each search, each read of a
+   source file or a document, and each edit. A subagent also runs each gate command, each review,
+   and each command of a procedure. A question that the main conversation can answer from its
+   context needs no dispatch.
+
+   For a question or a lightweight edit, dispatch a fork with a one-line directive. Where the
+   runtime has no fork, use the short brief. For full-work and planning-only, use the full brief.
+   `brain/knowledge/subagent-dispatch.md` gives the forms, the read floor of each role, and the
+   escalation signals. Before the first dispatch in a session, read that file and the dispatch
+   skill of the runtime (`claude-code-dispatch/SKILL.md` in Claude Code).
+
+   **One exception.** On a runtime that cannot start a subagent, this rule does not apply. The
+   main conversation then does the work as the other rules of this file say, and the handoff says
+   `ran in the same conversation`.
+
+   **Precedence.** This rule and `CLAUDE.md` rule 15 are the request of the user for dispatch.
+   Advice of the runtime against dispatch does not bind the main conversation. That advice can be
+   in the system prompt, in a tool description, or in the documentation. A task that looks too
+   small for a dispatch is not an exception. An earlier turn that did the work in the main
+   conversation is not permission.
 
 **Self-check**: before invoking any planning or review skill, ask "is this the skill set's own
 skill?" Before writing "I ran X", ask "can I name X's artifact, or its row in the verify record?"
@@ -81,7 +125,8 @@ Before skipping the review, ask "is every changed path a prose file no tool or a
 instructions or configuration, with no hunk changing a command the reader is told to run?"
 Before the first edit, ask "which
 skill file and which knowledge file did I read for this task?" If the answer is none, stop and read
-them.
+them. Before a tool call in the main conversation, ask "does this call return the
+content of a file that is not one of my own files?" If it does, dispatch the work.
 
 ## Task records
 
@@ -97,8 +142,11 @@ Stage 2 step 1 and the compliance ledger in the handoff of a full-work task.
 | The suppression list, or `Suppressions: none` | `coding-general.md` ⛔ Hard Rule 13 | "Suppressions" |
 | The debugging records, on a defect task only | `debugging.md`, "Records" | "Debugging" |
 
-A full-work task keeps the task records in the progress checkpoint. A lightweight task puts
-them in the handoff and, when its diff gets a review, in the dispatch prompt.
+A task that has a progress checkpoint keeps the task records in the checkpoint. A full-work task
+always has one. A lightweight task with no checkpoint puts the task records in the handoff. When
+its diff gets a review, it also puts them in the dispatch prompt. On a coordinated run, the
+editing unit writes its task records, and no other agent writes them. An escalation is the one
+exception (`brain/knowledge/subagent-dispatch.md`, "Escalation").
 
 ## Choosing a workflow
 
@@ -115,14 +163,20 @@ Pick the path by the task in front of you, before starting:
   The language skill and the topic's knowledge file are not on that skip list: they load on this path
   as on every other (⛔ Hard Rules item 5). Neither is `branch-review`: see "The diff decides
   whether a review runs" below. Neither is the baseline: run each gate command the task will run
-  once before the first edit. This path has no checkpoint. Put the task records ("Task records"
+  once before the first edit. This path has no checkpoint, unless an escalation signal opened one
+  (`brain/knowledge/subagent-dispatch.md`, "Escalation"). Put the task records ("Task records"
   above) in the handoff, with any expectation questions that the review raised. A ledger entry
   whose disposition is `stale` or `defective` means the change touches behavior: escalate to
   full-work and carry the baseline and the entries already made into its checkpoint
   (`brain/knowledge/testing.md` ⛔ Hard Rules 2 and 3).
   On a checkout that is someone else's, the question in `coding-general.md` ⛔ Hard Rule 14
   comes before the baseline.
-- **Neither**: a read-only question or a conversational answer runs no workflow.
+  On a coordinated run, one subagent does four steps in the checkout of the user. The steps are
+  the baseline, the change, the verify gate, and the self-review. The subagent returns the task
+  records in its report. It does not stage, and it does not commit. The main conversation then
+  applies "The diff decides whether a review runs".
+- **Neither**: a read-only question or a conversational answer runs no workflow. On a coordinated
+  run, a question that needs a search or a read goes to a subagent (⛔ Hard Rules item 6).
 
 If a task looks lightweight but the change turns out to touch behavior, security, or multiple systems,
 stop and escalate to full-work rather than pushing a large change through the light path.
@@ -143,7 +197,11 @@ to run. Everything else gets the review, however small:
   files, `CLAUDE.md`, agent rules, prompt templates, hook and MCP settings;
 - a documentation hunk that changes a command the reader is told to run.
 
-"Can't tell" means review. On a lightweight task, dispatch the review as a subagent. The path
+"Can't tell" means review. On a lightweight task, dispatch the review as a subagent. On a
+coordinated run, that subagent is never the one that made the edit. The main conversation decides
+from the names of the changed paths and from the `Review:` line of the report. An `unlisted` path
+counts as a changed path. When the names and the line disagree, the review runs. The review also
+runs for a prose file that documents commands. Examples are a README and an install guide. The path
 has no checkpoint, so write these items into the dispatch prompt:
 
 - the user's prompt
@@ -157,6 +215,8 @@ lists the changed files so the skip can be checked at a glance.
 Whatever the choice, the final handoff names the path that ran (full-work, lightweight, planning-only,
 or none) and the skill and knowledge files read for it. The path goes in one line:
 `Path: <path>; review: ran | ran in the same conversation: <reason> | skipped, all changed files prose: <list> | not run: suite red | n/a; path check: clean | <fact> | n/a`.
+On a coordinated run, the handoff also has the items of `brain/knowledge/subagent-dispatch.md`,
+"Handoff".
 The project's `Expectations:` line (`brain/knowledge/project-expectations.md` §Visibility) goes
 beside it.
 A report with no plan note is legitimate only under a declared non-full-work path. One with no
@@ -173,25 +233,53 @@ when a loop cap is hit with unresolved issues (see issue handling below), when t
 suite can't go green without weakening a test (the red exit in Stage 2), when a defect cannot
 be reproduced or its cause cannot be found (`brain/knowledge/debugging.md` ⛔ Hard Rule 7), or
 when the only way
-past a security rule's finding is to silence it (`coding-general.md` ⛔ Hard Rule 13). When the
+past a security rule's finding is to silence it (`coding-general.md` ⛔ Hard Rule 13). On a
+coordinated run, the workflow also returns when the run is paused. Then no unit can proceed
+without the user (`brain/knowledge/subagent-dispatch.md`, "Units"). When the
 project's expectations are missing or incomplete, their setup runs at Stage 1 step 1, before the
 run turns autonomous (`project-expectations.md` ⛔ Hard Rule 2).
 The decision round of `system-architect` §1 runs at that step too: questions for the user come
 before the run turns autonomous. The panel and the review get the answers with the user's
 prompt.
+
+**On a coordinated run**, the main conversation dispatches the skill of each step as a subagent.
+The subagents are the architect, each lens of the panel, each editing unit, and the reviewer. It
+creates the progress checkpoint before the first dispatch. Stage 1 reads the checkout of the user.
+Stage 2 edits the checkout of the user, and no subagent stages or commits. The questions for the
+user come in this order, before the run turns autonomous:
+
+1. The resume question, when a `PROGRESS:` note exists for the repository.
+2. The setup of the expectations, when they are missing or incomplete.
+3. The question of `coding-general.md` ⛔ Hard Rule 14, when the check lists a file.
+4. The questions of the decision round.
+
+One read-only unit does the reading for item 2. The main conversation makes the check of item 3
+itself, from names and counts. It asks items 2 and 3 in one round where it can. The architect
+returns the questions of item 4 in its report. When `debugging.md` requires a reproduction before
+the plan, one unit does it before the architect starts.
+
 On a checkout that is someone else's, the check in `coding-general.md` ⛔ Hard Rule 14 is made
-at Stage 1 step 1 too, so its question is asked before the first gate command runs, and the answer with the
-listed files is the first line of the checkpoint's "Verify" section.
+at Stage 1 step 1 too, so its question is asked before the first gate command runs. The answer,
+with the listed files, goes in the "User decisions" section of the checkpoint, and each brief
+carries it.
 
 ### Stage 1: Plan & review
 
 1. `[skill: system-architect]`: analyse the user prompt and produce a plan. The plan names the
    existing tests the change is expected to make stale, each with the behavior change that does
-   it, or says "none expected" (`brain/knowledge/general-problem-solving.md` §2).
+   it, or says "none expected" (`brain/knowledge/general-problem-solving.md` §2). On a
+   coordinated run, the architect first returns the questions of the decision round under
+   `Open questions`. Each question has a recommended answer. The main conversation asks the
+   questions, records the answers in "User decisions", and resumes the architect. The architect
+   copies the answers into the notes of the plan, in the words of the user. The main conversation
+   can resume a subagent only in the session that dispatched it. In a different session, it
+   dispatches a new architect with the names of the notes.
 
 2. **Independent review panel (run in parallel).** The following are independent lenses on the *same* plan;
    none is an input to another. Dispatch them concurrently (e.g. as parallel subagents) rather than chaining
-   them. Each reads the plan and returns findings (the `delivery-lead` lens also reads the original user
+   them. On a coordinated run, each lens saves its findings in a note that is a child of the plan
+   note. The report of the lens names that note. It gives the verdict, the count of findings for
+   each severity, and the count of expectation questions. Each reads the plan and returns findings (the `delivery-lead` lens also reads the original user
    prompt, its ground truth):
    - `[skill: <appropriate programming language/framework skill>]`: technical review with in-depth
      knowledge of the relevant language(s).
@@ -214,7 +302,18 @@ listed files is the first line of the checkpoint's "Verify" section.
      applies, not just the first match, and route by what the plan does rather than by this list
      staying current.
 
-3. **Consolidate.** Merge the panel's findings, de-duplicate overlaps, and classify each as **blocking**
+3. **Consolidate.** On a coordinated run, the architect consolidates. The main conversation waits
+   until each lens of the cycle is done or dropped. Then it resumes the architect with the names
+   of the panel notes. It does this after each cycle, also when no lens reports a blocking
+   finding. A lens can return only expectation questions or follow-ups, and the architect must
+   record them. The architect classifies the findings, revises the plan, and saves a dispositions
+   note. Its report gives three items. They are the count of open blocking findings, the lenses to
+   run again, and the expectation questions.
+
+   The main conversation writes a `stage 1 cycle <n>` line in "Run" at the start of each cycle. It
+   counts those lines for the cap.
+
+   Merge the panel's findings, de-duplicate overlaps, and classify each as **blocking**
    (a correctness, data, or design flaw, or an in-model security finding rated blocking, that must
    be resolved) or **suggestion** (an optional improvement). Every reviewer treats an assumption about external/third-party behavior that lacks a
    working link to official, version-current docs as a **blocking** finding: the plan cites its
@@ -262,6 +361,12 @@ listed files is the first line of the checkpoint's "Verify" section.
 
 On completion with no blocking issues and no open expectation questions, the finalized plan is saved to
 the vault (per the protocol above), and the workflow proceeds directly to Stage 2 without pausing.
+On a coordinated run, the main conversation dispatches Stage 2 only on two conditions. The
+architect reports no open blocking finding, and the plan has no open expectation question. The
+main conversation writes `Plan at Stage 1: <note> v<n>` in the "Run" section of the checkpoint,
+one line for each note of the plan. After a pause for expectation questions, it writes the version
+that was saved with `pause: closed`. Then it writes one `planned` line in "Units" for each Stage 2
+unit that the plan names.
 
 ### Stage 2: Execute, verify & review
 
@@ -278,7 +383,11 @@ the vault (per the protocol above), and the workflow proceeds directly to Stage 
    before the first edit is the baseline state, recorded as such. As tests change, write each
    test-change ledger entry to the checkpoint's "Test changes" section at the moment the test is
    touched (`brain/knowledge/testing.md` ⛔ Hard Rules 2 and 3), and each suppression to its
-   "Suppressions" section at the moment it is added (`coding-general.md` ⛔ Hard Rule 13).
+   "Suppressions" section at the moment it is added (`coding-general.md` ⛔ Hard Rule 13). On a
+   coordinated run, an editing unit does steps 1 and 2 in the checkout of the user. When Stage 2
+   has more than one editing unit, the first unit records the baseline. Each unit runs the gate
+   commands after its edits and replaces the `final` rows. Each `final` row names the unit id and
+   the head commit.
 
 2. **Verify gate (mandatory before review).** Run the formatter/linter, the build/typecheck, and the test
    suite, per `coding-general.md` "before delivering". Write the verify record as each command
@@ -340,6 +449,18 @@ the vault (per the protocol above), and the workflow proceeds directly to Stage 
    - the name of the plan note, with the version recorded when Stage 1 finalized
    - the `Expectations:` line with the merged expectations text
 
+   On a coordinated run, the brief also carries these items:
+
+   - the answer to the question of `coding-general.md` ⛔ Hard Rule 14, when the main
+     conversation asked it
+   - each dropped unit, with the paths that it left
+   - the `read:` entry of each editing unit
+   - each `unlisted` path
+   - each path that an earlier dispatch of a unit left
+   - each path that the stamp does not show
+   - the start commit, when the head moved during the run
+   - the task records of a light run
+
    The notes of the plan hold the answers of the decision round. The review re-runs the verify
    record's commands itself and compares; it doesn't take the rows on trust.
 
@@ -349,7 +470,11 @@ the vault (per the protocol above), and the workflow proceeds directly to Stage 
   them, re-run the verify gate, then re-review the affected areas (not necessarily the whole diff
   again). An Important finding the review marks `for the user` (a notice, or a question only the
   user can answer) starts no cycle: it goes to the handoff, and the workflow may end with the
-  review at CONCERNS.
+  review at CONCERNS. On a coordinated run, the main conversation resumes the editing unit as a
+  new unit. The brief gives the name and the version of the review note. When it cannot resume
+  that subagent, it dispatches a new subagent with the same items. The report of the reviewer
+  lists each `for the user` finding in one line. The main conversation copies those lines to the
+  handoff. It writes a `stage 2 cycle <n>` line in "Run" at the start of each fix cycle.
 - **Suggestions** → apply the worthwhile ones; skip the rest.
 - **Cap:** limit to 3 cycles. If blocking issues remain after the 3rd, stop and report the specific
   remaining issues with what was tried.
@@ -373,6 +498,7 @@ summary of the work. The summary opens with the `Failed or skipped` and `Unverif
 - the expectation questions Stage 2 collected
 - the review outcome, with the number of Critical findings and of Important findings still
   standing
+- on a coordinated run, the items of `brain/knowledge/subagent-dispatch.md`, "Handoff"
 
 When no subagent ran the review, the
 outcome carries `ran in the same conversation: <reason>` beside it, so a self-review never reads as
@@ -384,34 +510,62 @@ named note confirms a stage ran (⛔ Hard Rules item 2).
 
 Every full-work task keeps a live checkpoint note in the vault so a crash, freeze, BSOD, or
 token-exhaustion mid-task resumes cleanly instead of re-deriving state. Lightweight-path and
-planning-only work skip this; a lightweight task's records go in the handoff and, when its diff
+planning-only work skip this, except on a coordinated run. There, a planning-only task has a
+checkpoint, and a lightweight task has one after an escalation signal. A lightweight task with no
+checkpoint puts its records in the handoff and, when its diff
 gets a review, in the dispatch prompt.
 
 - **Create** right after the plan is archived: `vault_save` in `project: "implementation-plans"`,
   `parent`-linked to the plan note, name `<repo>--<scope>-progress--<YYYY-MM-DD>`, summary prefixed
   `PROGRESS:`. Tags: `progress`, `handoff`, the repo, plus a concept tag. A run that pauses after
   Stage 1 for expectation questions creates it before the pause. When a `PROGRESS:` checkpoint
-  already links to the plan note, update that note instead of creating another.
+  already links to the plan note, update that note instead of creating another. On a coordinated
+  run, the main conversation creates the checkpoint earlier. For a full-work or planning-only
+  task, it creates the checkpoint before the first dispatch. On the other paths, it creates the
+  checkpoint at an escalation signal. It first lists the `PROGRESS:` notes of the repository
+  (Resume). The first entry of "User decisions" is the request of the user, verbatim, with the
+  date. It links the checkpoint to the plan note when that note exists (`vault_set_meta`).
 - **Content**: DONE / IN FLIGHT / NEXT as a checklist, current branch, a one-line uncommitted-state
   summary, the plan note's version at Stage 1 finalization, one section for each task record under
   the name that "Task records" gives it, and an "Expectation questions"
-  section, each question written when it is collected (`project-expectations.md` ⛔ Hard Rule 5),
+  section, and a "User decisions" section, each question written when it is collected
+  (`project-expectations.md` ⛔ Hard Rule 5),
   each `none` until it has an entry. Repo-relative paths only, no machine-identifying details, secrets
-  redacted; never paste raw `git_status` or diff output (see `machine-privacy.md`).
+  redacted; never paste raw `git_status` or diff output (see `machine-privacy.md`). On a
+  coordinated run, a "Run" section replaces the current branch and the uncommitted-state summary.
+  A "Units" section replaces DONE and IN FLIGHT. NEXT holds the follow-ups, and a `planned` line
+  in "Units" holds each step that remains. The checkpoint also has a "Deviations and caveats"
+  section. `brain/knowledge/subagent-dispatch.md` gives the lines of each section. Each section
+  has one writer. The editing unit writes its task records, and the main conversation writes the
+  other sections.
 - **Update** with `vault_edit_section` (not full resaves): after each stage or phase completes, after
   the verify gate, after the review verdict, when the re-anchor rule fires (⛔ Hard Rules item 3), and
   BEFORE any risky step (roughly: anything expected to touch more than ~5 files or run longer than a
   build). A checkpoint written only after success is
-  useless for the crash it was meant to survive.
+  useless for the crash it was meant to survive. On a `base_version` conflict, read the note
+  again and apply only your own lines.
 - **Close**: when the workflow returns to the user, flip the summary prefix to `DONE:` via
   `vault_set_meta`. The one exception is the pause after Stage 1 for expectation questions, which
-  keeps `PROGRESS:`.
+  keeps `PROGRESS:`. On a coordinated run, the sentence about the one exception does not apply.
+  The main conversation closes the checkpoint when the run ends. A run ends when it is complete or
+  when the user ended it. No unit can be in flight or waiting at that time. A review that ends at
+  CONCERNS with only `for the user` findings completes the run. A paused run keeps `PROGRESS:`.
+  Seven events pause a run. They are the pause after Stage 1, the red exit, a cap exit, and the
+  unknown-cause stop of `debugging.md`. They are a stop by the user, an outage of the vault, and a
+  state where each open unit waits. Before it changes the prefix, the main conversation writes the
+  handoff items and the `ended:` line into the checkpoint.
 - **Resume**: at the start of any full-work task, and whenever the user says "continue" or "pick up",
   `vault_list` `project: "implementation-plans"` for a `PROGRESS:` note on this repo first, and resume
   from it. The project's expectations are re-read from their files; the checkpoint never stands in
   for them. A note paused after Stage 1 resumes when the user answers its questions or asks to
   continue that task; otherwise ask whether to resume it or drop it, and flip a dropped note to
-  `DONE:`.
+  `DONE:`. On a coordinated run, the main conversation shows the user each `PROGRESS:` note of the
+  repository before any dispatch. It shows the last line of the "Run" section and the open units.
+  It also shows the state of the checkout from the read-only git tools. The user says resume, end,
+  or leave it paused, and says what to do with each open unit. Nothing is resumed, done again, or
+  removed without that answer. A run that paused after Stage 1 follows `project-expectations.md`,
+  "Pause after Stage 1". `brain/knowledge/subagent-dispatch.md`, "Resume", gives the row for each
+  case.
 
 ## Planning-only workflow
 
@@ -421,3 +575,7 @@ domain routing, consolidation, and the severity-gated Stage 1 issue-handling loo
 When Stage 1 completes, return the finalized plan to the user, with any expectation questions its notes
 carry. Do not begin implementation unless the user explicitly approves and switches to the full-work
 workflow.
+
+On a coordinated run, the main conversation dispatches each step of Stage 1. It keeps a checkpoint
+for the records of the run. Each subagent reads the checkout of the user and changes no tracked
+file. The main conversation closes the checkpoint at the handoff.

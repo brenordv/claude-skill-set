@@ -141,7 +141,9 @@ large note into linked children). Never use `parent` to group artifacts into an 
 
 **Progress checkpoints** live in `implementation-plans` too: `parent`-linked to their plan note, named
 `<repo>--<scope>-progress--<YYYY-MM-DD>`, summary prefixed `PROGRESS:` while live and flipped to `DONE:`
-(via `vault_set_meta`) when the work lands. The prefix is what lets plan retrieval skip them, so keep it
+(via `vault_set_meta`) when the work lands. On a coordinated run, the checkpoint can exist before
+its plan note, and it closes when the run ends (`task-workflows.md`, "Progress checkpoints"). The
+prefix is what lets plan retrieval skip them, so keep it
 accurate. Mechanics live in `task-workflows.md` §"Progress checkpoints (crash recovery)".
 
 This is a **two-sided** protocol; the save half is worthless without the retrieve half.

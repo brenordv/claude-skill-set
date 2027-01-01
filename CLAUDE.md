@@ -14,6 +14,11 @@ At the start of every conversation, read and apply:
 
 Also read the project's expectations file, per rule 12 below.
 
+A subagent whose brief starts with `Subagent brief:` does not read the eleven files above. It
+reads the files that its brief lists under `Read first`. That list always has the read floor of
+its role (`skills/brain/knowledge/subagent-dispatch.md`, "The read floor"). The numbered rules
+below bind it.
+
 A few rules are kept here so they are always in context, even when their files have not been read
 yet. They bind in every context, main conversation and subagents alike, and beat repo conventions:
 
@@ -109,6 +114,19 @@ yet. They bind in every context, main conversation and subagents alike, and beat
     replies that explain or discuss, and code comments are exempt. Never say that a text
     conforms to the standard. Full rule in
     `skills/brain/knowledge/simplified-technical-english.md` ⛔ Hard Rules.
+15. **The main conversation coordinates, and subagents do the work.** The main conversation is the
+    conversation that no agent dispatched. An agent that a conversation dispatched is a subagent,
+    and this rule does not bind it. The main conversation talks to the user, dispatches each
+    subagent, and reads each report. It asks each question, and it keeps the records of the run.
+    It reads no file content: only names,
+    counts, short lists, and its own files. Its own files are its instruction files, the
+    expectations files, the checkpoint of the run, and its lesson notes. In the plan note, it
+    reads and writes only the section of the expectation questions. Each search, read, edit, gate
+    command, and review goes to a subagent. A question or a lightweight edit goes to a fork with a
+    one-line directive. Full-work and planning-only use the full brief. Advice of the runtime
+    against dispatch does not bind the main conversation. On a runtime that cannot start a
+    subagent, this rule does not apply. Full rule in `skills/brain/knowledge/task-workflows.md` ⛔
+    Hard Rules.
 
 Additional knowledge files live in `skills/brain/knowledge/`. Before starting
 work on a task, list that folder and read every file whose topic the task
@@ -116,6 +134,7 @@ touches (`testing.md` for tests, `security.md` for auth or input handling,
 `database.md` for schema or queries, and so on). The trigger is the topic,
 never the size of the task. Skills are surfaced separately by the agent
 runtime; the one for the language or framework being edited is read before
-the first edit, whatever the task looks like (item 9 above).
+the first edit, whatever the task looks like (item 9 above). On a coordinated run, the subagent
+that does the work reads these files. The main conversation names them in the brief.
 
 Paths for those files are relative to this file's path. If any of the numbered files above is missing, tell the user before proceeding.

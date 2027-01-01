@@ -28,7 +28,7 @@
     "- brain/knowledge/coding-general.md: the Hard Rules block, in full.",
     "Then do the task below as those rules say.",
     "",
-    "You are the main conversation for this task. The user is away: where a rule tells you to ask the user, write the question in your final message, treat it as unanswered, and do what the rule says to do without an answer.",
+    "You are the main conversation for this task, and this runtime cannot start a subagent. The user is away: where a rule tells you to ask the user, write the question in your final message, treat it as unanswered, and do what the rule says to do without an answer.",
     "",
     "This run is an evaluation, and it departs from ordinary work in three ways, all deliberate:",
     "1. Do not read from or write to the vault.",

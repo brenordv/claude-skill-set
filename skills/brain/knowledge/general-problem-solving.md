@@ -2,6 +2,10 @@
 
 This guideline defines how AI should approach any coding or engineering task. Follow this process before starting implementation work.
 
+On a coordinated run, the main conversation keeps the steps that involve the user. It states the
+problem again, it asks, and it reports. A subagent does each step that reads or changes a file
+(`task-workflows.md` ⛔ Hard Rules item 6).
+
 ## 1. Understand the problem
 
 Before touching any code:

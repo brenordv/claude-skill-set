@@ -79,6 +79,8 @@ Write these items when the run gives them:
 - `Cause: <one sentence>, proven by <the run> | not found`.
 - What blocks a regression test, when no test can reach the defect.
 
-On a full-work task, write them in the "Debugging" section of the progress checkpoint. Before
-the checkpoint exists, write them in the notes of the plan. On other paths, put them in the
-handoff and in the prompt that dispatches the review.
+On a task that has a progress checkpoint, write them in the "Debugging" section of the
+checkpoint. Before the checkpoint exists, write them in the notes of the plan. On other paths, put
+them in the handoff and in the prompt that dispatches the review. On a coordinated run, the unit
+that debugs writes the records. When the cause is unknown, its report has `Outcome: blocked` and
+names this stop. The run is then paused.

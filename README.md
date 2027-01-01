@@ -109,6 +109,8 @@ coding task before work starts and sends it down one of four paths:
   stay, and `branch-review` runs unless the diff is all prose.
 - None: a question or a conversation.
 
+In Claude Code, the main conversation coordinates each run, and subagents do the work.
+
 Each stage leaves a record in the vault, so a later task can read earlier plans and reviews, and
 a task that crashed can resume. [`workflows.md`](workflows.md) describes the paths, the full-work
 pipeline, its loop caps, and the vault archives.
@@ -184,6 +186,7 @@ The full rules are in
 | `ticket-description`           | Drafts a ticket title and description from a branch or via Q&A; retrieves precedent and archives it                                                                     |
 | `visual-design`                | High-end visual design: premium/Apple-like pages, UIs, and motion, plus preset artifact themes |
 | `startup-founder`              | Startup strategy: idea validation, user interviews, product briefs, personas, competitor analysis, MVP scoping, pricing, metrics, go-to-market, launch copy, pitch decks, fundraising |
+| `claude-code-dispatch`         | How Claude Code dispatches, resumes, and stops a subagent, and the optional agent definition                                                                            |
 
 ## The knowledge layer
 
@@ -212,7 +215,8 @@ agent loads the files below when a task touches their topic:
 | A stack of GitHub pull requests | [`github-pr-stacks.md`](skills/brain/knowledge/github-pr-stacks.md) |
 | A deployment or an operations task | [`devops-operations.md`](skills/brain/knowledge/devops-operations.md) |
 | Game code | [`coding-gamedev.md`](skills/brain/knowledge/coding-gamedev.md) |
-| A gap in an MCP server, or a brief for a subagent | [`mcp-operations-protocol.md`](skills/brain/knowledge/mcp-operations-protocol.md) |
+| A gap in an MCP server, or a restatement for a brief | [`mcp-operations-protocol.md`](skills/brain/knowledge/mcp-operations-protocol.md) |
+| Before the first dispatch of a subagent in a session | [`subagent-dispatch.md`](skills/brain/knowledge/subagent-dispatch.md) |
 | A new rule for a skill | [`skill-authoring.md`](skills/brain/knowledge/skill-authoring.md) |
 
 The knowledge layer also learns. When the agent hits a trap, it saves a lesson to the pinned

@@ -297,7 +297,12 @@ silenced to get a green run is not.
     changed since the answer. The check and the question belong to the main conversation, before
     it dispatches work that runs the branch's scripts. A subagent asks no one and holds no
     script back on a check of its own; when the question was asked, its brief carries the
-    answer, and after a no it records the gate as `not run: branch scripts declined`.
+    answer, and after a no it records the gate as `not run: branch scripts declined`. On a
+    coordinated run, the main conversation makes the check with the read-only git tools. It reads
+    the authors of the commits, the counts, and the names of the changed scripts and agent files.
+    It reads no file content, and it dispatches no subagent for the check. It makes the check
+    before the first unit that edits a file or runs a command of the repository. The directive or
+    brief of each such unit carries the answer of the user.
 
     Fires: a pull request branch from a fork that changes a build script. Doesn't fire: the
     user's own feature branch once it holds a commit of theirs; a shared branch with a
@@ -394,6 +399,7 @@ conventions this skill set has since moved past. Who wins is not yours to decide
   generalizes beyond the repo.
 - **When you can't ask** (an autonomous workflow stage, a subagent), follow the repo's pattern
   for consistency and flag the conflict prominently in the handoff so the user can overturn it.
+  A subagent also lists the conflict under `Deviations` in its report.
 
 ## 3. Code organization
 

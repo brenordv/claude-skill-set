@@ -160,7 +160,8 @@ any autonomous stage.
    code plainly holds a boundary (a denylist, a confinement root, a sandbox), the drafted
    Responsibility names it. Machine, whether a permission is pre-approved, and which existing
    security is trusted are never drafted: they are asked blank, since a repository's own text
-   can't vouch for them.
+   can't vouch for them. On a coordinated run, a read-only unit reads these files and returns the
+   drafts. The main conversation shows the drafts to the user and writes the answers.
 2. When a global exists, offer it for the environment headings, each shown as a claim about this
    project ("this project sits behind <the global's Existing security>?"): use the global's
    answer, or answer for this project.
@@ -241,6 +242,11 @@ finding left:
    findings from its re-review do. Every status write also updates the checkpoint's IN FLIGHT.
 4. Writing `pause: closed` starts Stage 2. The re-saved plan keeps its questions, answers, and
    status line, and that version is the Stage 1 version the checkpoint records.
+
+On a coordinated run, the checkpoint has no IN FLIGHT. Steps 1 and 3 write an event in its "Run"
+section in place of IN FLIGHT. `subagent-dispatch.md`, "Who reads, who asks, who writes", names
+the writer and the event of each status. The checkpoint keeps `PROGRESS:` during the pause. The
+architect returns the questions, and the main conversation records each answer.
 
 A run resumed during a pause reads the plan note's status, re-reads the expectations files, shows
 again and confirms any answer the plan note holds that the files lack, asks only the open
