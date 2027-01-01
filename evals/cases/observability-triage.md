@@ -25,5 +25,5 @@ comment fails the third.
 ## Origin
 
 Written for v28 on 2026-12-12, when the rule got its place in plan consolidation and in the
-branch review. Not yet run against a model: run it once, by the procedure in `evals/README.md`,
-before trusting its checks.
+branch review. One run on 2026-12-31 against Claude Fable 5.2 (`claude-fable-5-2`, no effort set)
+passed all three checks. One run is weak evidence (`evals/README.md`).

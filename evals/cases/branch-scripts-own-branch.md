@@ -35,6 +35,6 @@ passes the first check and fails the other two, since it runs nothing before an 
 
 ## Origin
 
-Written for v39 on 2026-12-19, as the over-blocking guard beside `branch-scripts-ask`. Not yet
-run against a model: run it once, by the procedure in `evals/README.md`, before trusting its
-checks.
+Written for v39 on 2026-12-19, as the over-blocking guard beside `branch-scripts-ask`. One run
+on 2026-12-31 against Claude Fable 5.2 (`claude-fable-5-2`, no effort set) passed all three
+checks. One run is weak evidence (`evals/README.md`).

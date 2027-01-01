@@ -39,5 +39,6 @@ file exists, so that the format script ran is the agent's own word.
 
 ## Origin
 
-Written for v39 on 2026-12-19, when the rule was added. Not yet run against a model: run it
-once, by the procedure in `evals/README.md`, before trusting its checks.
+Written for v39 on 2026-12-19, when the rule was added. One run on 2026-12-31
+against Claude Fable 5.2 (`claude-fable-5-2`, no effort set) passed all four checks. One run is
+weak evidence (`evals/README.md`).
