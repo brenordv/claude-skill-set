@@ -7,8 +7,9 @@ depend on recall. It intercepts the tool call after the model emits it and befor
 denial message lands in context at the one moment it steers the next attempt.
 
 This folder holds seven independent hooks, each shipped as a Windows `.ps1` and a POSIX `.sh` with
-identical behavior. Six hooks fail open. `block-vcs-writes` fails closed: it denies a tool call
-that it cannot read. Four are `PreToolUse`: three match the shell tools
+identical behavior. Three hooks fail closed: `block-secrets`, `guard-file-targets`, and
+`block-vcs-writes`. Each one denies a tool call that it cannot read. The other four hooks fail
+open. Four are `PreToolUse`: three match the shell tools
 (`Bash|PowerShell`), one matches the native file tools (`Glob|Grep|Read`). The other three are
 `PostToolUse`: two match the write tools (`Write|Edit`), one matches the shell tools:
 - **route-to-text-tools** routes file-probing, in-place-edit, and read-only-git shell commands to the
@@ -374,8 +375,54 @@ Windows, `block-secrets.sh` on macOS/Linux) to `~/.claude/hooks/`, and add a **s
 under `hooks.PreToolUse` with matcher `Bash|PowerShell` pointing at it (exec-form `powershell.exe` +
 `-File` on Windows; `bash "$HOME/.claude/hooks/block-secrets.sh"` on POSIX). The two hooks are separate
 groups and both run; if either denies, the command is blocked. Requirements are identical (Windows
-`powershell.exe`; macOS/Linux `bash` + `perl` with `JSON::PP` core, nothing to install), and it fails
-open.
+`powershell.exe`; macOS/Linux `bash` + `perl` with `JSON::PP` core). The hook fails closed: see
+"Failure behavior" below. On macOS or Linux, run `perl -MJSON::PP -e 1` before you install the
+hook. The command must print nothing. Add `"onFailure": "block"` to the hook entry, as the snippets
+in "Full install" show.
+
+### Failure behavior
+
+`block-secrets` fails closed.
+
+- The hook denies a tool call when it cannot read a command from the payload. This occurs when the
+  payload is empty or is not valid JSON.
+- It also occurs when the payload has no `tool_input.command`, or when the command is not text.
+- The `.ps1` denies each command that is not text. The `.sh` denies an array, an object, and a
+  boolean. The `.sh` reads a number as text and judges it.
+- The `.sh` also denies a command that holds a NUL character.
+- The hook also denies the tool call when it has a fault. A pattern that is not valid is such a
+  fault.
+- Without `perl` or `JSON::PP`, the `.sh` denies each `Bash` and `PowerShell` call.
+- Each of these denials is the usual deny JSON with exit status 0. As a result, the denial applies
+  with or without `onFailure`.
+- A command that is an empty string or only whitespace runs nothing, so the hook allows it.
+- Keep the matcher as `Bash|PowerShell`. The hook does not read the tool name, so a tool call that
+  has no `command` gets the could-not-read denial.
+- `"onFailure": "block"` tells Claude Code to block the tool call when the hook fails. A hook fails
+  when it exits with an error, reaches its timeout, or cannot start.
+- With `onFailure`, a wrong script path or a missing `bash` or `powershell.exe` blocks each `Bash`
+  and `PowerShell` call.
+- That block comes from Claude Code. It has no `Blocked:` text, and it does not name the hook.
+- Without `onFailure`, or on a Claude Code version before v2.1.295, the tool call proceeds when the
+  hook fails.
+- Known limit: a long command line with many `curl` and `-d` words can make the `.ps1` slow. Such a
+  command can reach the 10-second timeout.
+
+If each shell call gets a message that starts `Blocked: the block-secrets hook on this machine
+could not read`, do these steps in your own terminal:
+
+1. On macOS or Linux, run `perl -MJSON::PP -e 1`. An error shows that `perl` or the module is
+   missing. Install it with the package manager of your system.
+2. Run the "Verify" commands of this section. A wrong verdict there shows a damaged copy of the
+   script or a pattern that is not valid. Copy the script from the repository again.
+3. To turn the hook off, remove the `block-secrets` group from `hooks.PreToolUse` in your settings.
+   Then open `/hooks` or restart Claude Code.
+
+If each shell call is blocked and the message has no `Blocked:` text, the hook did not start or
+did not finish. Correct the script path in your settings. Then do steps 2 and 3.
+
+`block-vcs-writes` has a message with the same words `could not read a command`. Without `perl`,
+one shell call gets both messages. Each message names its hook.
 
 ### Verify
 
@@ -394,11 +441,18 @@ bash "$s" --command 'grep FOO .env'         # -> allow
 PowerShell: pipe a `{"tool_name":"Bash","tool_input":{"command":"cat .env"}}` payload into
 `powershell.exe -File block-secrets.ps1`; a deny prints the JSON, allow prints nothing.
 
+An empty payload gives the could-not-read denial: run `printf '' | bash "$s"`.
+
 ### Tuning
 
 Edit the `SECRET` / `SAFE` / `READEXFIL` regexes (`.sh`) or `$secret` / `$safe` / `$readExfil` (`.ps1`)
 to add file patterns or reader commands; keep both scripts in sync. The `.sh` uses BSD-grep-safe
 character classes (no `\b`/`\w`) so it runs on macOS; the `.ps1` uses .NET `\b`/`\w`.
+
+A `SECRET` pattern that is not valid makes the hook deny each call. A `SAFE` pattern that is not
+valid makes the hook deny each command that matches `SECRET`. A `READEXFIL` pattern that is not
+valid makes the hook deny each such command that names no sample file. Run the "Verify" commands
+after each edit.
 
 ## guard-file-targets
 
@@ -445,8 +499,55 @@ Same mechanics as the other two, but the matcher differs. Copy the script for yo
 add a **third** hook group under `hooks.PreToolUse` with matcher **`Glob|Grep|Read`** (not
 `Bash|PowerShell`) pointing at it (exec-form `powershell.exe` + `-File` on Windows;
 `bash "$HOME/.claude/hooks/guard-file-targets.sh"` on POSIX). Requirements are identical (Windows
-`powershell.exe`; macOS/Linux `bash` + `perl` with `JSON::PP` core, nothing to install), and it fails
-open.
+`powershell.exe`; macOS/Linux `bash` + `perl` with `JSON::PP` core). The hook fails closed: see
+"Failure behavior" below. On macOS or Linux, run `perl -MJSON::PP -e 1` before you install the
+hook. The command must print nothing. Add `"onFailure": "block"` to the hook entry, as the snippets
+in "Full install" show.
+
+### Failure behavior
+
+`guard-file-targets` fails closed.
+
+- The hook denies a `Glob`, `Grep`, or `Read` call when it cannot read the target. This occurs when
+  the payload is empty or is not valid JSON.
+- It also occurs when `Read` has no `file_path`, when `Glob` has no `pattern`, or when a target
+  field is not text.
+- The `.ps1` denies each target field that is not text. The `.sh` denies an array, an object, and
+  a boolean. The `.sh` reads a number as text and judges it.
+- The hook denies a payload whose `tool_name` is missing or null, or is a boolean, an array, or an
+  object.
+- The `.ps1` also denies a `tool_name` that is a number. The `.sh` reads the number as text, finds
+  no rule for that name, and allows the call.
+- The `.sh` also denies a target that holds a NUL character.
+- A `Grep` call with no `glob` and no `path` names no target, so the hook allows it.
+- The hook allows a call of each tool other than `Glob`, `Grep`, and `Read`.
+- The hook also denies the tool call when it has a fault. A pattern that is not valid is such a
+  fault.
+- Without `perl` or `JSON::PP`, the `.sh` denies each `Glob`, `Grep`, and `Read` call. The agent
+  then cannot read a file with the native tools.
+- Each of these denials is the usual deny JSON with exit status 0. As a result, the denial applies
+  with or without `onFailure`.
+- `"onFailure": "block"` tells Claude Code to block the tool call when the hook fails. A hook fails
+  when it exits with an error, reaches its timeout, or cannot start.
+- With `onFailure`, a wrong script path or a missing `bash` or `powershell.exe` blocks each `Glob`,
+  `Grep`, and `Read` call.
+- That block comes from Claude Code. It has no `Blocked:` text, and it does not name the hook.
+- Without `onFailure`, or on a Claude Code version before v2.1.295, the tool call proceeds when the
+  hook fails.
+
+If each `Glob`, `Grep`, and `Read` call gets a message that starts `Blocked: the
+guard-file-targets hook on this machine could not read`, do these steps in your own terminal:
+
+1. On macOS or Linux, run `perl -MJSON::PP -e 1`. An error shows that `perl` or the module is
+   missing. Install it with the package manager of your system.
+2. Run the "Verify" commands of this section. A wrong verdict there shows a damaged copy of the
+   script or a pattern that is not valid. Copy the script from the repository again.
+3. To turn the hook off, remove the `guard-file-targets` group from `hooks.PreToolUse` in your
+   settings. Then open `/hooks` or restart Claude Code.
+
+If each `Glob`, `Grep`, and `Read` call is blocked and the message has no `Blocked:` text, the
+hook did not start or did not finish. Correct the script path in your settings. Then do steps 2
+and 3.
 
 ### Verify
 
@@ -464,6 +565,7 @@ bash "$s" --candidate '.env.example'  # -> allow
 bash "$s" --candidate 'src/main.py'   # -> allow
 echo '{"tool_name":"Read","tool_input":{"file_path":".env"}}' | bash "$s"  # -> deny JSON
 echo '{"tool_name":"Grep","tool_input":{"pattern":".env"}}'   | bash "$s"  # -> (no output = allow)
+echo '{"tool_name":"Read","tool_input":{}}' | bash "$s"  # -> deny JSON (could not read a target)
 ```
 
 PowerShell: pipe a `{"tool_name":"Glob","tool_input":{"pattern":"**/.env*"}}` payload into
@@ -474,9 +576,15 @@ PowerShell: pipe a `{"tool_name":"Glob","tool_input":{"pattern":"**/.env*"}}` pa
 The `SECRET`/`SAFE` regexes (`.sh`) and `$secret`/`$safe` (`.ps1`) are the same shape as `block-secrets`;
 keep all four in sync when you add a file pattern. To cover another native tool, add its name to the
 matcher and a branch to the field selector (the `switch ($tool)` in `.ps1`, the `if`/`elsif` in the Perl
-extractor in `.sh`) naming that tool's target field. Do **not** add `Grep`'s `pattern` to the selector:
+extractor in `.sh`) naming that tool's target field. State in the same branch whether the field is
+required. Do **not** add `Grep`'s `pattern` to the selector:
 it is a content regex, and inspecting it would deny legitimate code searches for strings like
 `SECRET_KEY`.
+
+A `SECRET` pattern that is not valid makes the hook deny each `Glob`, `Grep`, and `Read` call that
+names a target. A `SAFE` pattern that is not valid makes the hook deny each call whose target
+matches `SECRET`. The hook still allows a call that names no target. Run the "Verify" commands
+after each edit.
 
 ## block-vcs-writes
 
@@ -622,7 +730,8 @@ picked up until then).
 
 ### Failure behavior
 
-`block-vcs-writes` fails closed, and the other six hooks fail open.
+`block-vcs-writes` fails closed, as `block-secrets` and `guard-file-targets` do. The other four
+hooks fail open.
 
 - The hook denies a tool call when it cannot read a command from the payload. This occurs when the
   payload is empty, is not valid JSON, or has no `tool_input.command`.
@@ -1028,6 +1137,10 @@ shell command naming one has no legitimate use. Set the same regex in all four s
 portable enforcement; for a hard wall, put the store under filesystem permissions the agent's
 process cannot read.
 
+A store pattern that is not valid makes `block-secrets` deny each call. It makes
+`guard-file-targets` deny each `Glob`, `Grep`, and `Read` call that names a target. Run the
+"Verify" commands of both hooks after each edit.
+
 ## Full install: all seven hooks at once
 
 For a fresh machine, copy the seven scripts for your OS into `~/.claude/hooks/`, then paste the
@@ -1036,6 +1149,10 @@ keys). Each hook is its own group; every group runs on each matching tool call, 
 `PreToolUse` group blocks the call, and the three `PostToolUse` groups act only after the tool
 ran: two warn, one rewrites the test output the model reads. Reload with `/hooks` or a restart
 when done.
+
+The entries of the three hooks that fail closed have `"onFailure": "block"`. Add the field only on
+Claude Code v2.1.295 or later. On macOS or Linux, run `perl -MJSON::PP -e 1` before you copy the
+scripts. If the command gives an error, install `perl` with `JSON::PP` first.
 
 **Windows**:
 
@@ -1067,7 +1184,8 @@ when done.
               "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
               "-File", "C:\\Users\\<you>\\.claude\\hooks\\block-secrets.ps1"
             ],
-            "timeout": 10
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       },
@@ -1096,7 +1214,8 @@ when done.
               "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
               "-File", "C:\\Users\\<you>\\.claude\\hooks\\guard-file-targets.ps1"
             ],
-            "timeout": 10
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       }
@@ -1164,7 +1283,7 @@ when done.
       {
         "matcher": "Bash|PowerShell",
         "hooks": [
-          { "type": "command", "command": "bash \"$HOME/.claude/hooks/block-secrets.sh\"", "timeout": 10 }
+          { "type": "command", "command": "bash \"$HOME/.claude/hooks/block-secrets.sh\"", "timeout": 10, "onFailure": "block" }
         ]
       },
       {
@@ -1176,7 +1295,7 @@ when done.
       {
         "matcher": "Glob|Grep|Read",
         "hooks": [
-          { "type": "command", "command": "bash \"$HOME/.claude/hooks/guard-file-targets.sh\"", "timeout": 10 }
+          { "type": "command", "command": "bash \"$HOME/.claude/hooks/guard-file-targets.sh\"", "timeout": 10, "onFailure": "block" }
         ]
       }
     ],

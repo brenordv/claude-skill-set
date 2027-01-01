@@ -239,10 +239,10 @@ Run all of this before writing the manifest.
 5. When hooks were installed, grade the installed copies with the harness from the clone:
    `bash tools/test-hooks.sh --hooks-dir ~/.claude/hooks`, or on Windows
    `powershell -NoProfile -ExecutionPolicy Bypass -File tools/test-hooks.ps1 -HooksDir "$env:USERPROFILE\.claude\hooks"`.
-   Six of the hooks fail open, so a script with a copy error enforces nothing and shows no error.
-   `block-vcs-writes` fails closed for a payload that it cannot read, and its install snippet
-   blocks the call when the script fails. The harness is the only structural check. It tests
-   script correctness; the spot-checks in the Verify section of
+   Four of the hooks fail open, so a script with a copy error enforces nothing and shows no error.
+   `block-secrets`, `guard-file-targets`, and `block-vcs-writes` fail closed for a payload that
+   they cannot read. Their install snippets block the call when the script fails. The harness is
+   the only structural check. It tests script correctness; the spot-checks in the Verify section of
    `security-hardening.md` test the registration wiring, and the two layers don't substitute for
    each other.
 

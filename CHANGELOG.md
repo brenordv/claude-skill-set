@@ -1,5 +1,44 @@
 # Changelog
 
+## v46
+- Before you copy the new scripts on macOS or Linux, run `perl -MJSON::PP -e 1`. If the command
+  fails, the three hooks that fail closed deny each call that they guard.
+- Run `claude --version`. Add `"onFailure": "block"` to your settings only on v2.1.295 or later.
+- After you copy the scripts, open `/hooks` or restart Claude Code.
+- `block-secrets` and `guard-file-targets` now fail closed. Each hook denies a tool call when the
+  payload is empty or is not valid JSON, and when the hook has a fault.
+- `block-secrets` denies a tool call that has no `tool_input.command`, or whose command is not
+  text. An array in the command is not text.
+- The `.ps1` scripts deny each command and each target field that is not text. The `.sh` scripts
+  deny an array, an object, and a boolean. The `.sh` scripts read a number as text and judge it.
+- `block-secrets.ps1` gave the secret denial for an array in the command. It now gives the
+  could-not-read denial.
+- `guard-file-targets` denies a `Read` call with no `file_path`, a `Glob` call with no `pattern`,
+  and a target field that is not text.
+- `guard-file-targets` still allows a `Grep` call with no `glob` and no `path`. It allows a call
+  of each tool other than `Glob`, `Grep`, and `Read`.
+- The two `.sh` scripts now deny a command or a target that holds a NUL character.
+- The two `.sh` scripts now deny the call when `grep` has a fault. A pattern that is not valid is
+  such a fault. Before, it allowed the call.
+- Without `perl` or `JSON::PP`, the `.sh` of `block-secrets` denies each `Bash` and `PowerShell`
+  call. The `.sh` of `guard-file-targets` denies each `Glob`, `Grep`, and `Read` call.
+- Each of the two hooks has a third deny message for a tool call that it cannot read. The message
+  names the possible causes and the step that turns the hook off.
+- The four scripts now print fixed JSON for each denial. Before, each `.sh` started `perl` a
+  second time, and a failure there allowed the call.
+- The two `.ps1` scripts now read their input as UTF-8 and use strict mode.
+- The "Full install" snippets in `hooks/README.md` now have `"onFailure": "block"` for the two
+  hooks.
+- With `onFailure`, a `guard-file-targets` hook that cannot start blocks each `Glob`, `Grep`, and
+  `Read` call. That block has no text from the hook.
+- "Failure behavior" in each of the two hook sections of `hooks/README.md` has the steps that
+  find the cause and the step that turns the hook off.
+- Each `perl` program in a `.sh` hook now removes the current directory from the module search
+  path. Before, an old `perl` could load a module from the session directory.
+- `tools/hook-cases.tsv` has 18 new rows: 6 for `block-secrets` and 12 for `guard-file-targets`.
+  The case count is now 287.
+- This version adds no eval case, no lint check, no new hook, and no `CLAUDE.md` change.
+
 ## v45
 - `block-vcs-writes` now reads each command two times, and it denies a write that either pass
   finds. The first pass is the old pass. The second pass honors quotes, escape characters, and
