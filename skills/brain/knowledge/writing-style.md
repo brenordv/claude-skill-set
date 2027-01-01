@@ -40,7 +40,7 @@ in this file: "Vary sentence length", "Vary how items open", "Fragments are fine
   configuration, it's code." The strawman-then-reveal rhythm is a tell. Say what the thing is.
 - **Don't dodge "is" and "has."** No "serves as," "stands as," "functions as," "acts as," "represents"
   where "is" would do; no "boasts," "features," "offers" where "has" would do; no "refers to" opening a
-  definition. One study measured a drop of more than 10% in "is" and "are" in academic writing in
+  definition. One study measured a drop of more than 10% in "is" and "are" in arXiv abstracts in
   2023 ([Geng and Trotta](https://arxiv.org/abs/2404.08627)). "The parser is the entry point," not
   "the parser serves as the entry point."
 - **No significance inflation.** "Plays a crucial/key/vital role," "marks a significant shift," "a

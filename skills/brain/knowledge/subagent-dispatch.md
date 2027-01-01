@@ -462,8 +462,9 @@ ended: <complete | by the user>
 
 Write a `stage` line at the start of each cycle of Stage 1 and of Stage 2. For Stage 2, the count
 of those lines is the count for the cap. For Stage 1, the first line is the first pass of the
-panel, and the count for the cap is the count of the lines after it. A cycle that an expectation
-answer causes writes no `stage` line. An automatic re-dispatch writes no `stage` line.
+panel. For Stage 1, the count for the cap is the count of the lines after that line. A cycle
+that an expectation answer causes writes no `stage` line. An automatic re-dispatch writes no
+`stage` line.
 
 `run-worktree.md` gives the start lines of a run worktree, the `commit:` event, and the
 `end check:` event.

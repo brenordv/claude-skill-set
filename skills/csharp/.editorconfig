@@ -408,7 +408,7 @@ dotnet_diagnostic.RCS1046.severity = error
 dotnet_diagnostic.RCS1047.severity = error
 
 # RCS1163: Unused parameter. (https://josefpihrt.github.io/docs/roslynator/analyzers/RCS1163/)
-## A suggestion, not a warning: the rule has no code fix, and a warning fails the build or the format check.
+## A suggestion, not a warning: the rule has no code fix, and a warning with no code fix fails dotnet format --verify-no-changes.
 ## For a new project, error is the recommended severity. The owner of the project sets it.
 dotnet_diagnostic.RCS1163.severity = suggestion
 

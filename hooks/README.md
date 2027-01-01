@@ -305,9 +305,11 @@ denied like any other; a source file that carries a matched name (`src/id_rsa_he
 `src/app.settings.json`) is denied; and `.asc` is also an AsciiDoc extension.
 
 Accepted denial, by design: the scripts `hooks/block-secrets.sh` and `hooks/block-secrets.ps1`
-have a secret pattern in their names, so `guard-file-targets` denies a `Read`, `Grep`, or `Glob`
-that names them. This denial is intended. An agent must not read or change these scripts to get
-past it. No hook denies an edit of these scripts. The ban on a change is a rule. If a task needs a
+have a secret pattern in their names. As a result, `guard-file-targets` denies a `Read`, `Grep`,
+or `Glob` that names them. This denial is intended. An agent must not read or change these
+scripts to get past it.
+
+No hook denies an edit of these scripts. The ban on a change is a rule. If a task needs a
 change to these scripts, tell the user.
 
 Accepted false denials, both hooks, from the sample rule:

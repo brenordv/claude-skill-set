@@ -340,7 +340,7 @@ class MultiLanguageSASTScanner:
         return languages
 
     def run_comprehensive_sast(self) -> Dict[str, Any]:
-        """Execute all applicable SAST tools"""
+        """Run the Semgrep scan and build the report"""
         languages = self.detect_languages()
 
         scan_results = {

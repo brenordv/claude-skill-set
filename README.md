@@ -341,7 +341,7 @@ machine: a release download or a build from source, the registration, and the ve
 
 ```
 CLAUDE.md                     # bootstrap: what to read at the start of every conversation
-*.md                          # guides at the root: install, workflows, hardening, standards, changelog
+*.md                          # guides at the root: install, workflows, hardening, standards, quality gates, changelog
 .claude/rules/                # project rules for agents in this repo
 .github/workflows/            # CI: lint and hook tests
 docs/                         # the landing page: a static site (html, css, js)

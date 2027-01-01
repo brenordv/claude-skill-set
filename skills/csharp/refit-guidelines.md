@@ -32,8 +32,16 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Refit;
 
+/// <summary>
+/// Registers the Refit client of the orders API.
+/// </summary>
 public static class OrdersClientRegistration
 {
+    /// <summary>
+    /// Adds <see cref="IOrdersApi"/> with the base address from <see cref="OrdersApiOptions"/>.
+    /// </summary>
+    /// <param name="services">The service collection that receives the client.</param>
+    /// <returns>The same service collection.</returns>
     public static IServiceCollection AddOrdersClient(this IServiceCollection services)
     {
         services.AddRefitGeneratedClient<IOrdersApi>(OrdersJsonContext.Default)
@@ -68,6 +76,7 @@ The repository should probably update the package. The update has two paths. Pat
 
 Propose the update to the user in the handoff, with the list below. When the update is the task, do it.
 
+- The two paths need Refit 17 or later. On .NET 8 or .NET 9, update to Refit 16 (section 1). The registration stays as it is.
 - Path 2 with a `JsonSerializerContext` needs .NET 10 or later.
 - Refit 17.0.0 changed three serializer defaults. Enums are numbers. Numbers in JSON strings are not accepted. `object` values read as `JsonElement`.
 - Rebuild each project that has generated clients.

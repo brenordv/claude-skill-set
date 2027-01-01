@@ -23,7 +23,8 @@ The sources this skill distills disagree on curves; these three are the canon. R
 follow from them:
 
 - Reveals and entrances use `--ease-out-expo`. UI feedback uses `--ease-out-quart`.
-  Apple-styled pages use `--ease-apple` throughout (0.3 to 0.4s).
+  Apple-styled pages use `--ease-apple` throughout (0.3 to 0.4s for UI transitions, and
+  `--duration-reveal` for a reveal).
 - Exits are faster than entries and stay ease-out. There is no ease-in exit token on purpose:
   a slow-starting exit reads as lag.
 - UI transitions live in the 150 to 500ms band. Under 100ms reads as a glitch; over 500ms

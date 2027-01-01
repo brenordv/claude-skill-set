@@ -167,7 +167,7 @@ public async Task SaveAsync(Order order, CancellationToken cancellationToken)
 ### 8. HTTP calls to external services (Refit preferred)
 
 - Prefer Refit for HTTP calls to external services. Read `refit-guidelines.md` in this skill folder before you add or change a Refit client.
-- If the project has no Refit and the task needs a new HTTP client, add Refit and name the new package in the handoff. If the repository already has a different typed-client pattern, ask the user.
+- If the project has no Refit and the task needs a new HTTP client, add Refit. Name the new package in the handoff. If the repository already has a different typed-client pattern, ask the user.
 - Define Refit interfaces under the API clients area and use Refit attributes for routes, bodies, and parameters.
 - Register the Refit clients in one extension method, and call it from `Program.cs`. If the repository already has a registration method, use it.
 - Set `BaseAddress` from configuration for each client. If the repository has a shared client setup method, use it.

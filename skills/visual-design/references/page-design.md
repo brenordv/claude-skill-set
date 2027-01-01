@@ -106,7 +106,8 @@ Instant fails, no exceptions:
 
 - Fonts: Arial/system-default headings on a premium brief; the same pairing on every project.
 - Purple/indigo accents (`#6366F1` family) and purple-blue mesh/aurora gradients as defaults.
-  The one exception: purple genuinely is the client's brand color; then use it confidently.
+  The two exceptions (Hard Rule 7 of the skill): purple genuinely is the client's brand color,
+  or the user selects the Midnight Galaxy preset. Then use it confidently.
 - The centered-headline-over-gradient hero; edge-to-edge sticky navbars glued to the top
   (exception: the frosted nav strip of `apple-style.md`).
 - Uniform border radius everywhere; identical same-size card grids; "three of everything"

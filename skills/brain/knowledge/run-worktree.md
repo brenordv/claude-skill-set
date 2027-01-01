@@ -222,8 +222,8 @@ someone else's, a permanent grant does not apply. Ask the commit question for th
 
 ### End of a run
 
-The main conversation never merges the run branch, never pushes it, and never removes the branch,
-and removes the run worktree only when the user asks in their own message (below). Before the
+The main conversation never merges the run branch, never pushes it, and never removes the branch.
+It removes the run worktree only when the user asks in their own message (below). Before the
 handoff, it makes the end-of-run check
 ("The end-of-run check"). Then it takes `git_status` of the checkout again. It tells the user each
 changed path that the `Not taken` line does not name. Such a path can be work of the user. The

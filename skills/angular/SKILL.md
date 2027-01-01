@@ -396,7 +396,7 @@ bootstrapApplication(AppComponent, {
 
 - Always use `ChangeDetectionStrategy.OnPush`
 - Use Signals for all component state
-- Keep a new project zoneless (the default from v21); do not add `provideZoneChangeDetection()`
+- Keep a new project zoneless (the default from v21). Do not add `provideZoneChangeDetection()`.
 
 ### Priority 2: eliminate async waterfalls (CRITICAL)
 
