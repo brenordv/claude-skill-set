@@ -349,6 +349,11 @@ function Get-SecondPassVerdict([string]$text, [bool]$powerShellMode, [int]$level
 # A statement gets a verdict only when the word where its check starts is in $leadWords or is
 # opaque. An opaque word there gives 'ansi', but no verdict when its text before the first span
 # starts as a variable assignment.
+#
+# PowerShell mode, empty tokens: when a statement gets no verdict, its first word is in $leadWords,
+# and a token after the first has length 0, the statement is checked again without those tokens.
+# The first token stays. Windows PowerShell 5.1 passes no empty argument to a program. Bash passes
+# it, so bash-mode text gets no second check.
 function Get-ScanVerdict([string]$text, [bool]$powerShellMode, [int]$level, [int]$newRules, [int]$commentSkip) {
     $ansiMode = $newRules -gt 0 -and -not $powerShellMode
     $decodeMode = $newRules -gt 0 -and $powerShellMode
@@ -483,6 +488,18 @@ function Get-ScanVerdict([string]$text, [bool]$powerShellMode, [int]$level, [int
                     if ($first -ge $tokens.Count) { break }
                     $starts += 1
                     if ($starts -gt $maxLaterStarts) { $verdict = 'git'; break }
+                }
+                if ($verdict -ceq 'allow' -and $powerShellMode -and $tokens.Count -gt 1 -and $tokens.IndexOf('', 1) -ge 1 -and $leadWords.Contains((Get-LeadWord $tokens[0]))) {
+                    $kept = New-Object 'System.Collections.Generic.List[string]'
+                    [void]$kept.Add($tokens[0])
+                    for ($index = 1; $index -lt $tokens.Count; $index += 1) {
+                        if ($tokens[$index].Length -gt 0) { [void]$kept.Add($tokens[$index]) }
+                    }
+                    $keptTokens = $kept.ToArray()
+                    # No token is opaque in PowerShell mode.
+                    $keptOpaque = New-Object 'bool[]' $keptTokens.Count
+                    $verdict = Get-StatementVerdict $keptTokens $keptOpaque
+                    if ($verdict -ceq 'allow') { $verdict = Get-NestedVerdict $keptTokens $keptOpaque $level $newRules }
                 }
                 if ($verdict -cne 'allow') { return $verdict }
                 [void]$tokens.Clear()

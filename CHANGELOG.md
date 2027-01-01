@@ -1,5 +1,26 @@
 # Changelog
 
+## v51
+- `block-vcs-writes` now denies `git '' commit -m x` under the `PowerShell` tool. Windows
+  PowerShell 5.1 does not pass an empty argument to a program, so git ran the write.
+- By the PowerShell documentation, PowerShell before 7.3 does not pass it either.
+- In PowerShell text, the second pass now also judges each git, gh, and nested shell statement
+  without its empty quoted arguments (`''` and `""`).
+- Thus the hook also denies `git -C '' sub commit -m x`, `gh '' stack submit`, and
+  `pwsh -cwa '' 'git commit -m x'`.
+- The rule applies to the command string of each nested `pwsh` and `powershell`. It does not
+  apply to bash text.
+- `git '' status`, `git '' stash list`, and `git '' commit -m x` under the `Bash` tool stay
+  allowed.
+- On PowerShell 7.3 or later, the program gets the empty argument by default. The hook denies
+  the command there too.
+- Known limit: `git $null commit -m x`, `git "$x" commit -m x` with no value in `$x`, and an
+  empty here-string still pass the hook. `hooks/README.md` lists the form.
+- No deny message changes. No call that the hook denied before is now allowed.
+- The rule has tests on Windows PowerShell 5.1 only.
+- `tools/hook-cases.tsv` has 22 new rows for the hook. The case count is now 527.
+- This version adds no eval case, no lint check, no new hook, and no `CLAUDE.md` change.
+
 ## v50
 - The main conversation now coordinates each run, and subagents do the work. The rule is
   `task-workflows.md` Hard Rule 6 and `CLAUDE.md` rule 15.

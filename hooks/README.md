@@ -719,6 +719,15 @@ The hook reads each command two times. It denies a write that either pass finds.
 - In PowerShell, the second pass changes `` `n ``, `` `r ``, `` `t ``, `` `f ``, `` `v ``, and
   `` `u{...} `` into their characters. It does this in a double-quoted string and in a bare word.
 - In PowerShell, a carriage return ends a statement.
+- In PowerShell text, the second pass also judges each git, gh, and nested shell statement
+  without its empty quoted arguments (`''` and `""`).
+- Windows PowerShell 5.1, and PowerShell before 7.3, do not pass an empty argument to a
+  program. Thus the hook finds `git '' commit -m x`.
+- It also finds `git -C '' sub commit -m x`, `gh '' stack submit`, and
+  `pwsh -cwa '' 'git commit -m x'`.
+- This rule also applies to the command string of each nested `pwsh` and `powershell`.
+- The rule does not apply to bash text. bash passes the empty argument, so git does not get
+  `commit` as its command.
 - For `powershell`, the second pass also reads a command string that has no parameter name, such
   as `powershell 'git commit'`. Windows PowerShell 5.1 runs such a string as a command.
 - `pwsh` reads such a string as a file name, so the hook does not read it there.
@@ -742,7 +751,7 @@ prompt.
 
 | Command                                                                      | Verdict   |
 |------------------------------------------------------------------------------|-----------|
-| `git commit -m x`, `git add .`, `git stash`, `git stash pop`, `git -C sub commit`, `git -C '<path with spaces>' commit`, `bash -c 'git commit -m x'`, `git stage .`, `sleep 1 & git commit -m x`, `powershell 'git commit -m x'`, `>log git commit -m x`, `sh -c 'true &>/dev/null git commit -m x'`, `<# c #> git commit -m x` | deny (git write the user owns) |
+| `git commit -m x`, `git add .`, `git stash`, `git stash pop`, `git -C sub commit`, `git -C '<path with spaces>' commit`, `bash -c 'git commit -m x'`, `git stage .`, `sleep 1 & git commit -m x`, `powershell 'git commit -m x'`, `>log git commit -m x`, `sh -c 'true &>/dev/null git commit -m x'`, `<# c #> git commit -m x`, `git '' commit -m x` under the `PowerShell` tool | deny (git write the user owns) |
 | `$'git' commit -m x`, `git $'commit'`, `bash -c $'git commit'` | deny (a word in ANSI-C quoting that the hook does not read) |
 | `gh stack submit`, `gh stack sync`, `gh stack modify`, `gh stack init`       | deny (stack mutation)          |
 | `git stash list`, `git stash show stash@{0}`                                 | **allow** (read-only stash forms) |
@@ -788,9 +797,10 @@ apply to each form.
 - A here-document or a pipe that feeds `sh` or `dash`, with `&>` before a write in the text. An
   example is `sh <<'EOF'` with the line `true &>/dev/null git commit`. The third reading is
   only for a `-c` command string.
-- Under the `PowerShell` tool, an empty argument between the words, such as
-  `git '' commit -m x`. Windows PowerShell 5.1 does not pass an empty argument to the program,
-  so git runs the write.
+- Under the `PowerShell` tool, an argument that the hook cannot read as empty. Examples are
+  `git $null commit -m x`, `git @() commit -m x`, and `git "$x" commit -m x` when `$x` has no
+  value. An empty here-string is such an argument too. Windows PowerShell 5.1, and PowerShell
+  before 7.3, pass no argument there, so git runs the write.
 - Under the `PowerShell` tool, a block comment before a write, when more than 8 earlier `<#`
   are text for PowerShell. An example is nine lines `# <#` before `<# c #> git commit`.
 - A redirection before the command whose operand ends in a quoted or escaped `<`, `>`, or `&`,
@@ -814,7 +824,7 @@ The hook also has accepted false denials. The first pass ignores quotes. It deni
 only text inside quotes after a separator, such as `git log --grep "a; git commit -m x"`. The
 second pass reads each word after `bash -c` as a command, so it denies `bash -c 'echo "$1"' _ 'git commit'`.
 
-The second pass has nine more accepted false denials. For each one, the message starts with
+The second pass has ten more accepted false denials. For each one, the message starts with
 "Blocked: this command runs a git write", or it is the stack message or the ANSI-C message:
 
 - It reads the body of a here-document and a comment as commands. It denies an unquoted `&`, `;`,
@@ -848,6 +858,10 @@ The second pass has nine more accepted false denials. For each one, the message 
 - Under the `PowerShell` tool, it denies git write words around a block comment that touches a
   word, such as `git<# c #>commit -m x`. Windows PowerShell 5.1 reads `<#` as text there and
   runs no write.
+- In PowerShell text, it denies git write words after an empty quoted argument, such as
+  `git '' commit -m x`, on PowerShell 7.3 or later too. By the PowerShell documentation, that
+  version passes the empty argument by default, so git does not get `commit` as its command.
+  The command does no useful work there. PowerShell 7 is not tested.
 
 ### Install
 
