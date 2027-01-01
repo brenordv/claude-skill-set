@@ -218,6 +218,7 @@ agent loads the files below when a task touches their topic:
 | Game code | [`coding-gamedev.md`](skills/brain/knowledge/coding-gamedev.md) |
 | A gap in an MCP server, or a restatement for a brief | [`mcp-operations-protocol.md`](skills/brain/knowledge/mcp-operations-protocol.md) |
 | Before the first dispatch of a subagent in a session | [`subagent-dispatch.md`](skills/brain/knowledge/subagent-dispatch.md) |
+| Before the first editing unit of a session | [`run-worktree.md`](skills/brain/knowledge/run-worktree.md) |
 | A new rule for a skill | [`skill-authoring.md`](skills/brain/knowledge/skill-authoring.md) |
 
 The knowledge layer also learns. When the agent hits a trap, it saves a lesson to the pinned

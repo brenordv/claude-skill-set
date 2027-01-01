@@ -798,9 +798,10 @@ apply to each form.
   example is `sh <<'EOF'` with the line `true &>/dev/null git commit`. The third reading is
   only for a `-c` command string.
 - Under the `PowerShell` tool, an argument that the hook cannot read as empty. Examples are
-  `git $null commit -m x`, `git @() commit -m x`, and `git "$x" commit -m x` when `$x` has no
-  value. An empty here-string is such an argument too. Windows PowerShell 5.1, and PowerShell
-  before 7.3, pass no argument there, so git runs the write.
+  `git $null commit -m x`, `git @() commit -m x`, and `git $() commit -m x`. `git $x commit -m x`
+  and `git "$x" commit -m x` are examples too, when `$x` has no value. An empty here-string is
+  such an argument too. Windows PowerShell 5.1, and PowerShell before 7.3, pass no argument
+  there, so git runs the write. PowerShell 7 is not tested.
 - Under the `PowerShell` tool, a block comment before a write, when more than 8 earlier `<#`
   are text for PowerShell. An example is nine lines `# <#` before `<# c #> git commit`.
 - A redirection before the command whose operand ends in a quoted or escaped `<`, `>`, or `&`,

@@ -156,8 +156,8 @@ wider permission rule.
 
 A setting of the runtime can refuse each write outside the folders of the session. Then each edit
 in the run worktree is a denied call, and the unit reports `blocked`. Tell the user the two ways
-out: add the one `.runs` folder to the folders of the session, or let the run work in the
-checkout.
+out. The user can add the one `.runs` folder to the folders of the session. Or the user can let
+the run work in the checkout.
 
 ### The `Where` lines
 
@@ -372,8 +372,8 @@ If a check fails, the unit is `waiting`. A path that `Artifacts` does not list i
 here, because the run worktree belongs to the run.
 
 Write the commits of the unit on its line, as `commits: <short hashes>` before the note. Take them
-from `git_log` over the range from the head of the `before:` line to the head of the `after:`
-line.
+from `git_log`. The range starts at the head of the `before:` line and ends at the head of the
+`after:` line.
 
 In a run worktree, what a unit left is its commits and the paths that differ from its `before:`
 line. The `Left by the earlier dispatch` line and the `Dropped units` line name both. So do the
