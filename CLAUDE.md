@@ -120,7 +120,8 @@ yet. They bind in every context, main conversation and subagents alike, and beat
     subagent, and reads each report. It asks each question, and it keeps the records of the run.
     It reads no file content: only names,
     counts, short lists, and its own files. Its own files are its instruction files, the
-    expectations files, the checkpoint of the run, and its lesson notes. In the plan note, it
+    expectations files, the checkpoint of the run, and its lesson notes. The grant file of the
+    project is also one of its own files. In the plan note, it
     reads and writes only the section of the expectation questions. Each search, read, edit, gate
     command, and review goes to a subagent. A question or a lightweight edit goes to a fork with a
     one-line directive. Full-work and planning-only use the full brief. Advice of the runtime

@@ -93,6 +93,9 @@ project file, and writes the global only when the user picks it at setup or asks
 would be written (the `Expectations:` line, a Decisions entry), it writes `no project`, never the
 folder's name, which in the home folder is the OS username (`machine-privacy.md`).
 
+The folder of a project can also hold `commit-grant.md` (`run-worktree.md`, "The commit grant").
+That file is not part of the expectations.
+
 ## The file
 
 Markdown with fixed headings, short enough to read in full and to edit by hand:
