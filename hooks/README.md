@@ -592,10 +592,11 @@ The fourth `PreToolUse` hook, shell-matched (`Bash|PowerShell`) like the first t
 **`block-vcs-writes.ps1`** / **`block-vcs-writes.sh`**. It denies VCS state changes in two families,
 whoever asked for them:
 
-- **git writes the user owns by default**: the plain `git commit`, `git add`, and `git stash` forms
-  (except `stash list` / `stash show`). The rule (`../skills/brain/knowledge/coding-general.md`,
+- **git writes the user owns by default**: the plain `git commit`, `git add`, `git stage`, and
+  `git stash` forms (except `stash list` / `stash show`). The rule
+  (`../skills/brain/knowledge/coding-general.md`,
   Version control hygiene) lets the agent run a git write when the user asks in their own message or
-  a workflow they started names it. This hook is for a user who wants these three blocked anyway, a
+  a workflow they started names it. This hook is for a user who wants these writes blocked anyway, a
   backstop that doesn't depend on the rule being recalled. A blocked write is reported, never worked
   around. Don't install it if you want an agent that commits.
 - **`gh stack` writes**: the plain `gh stack` forms of every subcommand except `view`. By default
@@ -610,10 +611,25 @@ The hook reads each command two times. It denies a write that either pass finds.
   statement on whitespace, so it finds `build && git add -A`.
 - The second pass honors quotes and escape characters. It finds a write behind a quoted option
   value, such as `git -C '<path with spaces>' commit`.
+- The second pass also ends a statement at a single `&`. It finds `sleep 1 & git commit`,
+  `make |& git commit`, and the call operator of PowerShell (`& git commit`).
+- The second pass reads each command two times: with the rules of the earlier version, and with
+  the new rules. It denies a write that either reading finds.
+- In a bash command, the hook does not decode ANSI-C quoting (`$'...'`). It denies the call when
+  such a word is the command name, a git subcommand, or a word of a nested shell call.
+- A variable assignment such as `IFS=$'\n'` stays allowed.
+- This rule also applies to the command string of a nested `bash -c` under the `PowerShell` tool.
+- In PowerShell, the second pass changes `` `n ``, `` `r ``, `` `t ``, `` `f ``, `` `v ``, and
+  `` `u{...} `` into their characters. It does this in a double-quoted string and in a bare word.
+- In PowerShell, a carriage return ends a statement.
+- For `powershell`, the second pass also reads a command string that has no parameter name, such
+  as `powershell 'git commit'`. Windows PowerShell 5.1 runs such a string as a command.
+- `pwsh` reads such a string as a file name, so the hook does not read it there.
+- Both passes read `git stage` as `git add`.
 - The second pass joins a line that ends in a line continuation with the next line.
 - The second pass reads the command string of a nested shell again, to a maximum of three levels.
-  The nested shells are `bash -c`, `sh -c`, `zsh -c`, `dash -c`, `ksh -c`, `pwsh -Command`, and
-  `powershell -Command`.
+  The nested shells are `bash -c`, `sh -c`, `zsh -c`, `dash -c`, `ksh -c`, `pwsh -Command`,
+  `powershell -Command`, and `pwsh -CommandWithArgs`.
 - For `pwsh` and `powershell`, the hook also reads each shorter form of `-Command`, such as `-c`.
   It reads `/` and `--` as the parameter prefix.
 - For the `PowerShell` tool, the escape character is the backtick. For each other tool, the escape
@@ -629,7 +645,8 @@ prompt.
 
 | Command                                                                      | Verdict   |
 |------------------------------------------------------------------------------|-----------|
-| `git commit -m x`, `git add .`, `git stash`, `git stash pop`, `git -C sub commit`, `git -C '<path with spaces>' commit`, `bash -c 'git commit -m x'` | deny (git write the user owns) |
+| `git commit -m x`, `git add .`, `git stash`, `git stash pop`, `git -C sub commit`, `git -C '<path with spaces>' commit`, `bash -c 'git commit -m x'`, `git stage .`, `sleep 1 & git commit -m x`, `powershell 'git commit -m x'` | deny (git write the user owns) |
+| `$'git' commit -m x`, `git $'commit'`, `bash -c $'git commit'` | deny (a word in ANSI-C quoting that the hook does not read) |
 | `gh stack submit`, `gh stack sync`, `gh stack modify`, `gh stack init`       | deny (stack mutation)          |
 | `git stash list`, `git stash show stash@{0}`                                 | **allow** (read-only stash forms) |
 | `git push`, `git checkout -b x`, `git merge`                                 | **allow** (user-requested writes; the permission prompt still applies) |
@@ -641,37 +658,57 @@ prompt.
 The hook does not find a write in the forms below. The rule text and the permission prompt still
 apply to each form.
 
-- A separator that the hook does not split on: a single `&`, `|&`, and the call operator of
-  PowerShell (`& git commit`).
-- ANSI-C quoting in bash (`$'...'`), and typographic quotes in PowerShell.
-- An escape sequence such as `` `n `` in a double-quoted PowerShell string. PowerShell changes the
-  sequence into a line break.
+- Locale quoting in bash (`$"..."`), and typographic quotes in PowerShell.
+- A PowerShell escape sequence that the hook does not decode, such as `` `0 `` or `` `e ``.
 - Text that touches a closing quote in PowerShell (`git 'commit'-m x`), or a redirection that
-  touches the subcommand (`git commit>log`).
+  touches the subcommand (`git commit>log`), or a redirection between the words of a git command
+  (`git &>/dev/null commit`).
 - A word before the command: a variable assignment, a redirection, a keyword such as `then` or
   `!`, or a wrapper. The wrappers include `env`, `command`, `sudo`, `xargs`, `eval`,
-  `Invoke-Expression`, and `Start-Process`.
+  `Invoke-Expression`, and `Start-Process`. The dot operator of PowerShell (`. git commit`) is
+  such a word too.
 - A command in parentheses, in braces, in a PowerShell script block, in a command substitution, or
   in backticks.
-- A subcommand that a variable or a git alias supplies, and `git stage`.
+- A subcommand that a variable or a git alias supplies.
 - A command that a shell reads from standard input or from a script file
   (`echo 'git commit' | bash`).
-- A nested form other than those above: `pwsh -CommandWithArgs`, `-EncodedCommand`, `cmd /c`,
-  another shell (`fish`, `busybox sh`, `wsl`, `ssh`), or a fourth nested level.
-- A `powershell` call that has the command string with no parameter name, or with a Unicode dash
-  before the name.
+- A nested form other than those above: `-EncodedCommand`, `cmd /c`, another shell (`fish`,
+  `busybox sh`, `wsl`, `ssh`), or a fourth nested level.
+- A `powershell` call that has a Unicode dash before the parameter name, or a first word such as
+  `/git` (`powershell /git commit`).
 - A `-c` or `/c` token that is the value of a different `pwsh` parameter, such as
   `pwsh -WorkingDirectory /c -Command "git commit"`.
 - A whitespace character other than a space, a tab, or a line break between words in PowerShell.
 - A double quote inside a string that Windows PowerShell 5.1 passes to a child program.
 - A quote character with no pair in a comment or a here-document. The second pass then reads the
   statements after it as quoted text.
+- A write that the command string of `-CommandWithArgs` builds from its arguments.
+- A `` `u{...} `` sequence for a character that is not ASCII.
+- A `sh` that has no ANSI-C quoting. Such a shell and the hook read `$'` in different ways.
+- An `&` inside an expansion in a git option, after an `&` between commands, such as
+  `true & git -c x=$((1&2)) "commit"`.
+- A nested `sh -c` or `dash -c` string that has `&>` before a write, such as
+  `sh -c 'true &>/dev/null git commit'`. The hook reads `&>` as bash does. `dash` reads it as `&`
+  and `>`, and runs the write.
+- Under the `PowerShell` tool, a write after a block comment, such as `<# c #> git commit` or
+  `<# c #>& git commit`.
 
 This list is not complete. The hook finds the forms that this section names, and no others.
 
 The hook also has accepted false denials. The first pass ignores quotes. It denies a write that is
 only text inside quotes after a separator, such as `git log --grep "a; git commit -m x"`. The
 second pass reads each word after `bash -c` as a command, so it denies `bash -c 'echo "$1"' _ 'git commit'`.
+
+The second pass has two more accepted false denials:
+
+- It reads the body of a here-document and a comment as commands. It denies an unquoted `&`, `;`,
+  or line break before a git write word there, such as the line `Run the build & git add it`.
+  Put such text in a file with the `Write` tool, or quote the `&`.
+- It denies a word in ANSI-C quoting where it must read the word. Examples are `$'echo' hi`,
+  `git $'log'`, `git --git-dir=$'a b' log`, `gh -R $'o/r' pr list`, and
+  `bash -c $'echo a\necho b'`. It also denies a line that starts with such a word, such as an
+  element of a multi-line array or a `case` pattern. Type the real line break or tab inside
+  ordinary quotes, or put the commands in a script file.
 
 ### Install
 
@@ -753,6 +790,12 @@ hooks fail open.
   reach the 10-second timeout, and `onFailure` then blocks that command. The first pass of the
   `.sh` is also slow when the first word of a statement has about 100,000 characters or more (4.6
   seconds at 100,000 characters on one machine).
+  The first pass of the `.ps1` also does work for each statement. In one test on one machine, a
+  command of about 18,000 statements reached the 10-second timeout.
+- The second pass of the `.ps1` is slow for a command that has many nested shell calls. In one
+  test on one machine, a command of about 10,000 `pwsh -c` statements took about 9 seconds. When
+  the hook reaches the 10-second timeout, `onFailure` blocks that command. Without `onFailure`,
+  the command proceeds.
 - Keep the matcher as `Bash|PowerShell`. A tool call that has no `command` gets the could-not-read
   denial.
 
@@ -760,6 +803,9 @@ You can tell a denial from the hook and a block from Claude Code apart:
 
 - A denial from the hook starts with `Blocked:` and names `block-vcs-writes`. The hook read the
   call and gave a verdict, or it could not read the call.
+- A denial with the text `does not read a word in ANSI-C quoting` is not a setup fault. The
+  command has a `$'...'` word where the hook must read a word. Type the real line break or tab
+  inside ordinary quotes, or use a script file.
 - A block that has no such text comes from Claude Code. The hook exited with an error, reached its
   timeout, or did not start. Run the "Verify" commands to find the cause.
 
@@ -787,6 +833,8 @@ bash "$s" --command 'gh stack submit'       # -> stack
 bash "$s" --command 'gh stack view --json'  # -> allow
 bash "$s" --command "git -C '/w/my runs' commit"   # -> git
 bash "$s" --command "bash -c 'git add .'"          # -> git
+bash "$s" --command 'true & git stage .'    # -> git
+bash "$s" --command "\$'git' status"        # -> ansi
 printf '{}' | bash "$s"                             # -> deny JSON: could not read a command
 ```
 
@@ -798,10 +846,13 @@ deny the call with its could-not-read message.
 Only the `.sh` has the `--command` self-test. The self-test needs `perl`, and it prints `unread`
 when `perl` does not run.
 
+The self-test reads its text as a command of the `Bash` tool. Use it to see the verdict for a
+command that the hook denied.
+
 ### Tuning
 
-The write lists are the `commit` and `add` pair, the `stash` branch with its `list` and `show`
-exception, and the `gh stack` allowlist of one (`view`). The `.ps1` has the lists in one function,
+The write lists are the `commit`, `add`, and `stage` group, the `stash` branch with its `list` and
+`show` exception, and the `gh stack` allowlist of one (`view`). The `.ps1` has the lists in one function,
 and both passes call it. The `.sh` has the lists in two places: the `classify` function for the
 first pass, and the perl program for the second pass. The list of git options that take a value is
 next to each write list.
