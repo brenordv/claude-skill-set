@@ -14,6 +14,9 @@
   confirm the hook in `/hooks`, or to restart.
 - Section 2 of `security-hardening.md` now points to "Full install" in `hooks/README.md`. The
   old snippets had no `onFailure` field.
+- Section 2 of `security-hardening.md` and "Full install" in `hooks/README.md` now say to leave
+  `block-vcs-writes` out on a machine where runs commit. The install section of the hook says
+  the same.
 - `hooks/README.md` documents one denial as accepted: a hook denies a read that names the
   `block-secrets` scripts. It also says that no hook denies an edit of these scripts. The ban on
   a change is a rule.

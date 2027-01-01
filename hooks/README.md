@@ -878,6 +878,9 @@ another hook group under `hooks.PreToolUse` with matcher `Bash|PowerShell` point
 Requirements are identical (Windows `powershell.exe`; macOS/Linux `bash` + `perl` with `JSON::PP`
 core). **Append** the group to the existing array; don't replace the other hooks.
 
+Do not install the hook on a machine where runs commit under a commit grant
+(`../skills/brain/knowledge/run-worktree.md`, "Where `block-vcs-writes` is installed").
+
 **Windows** (exec-form, absolute `-File` path):
 
 ```jsonc
@@ -1364,6 +1367,11 @@ when done.
 The entries of the three hooks that fail closed have `"onFailure": "block"`. Add the field only on
 Claude Code v2.1.295 or later. On macOS or Linux, run `perl -MJSON::PP -e 1` before you copy the
 scripts. If the command gives an error, install `perl` with `JSON::PP` first.
+
+The block has the group of `block-vcs-writes`. On a machine where runs commit under a commit
+grant, leave that group out. There the hook denies each stage and each commit, and the unit
+reports `blocked` (`../skills/brain/knowledge/run-worktree.md`, "Where `block-vcs-writes` is
+installed"). On a machine where no run commits, keep the group.
 
 **Windows**:
 

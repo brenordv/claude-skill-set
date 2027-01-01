@@ -142,6 +142,11 @@ script. Copy the scripts for your OS into `~/.claude/hooks/`. Then take the `hoo
 three entries for each OS need `"onFailure": "block"`. The field needs Claude Code v2.1.295 or
 later.
 
+The block installs `block-vcs-writes`. On a machine where runs commit under a commit grant, leave
+its group out of the block. There the hook denies each stage and each commit, and the unit reports
+`blocked` (`skills/brain/knowledge/run-worktree.md`, "Where `block-vcs-writes` is installed"). On
+a machine where no run commits, keep the group.
+
 - **block-secrets** hard-blocks commands that read or copy secret files (the Bash counterpart to the
   Read deny list above).
 - **route-to-text-tools** redirects file reads/searches, in-place edits, and read-only `git` to the
