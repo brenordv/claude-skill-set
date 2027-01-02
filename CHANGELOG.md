@@ -1,5 +1,83 @@
 # Changelog
 
+## v56
+- This version has nine follow-ups of v55, a narrower time rule for C#, optional custom
+  instructions, a rule file, and one new eval case.
+- `skills/csharp/.editorconfig`: the RCS0063 entry replaces the RCS1036 entry, which Roslynator
+  marks as obsolete. The severity stays `warning`.
+- `csharp/SKILL.md` sections 15 and 17 now name a second package,
+  `Roslynator.Formatting.Analyzers`. RCS0063 is in that package. Without the package, the
+  RCS0063 line has no effect.
+- `skills/csharp/.editorconfig` loses the `private_static_fields` naming rule. A private `const`
+  now matches only `private_constant_fields`, so its style is PascalCase. A private static field
+  that is not `readonly` keeps `_camelCase` through `private_fields`.
+- `skills/csharp/refit-guidelines.md` now has the response limits of Refit 18 and the rule of one
+  retry mechanism for each client. The update list names .NET Framework 4.6.2.
+- `skills/csharp/refit-guidelines.md` names the advisory CVE-2024-51501. The text gives the
+  version that each of its two pages gives.
+- `skills/csharp/testing-guidelines.md`: the swap of the primary handler goes after the
+  registration call. A test on Refit 18.3.0 confirmed the swap for `AddRefitGeneratedClient<T>`
+  without a key. No test used a keyed client or `AddRefitClient`.
+- nextjs: the error boundary test uses `userEvent.setup()` and awaits the click. The Dockerfile
+  uses `node:24-alpine`. The LRU example in `caching.md` imports `db`.
+- rust: the clippy gate and the build gate have `--workspace`. A new virtual workspace sets
+  `resolver = "3"` in the `[workspace]` table.
+- reactjs: the search example computes the results from a deferred query, and it keeps no second
+  state for them. The error boundary example imports the `FallbackProps` type.
+- azure-eventhub: the table of client types names the buffered producer of the Java, Python,
+  TypeScript, and Rust SDKs.
+- `skills/azure-cosmos/references/rust.md` has a short section that names
+  `ContainerClient::read_many`.
+- `skills/security/knowledge/`: the eslintrc example in `sast.md` extends
+  `plugin:security/recommended-legacy`. Two playbooks say "this file" in their headings.
+- `github-pr-stacks.md`: the write list of Hard Rule 1 also names `delete`, `alias`, and
+  `feedback`.
+- linux-shell-scripting: the password line of `security-scripts.md` keeps letters and digits
+  only. Its source never produced the characters that the line lost, so the output does not
+  change.
+- csharp Hard Rule 14 has a new title, "Time: read `UtcNow` directly, and no stale-prone
+  hard-coded test data", and new content. Code that needs the current time reads `UtcNow`
+  directly.
+- The rule permits a new `TimeProvider` in two cases only: a distributed system under NTP, and a
+  complex multi-time-zone system. A case applies only when the repository or the user states it.
+- For a timer, a delay, or a framework API that takes a `TimeProvider`, the agent asks the user
+  first. A plain read of the current time is never such a need.
+- A class that already has an injected clock uses that clock. The agent never adds a clock for
+  `UtcNow` alone, and it never removes a clock that exists.
+- `skills/csharp/testing-guidelines.md`, "Dates & times", gives three ways to control time in a
+  test: values relative to now, the instant as a parameter, and a tolerance assertion. A boundary
+  test passes the exact instant as a parameter.
+- `testing.md` says that a language skill can narrow the clock rule, and that the csharp skill
+  does.
+- `coding-general.md`, `general-problem-solving.md`, `coding-standards.md`, and rule 7 of
+  `CLAUDE.md` now have one common sentence for the example of the mechanism rule. The example is
+  a clock abstraction for time in a test.
+- If you copied `CLAUDE.md` to a different place, copy it again.
+- A global install in copy mode can now add custom instructions of the user who installs. The
+  feature is optional, and the default answer of question 8 in `install-reference.md` is no.
+- The custom instructions are one file, `~/.claude/.rn-skillset/custom-instructions.md`. One
+  import line at the end of the installed global `CLAUDE.md` loads the file. The feature adds no
+  settings key and no manifest field.
+- To turn the custom instructions off, remove the import line. The user who installs is
+  responsible for the content of the file.
+- `CLAUDE.md` has a new paragraph about precedence. The custom instructions win over each rule of
+  the skill set, and they count only through that import line. Hooks stay in force.
+- `README.md` has a new "Customization" section that points to `install-reference.md`.
+- The new file `rules/rn-skillset.md` is a pointer text. It tells the agent what to read again
+  after a compaction.
+- In copy mode, the install copies the rule file to `~/.claude/rules/rn-skillset.md`, and an
+  update copies it again. Repo mode copies nothing.
+- Step 4 of `install-reference.md` has a new check 8, which compares the installed rule file with
+  the file of the clone. The check by the user is now check 9.
+- The text about the rule file rests on one row of the official table of what survives a
+  compaction. `install-reference.md` quotes that row with its link. No session tested the reload
+  after a compaction.
+- `evals/cases/` has a new review case, `review-csharp-clock`, for the time rule. It has three
+  checks: two `entry` checks and one `no_entry` check. No model ran the case at the time of the
+  commit.
+- Not verified: no changed example was compiled, and no build ran RCS0063. The two assertion
+  names come from the xUnit v3 page, and no page confirmed them for xUnit v2.
+
 ## v55
 - This version has the fixes for the audit of 2027-01-01.
 - `run-worktree.md`: the main conversation removes the run worktree only when the user asks. It
