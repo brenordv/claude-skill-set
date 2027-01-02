@@ -38,9 +38,10 @@ the skill.
   to satisfy the gate. A PostToolUse hook echoes the same warning the moment an oversized new file lands.
 - The mechanism matches the cases at hand. Two known settings behind a condition get an if/else,
   not an accumulator array built for future entries; the test is whether deleting the mechanism and
-  writing the cases directly reads shorter and clearer. A guideline naming a mechanism by example
-  (`TimeProvider`) doesn't change that: a method that already takes the date as a parameter gets the
-  parameter passed, with no clock injected beside it.
+  writing the cases directly reads shorter and clearer. A mechanism that a guideline names by
+  example (a clock abstraction for time in a test) is no exception: when the code already takes the
+  value as a parameter, the parameter is the mechanism. A method that already takes the date as a
+  parameter gets the parameter passed, with no clock injected beside it.
 - Documentation describes the thing it sits on. A message model's summary says what the message is,
   never which services relay it or who consumes it; that context goes at the code doing the wiring.
 - A handled failure never ends on the success path. A catch rethrows, wraps with context, returns a

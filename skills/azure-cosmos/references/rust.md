@@ -37,6 +37,12 @@ container.create_item("partition_value", item, None).await?;
 let item: Item = container.read_item("A", "1", None).await?.into_model()?;
 ```
 
+### Read many
+
+`ContainerClient::read_many` reads selected items, logical partitions, or feed ranges as unordered
+pages
+([docs.rs](https://docs.rs/azure_data_cosmos/latest/azure_data_cosmos/clients/struct.ContainerClient.html)).
+
 ### Patch (partial update - lower RU than full replace)
 ```rust
 // Rust

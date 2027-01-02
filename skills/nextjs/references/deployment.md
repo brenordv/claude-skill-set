@@ -5,7 +5,7 @@ Full examples referenced from SKILL.md §18 (Deployment) and §20 (next.config.j
 ## Docker
 
 ```dockerfile
-FROM node:20-alpine AS base
+FROM node:24-alpine AS base
 RUN corepack enable
 
 FROM base AS deps

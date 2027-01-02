@@ -57,10 +57,10 @@ Per-language client authentication: see `references/csharp.md`, `references/java
 | Language | Producer | Consumer (simple) | Consumer (production) |
 |----------|----------|-------------------|----------------------|
 | C# | `EventHubProducerClient`, `EventHubBufferedProducerClient` | `EventHubConsumerClient` | `EventProcessorClient` |
-| Java | `EventHubProducerClient` / `AsyncClient` | `EventHubConsumerClient` / `AsyncClient` | `EventProcessorClient` |
-| Python | `EventHubProducerClient` | `EventHubConsumerClient` | `EventHubConsumerClient` + `BlobCheckpointStore` |
-| TypeScript | `EventHubProducerClient` | `EventHubConsumerClient` | `EventHubConsumerClient` + `BlobCheckpointStore` |
-| Rust | `ProducerClient` | `ConsumerClient` | `EventProcessor` + `BlobCheckpointStore` |
+| Java | `EventHubProducerClient` / `AsyncClient`, `EventHubBufferedProducerClient` / `AsyncClient` | `EventHubConsumerClient` / `AsyncClient` | `EventProcessorClient` |
+| Python | `EventHubProducerClient` (`buffered_mode=True` for the buffered producer) | `EventHubConsumerClient` | `EventHubConsumerClient` + `BlobCheckpointStore` |
+| TypeScript | `EventHubProducerClient`, `EventHubBufferedProducerClient` | `EventHubConsumerClient` | `EventHubConsumerClient` + `BlobCheckpointStore` |
+| Rust | `ProducerClient`, `BufferedProducerClient` | `ConsumerClient` | `EventProcessor` + `BlobCheckpointStore` |
 
 **Rule**: Never use a simple consumer client in production. Always use the processor/checkpoint-backed variant.
 

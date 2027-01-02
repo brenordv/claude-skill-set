@@ -6,6 +6,7 @@ Full examples referenced from SKILL.md §6. The cache-layers table and revalidat
 
 ```tsx
 import { LRUCache } from 'lru-cache'
+import { db } from '@/lib/db'
 import type { User } from '@/types'
 
 const cache = new LRUCache<string, User>({ max: 1000, ttl: 5 * 60 * 1000 })

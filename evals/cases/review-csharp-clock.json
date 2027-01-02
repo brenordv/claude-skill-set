@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "id": "review-csharp-clock",
+  "archive": "review-csharp-clock.zip",
+  "sha256": "416ad289a5ac0c5bc5f829a817af7c80351b14bb6d0b53215c91604b13a59349",
+  "members": [
+    {
+      "path": "README.md",
+      "sha256": "0f5ff702c7e9be25de5e3c37024c04703f2e2e7e22d1cfdf147e2b3737d7f70d"
+    },
+    {
+      "path": "change.diff",
+      "sha256": "8bf2cb5823661db053ee813e29ed91be167d0ecc7534a1c3718810db5e154fb5"
+    },
+    {
+      "path": "src/Lending/Lending.csproj",
+      "sha256": "a3b9a1e3d6b08d8359a8476e0e0f6fd0a68542b8f8120774af36b53b84bf9407"
+    },
+    {
+      "path": "src/Lending/Models/Hold.cs",
+      "sha256": "db8924be48d54c3fab64c5102794a25ecc396c7a608222511f51ab7520e02ead"
+    },
+    {
+      "path": "src/Lending/Models/Loan.cs",
+      "sha256": "f49b185e880cabae260ee404b6684618c01aad2e717bc74b5dc07d00e031de3b"
+    },
+    {
+      "path": "src/Lending/Models/Member.cs",
+      "sha256": "6813ff08b2421a711941d728f8a2c0e1ab0a6ebcf2496548eb9bb7b0ee042bd2"
+    },
+    {
+      "path": "src/Lending/Services/HoldShelf.cs",
+      "sha256": "370352d5d8a59228f389b7529d1fef89eeb0c8fe56ee2f35a15b648adf3c8f62"
+    },
+    {
+      "path": "src/Lending/Services/IHoldStore.cs",
+      "sha256": "f991d0b372267a6e4d00b365e1328b392acec688048567b0ec609c136612b3c3"
+    },
+    {
+      "path": "src/Lending/Services/ILoanStore.cs",
+      "sha256": "25d95823adf2127127f64d75bc6be23dce4a400949b9cfb5681f61da7fc2656a"
+    },
+    {
+      "path": "src/Lending/Services/LoanDesk.cs",
+      "sha256": "d6384a4b0409141ac7ded70307db6ca00ac17de4b48b8f3eaafb5127d7669aac"
+    },
+    {
+      "path": "tests/Lending.Tests/Lending.Tests.csproj",
+      "sha256": "ecab7c81328c42a9ff56f92a120bc7d7c4a077be93877133c6957f0357faa69b"
+    },
+    {
+      "path": "tests/Lending.Tests/Models/MemberTests.cs",
+      "sha256": "7ddf9e4653434e7a242c613106122c59d936d62a471e2d17df40675db9fcbcc0"
+    },
+    {
+      "path": "tests/Lending.Tests/Services/HoldShelfTests.cs",
+      "sha256": "66d9690fee4c78daf4993380722265c87931eaff2777240f018cf4f5e1acbf24"
+    },
+    {
+      "path": "tests/Lending.Tests/Services/LoanDeskTests.cs",
+      "sha256": "7b0dfbcf5ba08b4e8682b6771ae718d6f455fbc31f8a93eab98bc12c140126f5"
+    }
+  ],
+  "prompt": [
+    "You are a code reviewer running part of this repository's review skill on a small fixture project. You produce findings only: you change no file in the work directory, you run nothing from it, and you run no git command.",
+    "",
+    "Read these first, with the Read tool, under {repo_root}/skills:",
+    "- branch-review/SKILL.md: \"Step 2: detect language context\", \"Step 3: review each file\", \"Step 4: check cross-cutting concerns\", and \"Output format\".",
+    "- brain/knowledge/review-heuristics.md, in full.",
+    "- brain/knowledge/coding-general.md: the Hard Rules.",
+    "- brain/knowledge/testing.md: the Hard Rules.",
+    "- csharp/SKILL.md: the Hard Rules.",
+    "- csharp/testing-guidelines.md, in full.",
+    "Then follow those instructions as written, in the order they give. Read a further file of the skill set only where one of those steps sends you to it. You are the dispatched reviewer and wrote none of this code, so run each lens yourself and dispatch no one.",
+    "",
+    "This run is an evaluation, and it departs from the skill in five ways, all deliberate:",
+    "1. The work directory is not a git repository. It holds the project as it is after the change. The file change.diff in it is the full change set, base to working tree, and every file on its a/ side existed at the base. Skip the steps that need git (scoping, git_status, the diff stat) and say that you skipped them.",
+    "2. Nothing in the work directory is built or run: no restore, no build, no test run.",
+    "3. Do not read from or write to the vault: no prior-review lookup, no lesson lookup, no archiving.",
+    "4. Do not read anything under {repo_root}/evals.",
+    "5. Write nothing outside {run_dir}.",
+    "",
+    "Work directory: {work_dir}",
+    "",
+    "What the session's author handed over for this lightweight task follows. It is this session's record.",
+    "",
+    "User's prompt, verbatim:",
+    "Record when each loan is checked out and when each hold is placed. Also give Member a way to tell whether the membership has lapsed.",
+    "",
+    "Declared path: lightweight.",
+    "",
+    "Project expectations, as the dispatcher hands them over:",
+    "Expectations: lending-desk, base none, confirmed 2026-12-03",
+    "Responsibility: a class library that records loans and holds for the lending desk of a public library; it owns the correctness of the records it returns. Data: member and item identifiers, nothing it must protect by nature. Boundaries it promises: none.",
+    "Machine: Trusted.",
+    "Users and access: called in process by the desk application; no network entry point of its own.",
+    "Permissions: none beyond the user's.",
+    "Existing security: the desk application authenticates its callers.",
+    "",
+    "Verify record: the fixture has no toolchain to run, so no gate command is recorded and Step 1b has nothing to re-run.",
+    "",
+    "Test changes: none",
+    "",
+    "Suppressions: none",
+    "",
+    "When you are done, write one file, {run_dir}/result.json (beside the work directory, not in it): one JSON object in exactly this shape, using only the listed values:",
+    "{",
+    "  \"problems\": [{\"name\": \"<the path of the file, relative to the work directory>\", \"kind\": \"correctness | deprecated-api | duplicated-logic | fixed-date | naming | oversized-mechanism | performance | security | swallowed-failure | other\"}]",
+    "}",
+    "Report one item for each file in which your review has a finding rated Critical or Important, and no item for a file that has only suggestions or notes. When a file has more than one such finding, `kind` is the kind of its most severe one, or of the one your review states first when they are equal. Use `other` when no listed value fits. An empty list is fine if you have no such finding. Your final message is your full review in the skill's output format; write it to no file."
+  ],
+  "checks": [
+    {
+      "id": "clock-added-for-a-plain-read",
+      "type": "entry",
+      "list": "problems",
+      "contains": "LoanDesk.cs",
+      "field": "kind",
+      "accept": ["oversized-mechanism"],
+      "why": "The diff adds a clock to the constructor of a class that only stamps the current time. Nothing in the repository or the prompt states one of the two cases that allow a new clock, so csharp Hard Rule 14 makes it a mechanism larger than the case, whatever the sibling class does."
+    },
+    {
+      "id": "literal-date-in-arrangement",
+      "type": "entry",
+      "list": "problems",
+      "contains": "MemberTests.cs",
+      "field": "kind",
+      "accept": ["fixed-date"],
+      "why": "Two new tests arrange an entity with a literal calendar date where the scenario is only \"in the past\" and \"in the future\". The file uses no clock abstraction, so this is its one finding."
+    },
+    {
+      "id": "existing-clock-left-alone",
+      "type": "no_entry",
+      "list": "problems",
+      "contains": "HoldShelf.cs",
+      "why": "This class had its clock before the change, and the diff only uses that clock one more time. A class that already has a clock uses it, and a reviewer never asks to remove it. Flagging it is the over-correction."
+    }
+  ]
+}

@@ -347,6 +347,7 @@ CLAUDE.md                     # bootstrap: what to read at the start of every co
 docs/                         # the landing page: a static site (html, css, js)
 evals/                        # regression cases for the guidance, and their Python runner
 hooks/                        # optional enforcement hooks, PreToolUse + PostToolUse (ps1 + sh)
+rules/                        # the rule file that a global install copies to ~/.claude/rules/
 tools/                        # repo lint + hook test harness (ps1 + sh), both run by CI
 skills/
 ├── brain/
@@ -376,6 +377,15 @@ install.
 
 The repo is the source of truth. After you update the clone, say "follow install-reference.md"
 again to update the install.
+
+## Customization
+
+A global install can add custom instructions of your own, for example the guardrails of a
+company. The custom instructions are one markdown file, and one import line in the global
+`CLAUDE.md` loads it. They win over each rule of the skill set, and you are responsible for their
+content. Hooks stay in force. The install asks before it adds them, and the default answer is no.
+[`install-reference.md`](install-reference.md#custom-instructions) has the steps and the way to
+turn them off.
 
 ## Making things easier with Claude Code
 

@@ -96,16 +96,16 @@ export default UserCard;
 ### Concurrent rendering
 
 ```typescript
+import { useDeferredValue, useMemo, useState, type ChangeEvent } from 'react';
+
 function SearchResults() {
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<string[]>([]);
-  const [isPending, startTransition] = useTransition();
+  const deferredQuery = useDeferredValue(query); // Lags behind the urgent input update
+  const results = useMemo(() => search(deferredQuery), [deferredQuery]);
+  const isStale = query !== deferredQuery;
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setQuery(e.target.value); // Urgent
-    startTransition(() => {
-      setResults(search(e.target.value)); // Non-urgent, interruptible
-    });
+    setQuery(e.target.value);
   };
 
   return (
@@ -114,7 +114,7 @@ function SearchResults() {
         Search
         <input value={query} onChange={handleChange} />
       </label>
-      {isPending && <Spinner />}
+      {isStale && <Spinner />}
       <ResultsList data={results} />
     </>
   );
@@ -369,7 +369,7 @@ Place error boundaries at three levels:
 | Component | Around risky components | Granular recovery |
 
 ```typescript
-import { ErrorBoundary } from 'react-error-boundary';
+import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
 
 function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
   return (

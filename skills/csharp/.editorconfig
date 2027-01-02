@@ -243,10 +243,6 @@ dotnet_naming_rule.private_fields_should_be__camelcase.severity = suggestion
 dotnet_naming_rule.private_fields_should_be__camelcase.symbols = private_fields
 dotnet_naming_rule.private_fields_should_be__camelcase.style = _camelcase
 
-dotnet_naming_rule.private_static_fields_should_be__camelcase.severity = suggestion
-dotnet_naming_rule.private_static_fields_should_be__camelcase.symbols = private_static_fields
-dotnet_naming_rule.private_static_fields_should_be__camelcase.style = _camelcase
-
 dotnet_naming_rule.public_constant_fields_should_be_pascalcase.severity = suggestion
 dotnet_naming_rule.public_constant_fields_should_be_pascalcase.symbols = public_constant_fields
 dotnet_naming_rule.public_constant_fields_should_be_pascalcase.style = pascalcase
@@ -304,10 +300,6 @@ dotnet_naming_symbols.public_fields.required_modifiers =
 dotnet_naming_symbols.private_fields.applicable_kinds = field
 dotnet_naming_symbols.private_fields.applicable_accessibilities = private, protected, protected_internal, private_protected
 dotnet_naming_symbols.private_fields.required_modifiers = 
-
-dotnet_naming_symbols.private_static_fields.applicable_kinds = field
-dotnet_naming_symbols.private_static_fields.applicable_accessibilities = private, protected, protected_internal, private_protected
-dotnet_naming_symbols.private_static_fields.required_modifiers = static
 
 dotnet_naming_symbols.types_and_namespaces.applicable_kinds = namespace, class, struct, interface, enum
 dotnet_naming_symbols.types_and_namespaces.applicable_accessibilities = public, internal, private, protected, protected_internal, private_protected
@@ -391,9 +383,10 @@ dotnet_naming_style.camelcase.capitalization = camel_case
 # This will ensure that no other rules will be enforced.
 dotnet_analyzer_diagnostic.category-roslynator.severity = none
 
-# RCS1036: Remove unnecessary blank line. (https://josefpihrt.github.io/docs/roslynator/analyzers/RCS1036/)
+# RCS0063: Remove unnecessary blank line. (https://josefpihrt.github.io/docs/roslynator/analyzers/RCS0063/)
+## This rule is in the package `Roslynator.Formatting.Analyzers`.
 ## Will show as warning in the IDE
-dotnet_diagnostic.RCS1036.severity = warning
+dotnet_diagnostic.RCS0063.severity = warning
 
 # RCS1037: Remove trailing white-space. (https://josefpihrt.github.io/docs/roslynator/analyzers/RCS1037/)
 ## Will show as warning in the IDE

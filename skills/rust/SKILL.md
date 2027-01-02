@@ -40,9 +40,9 @@ list before writing code, and walk it again at handoff (§8).
    not values interpolated into the message string, and async or hot-path fns that deserve span
    context get `#[instrument]`.
 4. **The four gates run clean before handoff, warnings as errors:** `cargo fmt --all -- --check`,
-   `cargo clippy --all-targets --all-features -- -D warnings`, `cargo build`, `cargo test`
-   (`cargo test --workspace` when the root manifest is also a package; see
-   `testing-guidelines.md`). Never
+   `cargo clippy --workspace --all-targets --all-features -- -D warnings`,
+   `cargo build --workspace`, `cargo test` (`cargo test --workspace` when the root manifest is
+   also a package; see `testing-guidelines.md`). Never
    silence a lint to get there: an `#[allow(...)]` is a violation, not a fix, unless the lint is
    wrong for that site, it sits on a line you touched and its fix needs code outside the change,
    or this skill prescribes it (the
@@ -92,7 +92,7 @@ list before writing code, and walk it again at handoff (§8).
 **Models & Project Setup:**
 - `#[derive(Debug, Clone)]` on config structs; add `Copy`, `PartialEq`, `Eq` where appropriate
 - Enums for discrete modes/states; `Option<T>` for optional fields
-- A new workspace, or a new crate outside a workspace: use `edition = "2024"`. Edition 2024 needs Rust 1.85 or later: on an older toolchain, tell the user. A new crate in a workspace uses `edition.workspace = true` when `[workspace.package]` sets `edition`. If not, it uses the edition of the other members. For each new crate, set `authors` and `repository` to match the project's conventions; add the crate to the root `Cargo.toml` workspace `members` list (if using workspaces)
+- A new workspace, or a new crate outside a workspace: use `edition = "2024"`. Edition 2024 needs Rust 1.85 or later: on an older toolchain, tell the user. In a new virtual workspace (a root `Cargo.toml` with `[workspace]` and no `[package]`), set `resolver = "3"` in the `[workspace]` table. A workspace whose root is a package with `edition = "2024"` needs no `resolver` field ([resolver versions](https://doc.rust-lang.org/cargo/reference/resolver.html#resolver-versions)). A new crate in a workspace uses `edition.workspace = true` when `[workspace.package]` sets `edition`. If not, it uses the edition of the other members. For each new crate, set `authors` and `repository` to match the project's conventions; add the crate to the root `Cargo.toml` workspace `members` list (if using workspaces)
 - Pin the lint policy in the repo with a `[workspace.lints]` (or per-crate `[lints]`) table in `Cargo.toml` and `lints.workspace = true` in member crates, so the clippy bar travels with the project instead of living in anyone's head
 - When you are the one creating that lint-policy table (not when a crate merely joins an existing workspace), add `[workspace.lints.clippy] too_many_lines = "warn"`. The lint is allow-by-default (pedantic), and under Hard Rule 4's `-D warnings` a `"warn"` entry becomes a hard error, so a function past clippy's `too-many-lines-threshold` (kept at the default 100, consistent with the ~50-line function guidance in §4) stops the gate. A function that is legitimately long escapes with `#[allow(clippy::too_many_lines)]` plus a one-line site-specific reason, the same sanctioned-exception shape as Hard Rule 4. If the same table also enables a lint group (for example `pedantic = "warn"`), give the group `priority = -1` so the individual `too_many_lines` level still wins. This is a per-function guard; whole-file size is enforced by Hard Rule 5 and the new-code gate, since no file-level clippy lint exists.
 
@@ -180,8 +180,8 @@ Before completion:
 2. Run the four gates; all clean, warnings as errors:
 ```bash
 cargo fmt --all -- --check
-cargo clippy --all-targets --all-features -- -D warnings
-cargo build
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo build --workspace
 cargo test
 # or: cargo test --workspace, when the root manifest is also a package
 ```

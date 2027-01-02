@@ -133,11 +133,14 @@ Credential handling is tested on the outgoing request, never on an interface sig
 nowhere in the URL. A `DelegatingHandler` is driven alone: give it a capturing inner handler and
 send through `new HttpMessageInvoker(new FunctionKeyHandler(options) { InnerHandler = capturing })`.
 A header set in `ConfigureHttpClient` is driven through the project's own registration extension:
-call it on a `ServiceCollection`, swap the primary handler for the capturing one with
+call it on a `ServiceCollection`, then, after the registration call, swap the primary handler for
+the capturing one with
 `services.ConfigureAll<HttpClientFactoryOptions>(o => o.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = capturing))`
 ([HttpMessageHandlerBuilderActions](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.http.httpclientfactoryoptions.httpmessagehandlerbuilderactions)),
 resolve the Refit interface, and call it. That asserts what your registration produces, which is
-your code rather than framework wiring.
+your code rather than framework wiring. A test on Refit 18.3.0 confirmed the swap for
+`AddRefitGeneratedClient<T>` without a key. That test did not cover a keyed client or
+`AddRefitClient`.
 
 ### Test naming convention
 
@@ -215,7 +218,77 @@ var issuedAt = DateTime.UtcNow.AddDays(-30);
 var issuedAt = new DateTime(2024, 1, 15);
 ```
 
-Read the signature before deciding how the test controls time. When the method already takes the
+Code that needs the current time reads `DateTime.UtcNow` or `DateTimeOffset.UtcNow` directly
+(Hard Rule 14). The class injects no clock for that read:
+
+```csharp
+// Bad: a `TimeProvider` injected only to read the current time
+/// <summary>
+/// Writes audit entries to the audit store.
+/// </summary>
+public sealed class AuditWriter(IAuditStore store, TimeProvider timeProvider)
+{
+    /// <summary>
+    /// Saves an entry for the action, stamped with the current UTC time.
+    /// </summary>
+    /// <param name="action">The action that the entry records.</param>
+    /// <param name="cancellationToken">The token that cancels the save.</param>
+    /// <returns>A task that completes when the store has the entry.</returns>
+    public Task WriteAsync(string action, CancellationToken cancellationToken)
+    {
+        var entry = new AuditEntry { Action = action, CreatedAt = timeProvider.GetUtcNow() };
+        return store.SaveAsync(entry, cancellationToken);
+    }
+}
+
+// Good: the class reads the current time directly
+/// <summary>
+/// Writes audit entries to the audit store.
+/// </summary>
+public sealed class AuditWriter(IAuditStore store)
+{
+    /// <summary>
+    /// Saves an entry for the action, stamped with the current UTC time.
+    /// </summary>
+    /// <param name="action">The action that the entry records.</param>
+    /// <param name="cancellationToken">The token that cancels the save.</param>
+    /// <returns>A task that completes when the store has the entry.</returns>
+    public Task WriteAsync(string action, CancellationToken cancellationToken)
+    {
+        var entry = new AuditEntry { Action = action, CreatedAt = DateTimeOffset.UtcNow };
+        return store.SaveAsync(entry, cancellationToken);
+    }
+}
+```
+
+A test controls time in one of three ways. None of the three ways needs a clock abstraction.
+
+The first way is values relative to now. Build the arrangement from offsets of `DateTime.UtcNow`,
+as in the first example of this section. When the code stamps the current time, read the clock
+before the act and after the act. Then assert that the stamp is between the two reads.
+`Assert.InRange` includes the two ends of the range:
+
+```csharp
+[Fact]
+public async Task Write_WithAction_StampsCurrentTime()
+{
+    // Arrange
+    const string action = "order-approved";
+    var store = new FakeAuditStore();
+    var sut = new AuditWriter(store);
+    var before = DateTimeOffset.UtcNow;
+
+    // Act
+    await sut.WriteAsync(action, CancellationToken.None);
+    var after = DateTimeOffset.UtcNow;
+
+    // Assert
+    Assert.InRange(store.LastSaved.CreatedAt, before, after);
+}
+```
+
+The second way is the instant as a parameter. Read the signature before deciding how the test
+controls time. When the method already takes the
 instant as a parameter (`DateOnly day`, `DateTime asOf`), the test passes it and nothing is
 injected. A `day ?? DateOnly.FromDateTime(DateTime.UtcNow)` fallback that every production caller
 bypasses is the thing to remove (make the parameter required, and let the test that covered the
@@ -230,9 +303,75 @@ var report = sut.Create(items, yesterday);
 var sut = new ReportBuilder(new FakeTimeProvider(DateTimeOffset.UtcNow.AddDays(-1)));
 ```
 
-`TimeProvider` (or the repo's clock abstraction) is for code that must read the clock itself and has
-no caller to hand it the instant; there, inject it and fake it in the test, because asserting
-against the real `DateTime.UtcNow` from both sides is a race. A fixed literal date is right only
+When a test needs an exact instant or a boundary (the end of a month, a leap day, an exact expiry,
+a timeout arm), the method that holds the logic takes the instant or the duration as a parameter.
+The production caller passes `DateTime.UtcNow`, and the test passes the exact value:
+
+```csharp
+var isExpired = TokenPolicy.IsExpired(token.ExpiresAtUtc, DateTime.UtcNow);
+```
+
+```csharp
+[Fact]
+public void IsExpired_AtExpiryInstant_ReturnsTrue()
+{
+    // Arrange
+    var expiresAtUtc = DateTime.UtcNow.AddHours(1);
+
+    // Act
+    var isExpired = TokenPolicy.IsExpired(expiresAtUtc, nowUtc: expiresAtUtc);
+
+    // Assert
+    Assert.True(isExpired);
+}
+```
+
+The third way is a tolerance assertion. When the expected value is an offset from now, compare the
+two values with a tolerance. The tolerance is a named `static readonly TimeSpan`:
+
+```csharp
+private static readonly TimeSpan ClockTolerance = TimeSpan.FromSeconds(5);
+
+[Fact]
+public void CreateToken_WithDefaultLifetime_ExpiresInOneHour()
+{
+    // Arrange
+    var sut = BuildSut();
+    var expectedExpiry = DateTimeOffset.UtcNow.AddHours(1);
+
+    // Act
+    var token = sut.CreateToken();
+
+    // Assert
+    Assert.Equal(expectedExpiry, token.ExpiresAt, ClockTolerance);
+}
+```
+
+`Assert.InRange` and the tolerance overload of `Assert.Equal` are on the xUnit v3 page
+([Assert](https://api.xunit.net/v3/3.2.2/Xunit.Assert.html)). In an xUnit v2 project, make sure
+that each one compiles before you rely on it.
+
+Three notes apply to these tests:
+
+- A value that went through a store can lose precision. Truncate the lower bound the same way, or
+  use the tolerance form.
+- `DateTime` comparison ignores `Kind`
+  ([DateTime.CompareTo](https://learn.microsoft.com/en-us/dotnet/api/system.datetime.compareto)).
+  Assert `DateTimeKind.Utc` on a `DateTime` stamp, or use `DateTimeOffset`.
+- Keep relative values far from a boundary such as midnight.
+
+A new `TimeProvider` is for two cases only (Hard Rule 14). The first case is a distributed system
+that works under NTP. The second case is a complex multi-time-zone system where a few extension
+methods on `DateTime` are not enough. A case applies only when the repository or the user states
+it. For a timer, a delay, or a framework API that takes a `TimeProvider`, ask the user before you
+add one.
+
+A class that already has a clock injected uses that clock, and its test fakes that clock. Never
+add a clock for `UtcNow` alone, and never remove a clock that exists. For a `TimeProvider`, the
+fake is `FakeTimeProvider` from the package `Microsoft.Extensions.TimeProvider.Testing`
+([FakeTimeProvider](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.time.testing.faketimeprovider)).
+
+A fixed literal date is right only
 when that exact value is the behavior under test (a leap-day boundary, the precise input from a
 regression); extract it to a `static readonly` field whose name states the reason:
 
