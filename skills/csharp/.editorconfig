@@ -227,9 +227,9 @@ dotnet_naming_rule.local_variables_should_be_camelcase.severity = suggestion
 dotnet_naming_rule.local_variables_should_be_camelcase.symbols = local_variables
 dotnet_naming_rule.local_variables_should_be_camelcase.style = camelcase
 
-dotnet_naming_rule.local_constants_should_be_camelcase.severity = suggestion
-dotnet_naming_rule.local_constants_should_be_camelcase.symbols = local_constants
-dotnet_naming_rule.local_constants_should_be_camelcase.style = camelcase
+dotnet_naming_rule.local_constants_should_be_pascalcase.severity = suggestion
+dotnet_naming_rule.local_constants_should_be_pascalcase.symbols = local_constants
+dotnet_naming_rule.local_constants_should_be_pascalcase.style = pascalcase
 
 dotnet_naming_rule.parameters_should_be_camelcase.severity = suggestion
 dotnet_naming_rule.parameters_should_be_camelcase.symbols = parameters
@@ -243,9 +243,9 @@ dotnet_naming_rule.private_fields_should_be__camelcase.severity = suggestion
 dotnet_naming_rule.private_fields_should_be__camelcase.symbols = private_fields
 dotnet_naming_rule.private_fields_should_be__camelcase.style = _camelcase
 
-dotnet_naming_rule.private_static_fields_should_be_s_camelcase.severity = suggestion
-dotnet_naming_rule.private_static_fields_should_be_s_camelcase.symbols = private_static_fields
-dotnet_naming_rule.private_static_fields_should_be_s_camelcase.style = _camelcase
+dotnet_naming_rule.private_static_fields_should_be__camelcase.severity = suggestion
+dotnet_naming_rule.private_static_fields_should_be__camelcase.symbols = private_static_fields
+dotnet_naming_rule.private_static_fields_should_be__camelcase.style = _camelcase
 
 dotnet_naming_rule.public_constant_fields_should_be_pascalcase.severity = suggestion
 dotnet_naming_rule.public_constant_fields_should_be_pascalcase.symbols = public_constant_fields
@@ -317,7 +317,7 @@ dotnet_naming_symbols.non_field_members.applicable_kinds = property, event, meth
 dotnet_naming_symbols.non_field_members.applicable_accessibilities = public, internal, private, protected, protected_internal, private_protected
 dotnet_naming_symbols.non_field_members.required_modifiers = 
 
-dotnet_naming_symbols.type_parameters.applicable_kinds = namespace
+dotnet_naming_symbols.type_parameters.applicable_kinds = type_parameter
 dotnet_naming_symbols.type_parameters.applicable_accessibilities = *
 dotnet_naming_symbols.type_parameters.required_modifiers = 
 
@@ -380,13 +380,8 @@ dotnet_naming_style.camelcase.required_suffix =
 dotnet_naming_style.camelcase.word_separator = 
 dotnet_naming_style.camelcase.capitalization = camel_case
 
-dotnet_naming_style.s_camelcase.required_prefix = s_
-dotnet_naming_style.s_camelcase.required_suffix = 
-dotnet_naming_style.s_camelcase.word_separator = 
-dotnet_naming_style.s_camelcase.capitalization = camel_case
-
 ###############################################################################################################
-# Styles enforced for the Sculptor team.
+# Roslynator style rules.
 # Using Roslynator to enforce styling rules that the vanilla `dotnet format` do not support.
 # Project: https://github.com/dotnet/roslynator
 # Rule list: https://josefpihrt.github.io/docs/roslynator/analyzers
@@ -399,14 +394,10 @@ dotnet_analyzer_diagnostic.category-roslynator.severity = none
 # RCS1036: Remove unnecessary blank line. (https://josefpihrt.github.io/docs/roslynator/analyzers/RCS1036/)
 ## Will show as warning in the IDE
 dotnet_diagnostic.RCS1036.severity = warning
-## Will automatically fix the code when running `dotnet format`, but no changes will be made when the flag `--verify-no-changes` is used.
-roslynator_refactoring.RCS1036.enabled = true
 
 # RCS1037: Remove trailing white-space. (https://josefpihrt.github.io/docs/roslynator/analyzers/RCS1037/)
 ## Will show as warning in the IDE
 dotnet_diagnostic.RCS1037.severity = warning
-## Will automatically fix the code when running `dotnet format`, but no changes will be made when the flag `--verify-no-changes` is used.
-roslynator_refactoring.RCS1037.enabled = true
 
 # RCS1046: Async method names should end with `Async` (https://josefpihrt.github.io/docs/roslynator/analyzers/RCS1046/)
 ## Will show as error in the IDE. Unfortunately, `dotnet format` can't refactor those alone.
@@ -416,10 +407,10 @@ dotnet_diagnostic.RCS1046.severity = error
 ## Will show as error in the IDE. Unfortunately, `dotnet format` can't refactor those alone.
 dotnet_diagnostic.RCS1047.severity = error
 
-# RCS1163: Unused/dead parameters are not allowed (https://josefpihrt.github.io/docs/roslynator/analyzers/RCS1163/)
-## Will show as error in the IDE. Unfortunately, `dotnet format` can't refactor those alone.
-# Temporarily disabled. Will enable this later, since it requires deep refactoring.
-# dotnet_diagnostic.RCS1163.severity = error
+# RCS1163: Unused parameter. (https://josefpihrt.github.io/docs/roslynator/analyzers/RCS1163/)
+## A suggestion, not a warning: the rule has no code fix, and a warning with no code fix fails dotnet format --verify-no-changes.
+## For a new project, error is the recommended severity. The owner of the project sets it.
+dotnet_diagnostic.RCS1163.severity = suggestion
 
 # Disabling RCS1046, and RCS1047 from test files. No reason to really enforce those there.
 [*Test*.cs]

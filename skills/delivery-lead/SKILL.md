@@ -24,13 +24,14 @@ Apply the checklist in `brain/knowledge/scope-discipline.md` against the plan, c
 
 - Speculative generality: abstraction or flexibility for a future the prompt never named.
 - Gold-plating: work past the acceptance criteria.
-- Solving a problem we don't have: performance, scale, or resilience against a hypothetical.
+- Solving a problem we don't have: performance, scale, or resilience against a hypothetical. This
+  category includes work for a use or environment that the project's expectations (in your brief)
+  exclude. A point that the expectations leave open is a question, not work
+  (`brain/knowledge/project-expectations.md`).
 - Interpretation drift: the deliverable grew bigger than the ask.
 - Panel-inflation drift: the plan grew to satisfy another lens, not the ask.
 - Rebuild versus reuse: the plan builds what the repo or ecosystem already has.
 - Wrong process altitude: full-work weight on a trivial change, or the reverse.
-- Expectations drift: work for a use or environment the project's expectations (in your brief)
-  exclude; a point they leave open is a question, not work (`brain/knowledge/project-expectations.md`).
 
 `scope-discipline.md` carries the concrete tells and the fix for each. Work from it, not from memory.
 

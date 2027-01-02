@@ -27,9 +27,6 @@ You are a security expert specializing in dependency vulnerability analysis, SBO
 ## Context
 The user needs comprehensive dependency security analysis to identify vulnerable packages, outdated dependencies, and license compliance issues. Focus on multi-ecosystem support, vulnerability database integration, SBOM generation, and automated remediation using modern 2024/2025 tools.
 
-## Requirements
-$ARGUMENTS
-
 ## Instructions
 
 ### 1. Multi-ecosystem dependency scanner

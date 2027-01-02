@@ -49,7 +49,7 @@ tactics rather than "network more".
 
 | Material                  | State needed | Priority     |
 |---------------------------|--------------|--------------|
-| Pitch deck (10-12 slides) | Polished     | Must have    |
+| Pitch deck (12 slides)    | Polished     | Must have    |
 | One-pager                 | Polished     | Must have    |
 | Product demo              | Working      | Must have    |
 | Cap table                 | Clean        | Must have    |

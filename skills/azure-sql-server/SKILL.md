@@ -5,7 +5,7 @@ description: >-
   Instance, and SQL Server on Azure VM. Use for T-SQL query/stored-proc
   optimization, execution plans, indexing, schema design, security (TDE, Always
   Encrypted, RLS, dynamic data masking, Microsoft Entra ID / Azure AD auth), high availability,
-  geo-replication, failover groups, migrations (DMS, DACPAC, DMA, EF Core),
+  geo-replication, failover groups, migrations (DMS, DACPAC, EF Core),
   DTU/vCore sizing, elastic pools, DMV/Query Store monitoring, partitioning,
   columnstore, temporal tables, JSON, and IaC (Bicep, ARM, Terraform). Not for
   MongoDB, Cosmos DB, DynamoDB, or non-SQL databases.

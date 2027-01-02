@@ -1,15 +1,8 @@
----
-name: security-requirement-extraction
-description: "Derive security requirements from threat models and business context. Use when translating threats into actionable requirements, creating security user stories, or building security test cases."
-risk: unknown
-source: community
----
-
 # Security requirement extraction
 
 Transform threat analysis into actionable security requirements.
 
-## Use this skill when
+## Use this file when
 
 - Converting threat models to requirements
 - Writing security user stories
@@ -18,7 +11,7 @@ Transform threat analysis into actionable security requirements.
 - Compliance requirement mapping
 - Security architecture documentation
 
-## Do not use this skill when
+## Do not use this file when
 
 - The task is unrelated to security requirement extraction
 - You need a different domain or tool outside this scope

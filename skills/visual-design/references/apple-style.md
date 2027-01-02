@@ -69,8 +69,7 @@ with `env(safe-area-inset-*)` so content passes beneath the glass.
 Font strategy: on Apple devices the system stack renders true SF
 (`-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue",
 Arial, sans-serif`). SF fonts are licensed for Apple-platform design only, so for client work
-or non-Apple distribution recommend Inter with `font-feature-settings: "cv05", "cv11"` for
-SF-like letterforms, and say why. Never embed SF font files in deliverables.
+or non-Apple distribution recommend Inter, and say why. Never embed SF font files in deliverables.
 
 ## Dark mode values
 
@@ -114,7 +113,7 @@ cards and split layouts. Dark sections: background `#000`, text `#f5f5f7` (pure 
 vibrates), secondary `#a1a1a6`, links `#2997ff`, cards `#1d1d1f` with an optional
 `rgba(255,255,255,0.08)` hairline.
 
-Marketing motion: reveals rise subtly (translateY around 28px, ~700ms, ease-out, no bounce)
+Marketing motion: reveals rise subtly (translateY around 28px, `--duration-reveal` on `--ease-apple`, no bounce)
 and fire once. Whatever slides in from an edge dismisses back to that edge.
 
 ## What breaks the illusion

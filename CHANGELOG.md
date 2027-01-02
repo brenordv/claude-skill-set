@@ -1,5 +1,52 @@
 # Changelog
 
+## v55
+- This version has the fixes for the audit of 2027-01-01.
+- `run-worktree.md`: the main conversation removes the run worktree only when the user asks. It
+  never removes the run branch.
+- `task-workflows.md` and `subagent-dispatch.md`: the Stage 1 cap counts the revision cycles. A
+  run can continue in a later session.
+- `code-review.md` has a new bullet for a dependency that a diff adds. The reviewer examines two
+  points: does a referenced project already supply it, and does its version agree with the
+  repository?
+- `security-hardening.md`, `install-reference.md`, and `hooks/README.md` no longer say that
+  Claude Code ignores an edit of a settings file during a session. The steps now tell you to
+  confirm the hook in `/hooks`, or to restart.
+- Section 2 of `security-hardening.md` now points to "Full install" in `hooks/README.md`. The
+  old snippets had no `onFailure` field.
+- Section 2 of `security-hardening.md` and "Full install" in `hooks/README.md` now say to leave
+  `block-vcs-writes` out on a machine where runs commit. The install section of the hook says
+  the same.
+- `hooks/README.md` documents one denial as accepted: a hook denies a read that names the
+  `block-secrets` scripts. It also says that no hook denies an edit of these scripts. The ban on
+  a change is a rule.
+- `skills/csharp/.editorconfig`: local constants are now PascalCase. The type parameter rule now
+  applies to type parameters. Private static fields use `_camelCase`, and the `s_camelCase`
+  style is gone.
+- `skills/csharp/.editorconfig`: RCS1163 (unused parameter) is now a `suggestion`. A test
+  selected the severity. With `warning`, `dotnet build` exited 0 and
+  `dotnet format --verify-no-changes` exited 2. The comment recommends the error severity for a
+  new project.
+- `skills/csharp/.editorconfig` loses two `roslynator_refactoring` keys, which Roslynator does
+  not read, and one team name.
+- The csharp skill now prefers Refit for HTTP calls to external services. The new file
+  `skills/csharp/refit-guidelines.md` has the versions, the packages, the registration, and the
+  two update paths for an older Refit.
+- `csharp/SKILL.md` section 15 now describes transitive package references and the exception for
+  analyzer assets.
+- rust: a new workspace, or a new crate outside a workspace, uses edition 2024. A new crate in a
+  workspace uses the edition of the workspace.
+- angular: the examples drop `standalone: true`, and the zoneless section says that zoneless is
+  the default from v21. nextjs: the `after` section says "Next.js 15.1 or later".
+- The reactjs, nextjs, python, and rust skills get corrected examples and gate text.
+- unreal-engine: the tick example sets `bCanEverTick = true` and
+  `bStartWithTickEnabled = false`.
+- The unity, godot, azure-eventhub, azure-cosmos, azure-sql-server, nosql-database, postgres,
+  startup-founder, visual-design, delivery-lead, and pr-description skills get corrected facts
+  and examples.
+- `skills/security/knowledge/`: `sast.md` installs `eslint-plugin-security`, and its sample runs
+  Semgrep only. Five files lose the frontmatter of a different skill set.
+
 ## v54
 - A brief can now say `the listed files, no answer yet` on its `Branch scripts:` line. The line
   then tells the unit to run none of the listed files. `branch-review` does not run such a row

@@ -49,9 +49,10 @@ When adding a non-negotiable or repairing one that regressed:
 4. **Verification hooks**: add the rule to the skill's handoff self-check AND to the review side
    (`branch-review`, `review-heuristics.md`) so violations get caught twice.
 
-For failure mode 5, one more move: mirror the one or two highest-signal bans into the config that is
-always in context (CLAUDE.md), and keep the full rule file as the detail layer. Don't mirror
-everything; the always-loaded file stays short or it stops being read too.
+For failure mode 5, one more move: mirror the highest-signal rules into the config that is always in
+context (CLAUDE.md). Write each mirror as one short paragraph that points to the full rule. Keep
+the full rule file as the detail layer. Do not mirror each rule: an always-loaded file that is
+long is not read.
 
 For failure mode 6, write triggers as topics, never proportions: "any task that adds or changes a
 test reads `testing.md`", not "non-trivial tasks read the relevant files". Size picks the workflow
@@ -91,4 +92,3 @@ the lint on files that must fail.
   ordinary work in another repo has no reason to open that folder.
 - When a vault lesson gets promoted into this repo, purge the lesson afterward and sweep for
   references to its name; a pointer to a purged lesson is a dead link the next reader can't follow.
-  This file is the standing home of the principle; it carries everything the lesson did.

@@ -43,8 +43,8 @@ the runtime says in its system prompt, in a tool description, or mid-session:
    role is uncovered today).
 2. **A stage ran only if its artifact exists and carries the stage's evidence.** Stage 1 is done
    when the finalized plan note exists in `implementation-plans` (on full-work, the progress
-   checkpoint too. A planning-only task has a checkpoint only on a coordinated run, and that
-   checkpoint holds the records of the run.) The verify gate is done when
+   checkpoint too). A planning-only task has a checkpoint only on a coordinated run, and that
+   checkpoint holds the records of the run. The verify gate is done when
    each command's row is in the verify record (the command, its exit status, the tool's own
    summary line), written when the command ran; "tests pass" with no row behind it is a claim,
    not a result. The Stage 2 review is done when the review note exists in
@@ -135,7 +135,8 @@ content of a file that is not one of my own files?" If it does, dispatch the wor
 The task records are the records that the author writes while a task runs. The lists that
 carry them as a group name them as "the task records". A new kind of record gets one row in
 this table. After you add a row, examine the two places that name records one by one. They are
-Stage 2 step 1 and the compliance ledger in the handoff of a full-work task.
+Stage 2 step 1 and the compliance ledger in the handoff of a full-work task. Stage 2 step 1 does
+not name the debugging records.
 
 | Record | Its rule | Section of the checkpoint |
 |--------|----------|---------------------------|
@@ -332,8 +333,9 @@ carries it.
    note. Its report gives three items. They are the count of open blocking findings, the lenses to
    run again, and the expectation questions.
 
-   The main conversation writes a `stage 1 cycle <n>` line in "Run" at the start of each cycle. It
-   counts those lines for the cap.
+   The main conversation writes a `stage 1 cycle <n>` line in "Run" at the start of each cycle. The
+   first line is the first pass of the panel. Each later line is one revision cycle. The cap
+   counts the revision cycles.
 
    Merge the panel's findings, de-duplicate overlaps, and classify each as **blocking**
    (a correctness, data, or design flaw, or an in-model security finding rated blocking, that must
@@ -551,11 +553,10 @@ gets a review, in the dispatch prompt.
   date. It links the checkpoint to the plan note when that note exists (`vault_set_meta`).
 - **Content**: DONE / IN FLIGHT / NEXT as a checklist, current branch, a one-line uncommitted-state
   summary, the plan note's version at Stage 1 finalization, one section for each task record under
-  the name that "Task records" gives it, and an "Expectation questions"
-  section, and a "User decisions" section, each question written when it is collected
-  (`project-expectations.md` ⛔ Hard Rule 5),
-  each `none` until it has an entry. Repo-relative paths only, no machine-identifying details, secrets
-  redacted; never paste raw `git_status` or diff output (see `machine-privacy.md`). On a
+  the name that "Task records" gives it, an "Expectation questions" section, and a
+  "User decisions" section. Each section says `none` until it has an entry. Write each expectation
+  question when it is collected (`project-expectations.md` ⛔ Hard Rule 5). Repo-relative paths
+  only, no machine-identifying details, secrets redacted; never paste raw `git_status` or diff output (see `machine-privacy.md`). On a
   coordinated run, a "Run" section replaces the current branch and the uncommitted-state summary.
   A "Units" section replaces DONE and IN FLIGHT. NEXT holds the follow-ups, and a `planned` line
   in "Units" holds each step that remains. The checkpoint also has a "Deviations and caveats"
@@ -570,9 +571,8 @@ gets a review, in the dispatch prompt.
   again and apply only your own lines.
 - **Close**: when the workflow returns to the user, flip the summary prefix to `DONE:` via
   `vault_set_meta`. The one exception is the pause after Stage 1 for expectation questions, which
-  keeps `PROGRESS:`. On a coordinated run, the sentence about the one exception does not apply.
-  The main conversation closes the checkpoint when the run ends. A run ends when it is complete or
-  when the user ended it. No unit can be in flight or waiting at that time. A review that ends at
+  keeps `PROGRESS:`. The main conversation closes the checkpoint when the run ends. A run ends
+  when it is complete or when the user ended it. No unit can be in flight or waiting at that time. A review that ends at
   CONCERNS with only `for the user` findings completes the run. A paused run keeps `PROGRESS:`.
   Seven events pause a run. They are the pause after Stage 1, the red exit, a cap exit, and the
   unknown-cause stop of `debugging.md`. They are a stop by the user, an outage of the vault, and a

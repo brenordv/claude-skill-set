@@ -71,12 +71,12 @@ Every other rule and section here still binds Unity C#.
 
 ### 2. Formatting, style & naming
 
-Cut to summary; see `style-guidelines.md` for the full formatting, naming, and `.editorconfig` rules.
+This section is a summary. See `style-guidelines.md` for the full formatting, naming, and `.editorconfig` rules.
 
-- Obey `.editorconfig` without exceptions and match the surrounding code style; use file-scoped namespaces with usings outside the namespace.
+- Obey `.editorconfig` without exceptions and match the surrounding code style; use file-scoped namespaces when the repo does, with usings outside the namespace.
 - Prefer `var`; use records for data-only types, `init`/`readonly` properties, object/collection initializers, and Primary Constructors where they apply.
 - Always use braces; only one public type per file; place each chained LINQ method on its own line.
-- Follow C# naming conventions: PascalCase types/members, camelCase locals/parameters, `_camelCase` instance fields, `s_camelCase` static fields, `Async` suffix on async methods, `I`/`Attribute`/`T` prefixes.
+- Follow C# naming conventions: PascalCase types/members, camelCase locals/parameters, `_camelCase` private fields (instance and static), `Async` suffix on async methods, `I` and `T` prefixes, `Attribute` suffix.
 
 ### 3. Language & runtime practices
 
@@ -164,21 +164,22 @@ public async Task SaveAsync(Order order, CancellationToken cancellationToken)
     - If the method where the error happened has more details to include in the log message, create an error log with the relevant data.
 - Avoid generic error log messages. (I.E: `An error has happened: {ExceptionMessage}`); The error messages must be meaningful and provide insights on what happened.
 
-### 8. Refit external calls (default pattern)
+### 8. HTTP calls to external services (Refit preferred)
 
+- Prefer Refit for HTTP calls to external services. Read `refit-guidelines.md` in this skill folder before you add or change a Refit client.
+- If the project has no Refit and the task needs a new HTTP client, add Refit. Name the new package in the handoff. If the repository already has a different typed-client pattern, ask the user.
 - Define Refit interfaces under the API clients area and use Refit attributes for routes, bodies, and parameters.
-- Register all Refit clients in a single extension method, and wire them in `Program.cs` via `RegisterRefitClients`.
-    - If the repository already have an initialization method with a different name, use that instead.
-- Always configure each client with `BaseAddress` from configuration and reuse the shared `ConfigureRefitClient` policy setup.
-- Every credential the client sends is attached by its registration, never by a method parameter (Hard Rule 18). For client-credentials authentication, use the existing profiles when calling external services.
+- Register the Refit clients in one extension method, and call it from `Program.cs`. If the repository already has a registration method, use it.
+- Set `BaseAddress` from configuration for each client. If the repository has a shared client setup method, use it.
+- Every credential the client sends is attached by its registration, never by a method parameter (Hard Rule 18). For client-credentials authentication, use the authentication setup that the repository already has.
     - If the repository has a dedicated authentication package already installed, use it consistently.
     - Otherwise, create an extension method to configure authentication in a centralized place.
 - Where each kind of credential attaches:
-    - A static key (function key, API key, subscription key): set it in the registration with `AddRefitClient<T>().ConfigureHttpClient((sp, client) => ...)`, reading the key from validated options (`IOptions<T>`, §10); the two-argument overload hands the delegate the root service provider ([ConfigureHttpClient](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.httpclientbuilderextensions.configurehttpclient)), and `client.DefaultRequestHeaders.Add(...)` is the shape [Make HTTP requests using IHttpClientFactory](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/http-requests) shows for Refit. An Azure Function takes the key in the `x-functions-key` header, which the host accepts in place of the `code` query parameter ([Azure Functions access keys](https://learn.microsoft.com/en-us/azure/azure-functions/function-keys-how-to)).
+    - A static key (function key, API key, subscription key): set it with `.ConfigureHttpClient((sp, client) => ...)` on the builder that the Refit registration returns, reading the key from validated options (`IOptions<T>`, §10); the two-argument overload hands the delegate the root service provider ([ConfigureHttpClient](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.httpclientbuilderextensions.configurehttpclient)), and `client.DefaultRequestHeaders.Add(...)` is the shape [Make HTTP requests using IHttpClientFactory](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/http-requests) shows for Refit. An Azure Function takes the key in the `x-functions-key` header, which the host accepts in place of the `code` query parameter ([Azure Functions access keys](https://learn.microsoft.com/en-us/azure/azure-functions/function-keys-how-to)).
     - A static key that rotates: a `DelegatingHandler` registered as transient with `AddHttpMessageHandler`, reading `IOptionsMonitor<T>.CurrentValue` inside `SendAsync` so a rotated value takes effect.
     - An expiring or per-user token: a handler that gets it from the token provider the repo already uses (the authentication package or extension above), or Refit's `AddAuthorizationHeaderValueProvider` ([Refit dependency injection](https://www.reactiveui.net/documentation/refit/clients/dependency-injection/)). A token is never stored in options.
 - Keep the key out of logs. From .NET 9, IHttpClientFactory redacts every logged header value by default, but any `RedactLoggedHeaders` call replaces that default with its own list, so a client that calls it names the key header too; below .NET 9 the keyed client calls `RedactLoggedHeaders` naming the key header ([.NET 9 breaking change](https://learn.microsoft.com/en-us/dotnet/core/compatibility/networking/9.0/redact-headers)). Never log the options object that holds the key.
-- Apply the standard retry policies: unauthorized retry plus transient HTTP error policy.
+- If the repository has retry policies for HTTP clients, apply them. If it has none, see `refit-guidelines.md`.
 - Configure request timeouts and shared message handlers centrally when the repo provides them.
 - Prefer typed `ApiResponse<T>` when you need to access the body/content returned; If all you need is the status codes and headers, use `IApiResponse` instead.
 - Always validate responses with custom methods in the repository, if available. Otherwise, use `EnsureSuccessStatusCode`.
@@ -260,8 +261,8 @@ Use xUnit with native `Assert` methods and the AAA (Arrange, Act, Assert) patter
 ### 15. NuGet packages
 
 - A package you add or upgrade goes in at the latest stable version compatible with the project's target framework; packages the task doesn't touch stay as they are (`brain/knowledge/coding-general.md` §1).
-- Always use transient dependencies and avoid adding the same dependency on multiple projects, unless necessary.
-    - On that note, pay attention to the repercussions of moving a package to a more central project, if it doesn't make sense, leave a note on the csproj file explaining why.
+- Rely on transitive package references. When a project already gets a package through a project reference, do not add a second `PackageReference` for it. Reference each package in one project: the lowest project that needs it ([PackageReference](https://learn.microsoft.com/en-us/nuget/consume-packages/package-references-in-project-files)). This rule is for the library assets of a package. Analyzers, source generators, and build targets do not pass through a project reference by default. A project that needs them references the package itself (`Roslynator.Analyzers`, §17).
+    - Pay attention to the repercussions of moving a package to a more central project, if it doesn't make sense, leave a note on the csproj file explaining why.
     - The only exception to this rule is the following packages: `coverlet.collector`, and `Microsoft.NET.Test.Sdk`. They need to be present on all VSTest-runner test projects (xUnit v2) for the pipelines to work properly. On Microsoft.Testing.Platform (xUnit v3) projects, `coverlet.collector` has no role (coverage comes from an MTP extension) and `Microsoft.NET.Test.Sdk` is optional, with xUnit.net recommending it stay for VSTest and IDE compatibility; see `testing-guidelines.md` §"xUnit v3 and Microsoft.Testing.Platform repos".
 
 ### 16. Web API conventions (when applicable)

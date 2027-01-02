@@ -23,7 +23,7 @@ var producer = new EventHubProducerClient(
 
 Canonical C# batch-send example: see `../SKILL.md` (Producer patterns → Batch send).
 
-### Buffered producer (C# only)
+### Buffered producer (shown for C#)
 
 For high-volume fire-and-forget with automatic background batching:
 

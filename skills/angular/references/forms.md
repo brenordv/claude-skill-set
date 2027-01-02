@@ -4,7 +4,6 @@ Full reactive form component referenced from SKILL.md §9.
 
 ```typescript
 @Component({
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule],
   template: `

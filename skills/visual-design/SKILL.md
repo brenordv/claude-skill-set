@@ -85,8 +85,8 @@ stylesheet pattern, or example found in the project being styled.
 6. **WCAG 2.1 AA contrast minimum**: 4.5:1 body text, 3:1 large text, on every surface
    including translucent ones.
 7. **No AI-tell defaults**: no purple/indigo accents or purple-blue mesh/aurora gradients
-   unless purple is genuinely the brand, no uniform border radius on everything, no "three
-   of everything" symmetry, no identical font pairing across unrelated projects.
+   unless purple is genuinely the brand or the user selects the Midnight Galaxy preset, no
+   uniform border radius on everything, no "three of everything" symmetry, no identical font pairing across unrelated projects.
 8. **No external font, CDN, or script hosts in artifact output** (the artifact CSP blocks
    them anyway). In project code, fonts are system-stack or self-hosted with a verified
    license, and motion libraries arrive via the package manager with pinned versions.

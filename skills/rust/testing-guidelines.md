@@ -306,7 +306,7 @@ paths separate.
   would otherwise never get the chance to catch a mutant.
 - Child-process output streams to stderr raw and unsanitized, by design; only the script's own
   report on stdout strips control sequences from echoed source lines.
-- On failure the temp directory (diff files, lcov output, mutants output) is retained and its
+- When the gate exits 2, 3, or 70, the temp directory (diff files, lcov output, mutants output) is retained and its
   path printed. Delete it freely once inspected; CI runners should clean these up between runs.
 
 ### Trust boundary

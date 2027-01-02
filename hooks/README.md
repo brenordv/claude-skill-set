@@ -152,9 +152,8 @@ somewhere stable, and register it in your **user** settings so it applies to eve
    }
    ```
 
-3. Reload: open `/hooks` once (it reloads config) or restart Claude Code. The settings watcher only
-   watches directories that had a settings file when the session started, so an edit to
-   `~/.claude/settings.json` mid-session is not picked up until then.
+3. Confirm: open `/hooks` and make sure that the hook is in the list, or restart Claude Code.
+   Claude Code reloads a settings file when the file changes.
 
 **Requirements.** Windows: `powershell.exe` (Windows PowerShell 5.1, always present). macOS/Linux:
 `bash` and `perl` with `JSON::PP` (a core module), both present on stock macOS and Ubuntu, so nothing
@@ -304,6 +303,14 @@ directory is cleared the same way; a data file that only carries the name
 `.npmrc` is
 denied like any other; a source file that carries a matched name (`src/id_rsa_helper.py`,
 `src/app.settings.json`) is denied; and `.asc` is also an AsciiDoc extension.
+
+Accepted denial, by design: the scripts `hooks/block-secrets.sh` and `hooks/block-secrets.ps1`
+have a secret pattern in their names. As a result, `guard-file-targets` denies a `Read`, `Grep`,
+or `Glob` that names them. This denial is intended. An agent must not read or change these
+scripts to get past it.
+
+No hook denies an edit of these scripts. The ban on a change is a rule. If a task needs a
+change to these scripts, tell the user.
 
 Accepted false denials, both hooks, from the sample rule:
 
@@ -504,6 +511,7 @@ An empty payload gives the could-not-read denial: run `printf '' | bash "$s"`.
 
 ### Tuning
 
+This section is for the user, in an editor of their own. An agent does not edit these scripts.
 Edit the `SECRET` / `SAFE` / `READEXFIL` regexes (`.sh`) or `$secret` / `$safe` / `$readExfil` (`.ps1`)
 to add file patterns or reader commands; keep both scripts in sync. The `.sh` uses BSD-grep-safe
 character classes (no `\b`/`\w`) so it runs on macOS; the `.ps1` uses .NET `\b`/`\w`.
@@ -806,16 +814,15 @@ apply to each form.
   are text for PowerShell. An example is nine lines `# <#` before `<# c #> git commit`.
 - A redirection before the command whose operand ends in a quoted or escaped `<`, `>`, or `&`,
   such as `>a\& git commit -m x` or `>"a>" git commit -m x`. The hook reads the command name as
-  one more word of the operand. This form also passed before v49.
+  one more word of the operand.
 - An empty quoted word after `<<<` or `<<` before the command, such as `<<<'' git commit -m x`.
-  This form also passed before v49.
 - Under the `PowerShell` tool, a `<#` that is text, after the block comment and before the
   subcommand, with a `#>` later in the command. An example is
-  `<# c #> git -c user.name=a<#b commit -m x #>`. This form also passed before v49.
+  `<# c #> git -c user.name=a<#b commit -m x #>`.
 - A nested `pwsh` or `powershell` command string that only the third reading opens, with a `<#`
   that is text before the block comment. An example is
   `<# a #> powershell -Command "echo a<#b; <# c #> git commit -m x"`. The hook reads such a
-  string one time. This form also passed before v49.
+  string one time.
 - A redirection before the command under PowerShell 7. That version is not tested.
 - For `ksh`, the hook uses the `dash` reading of `&>`. No test of `ksh` supports this.
 
@@ -871,6 +878,9 @@ another hook group under `hooks.PreToolUse` with matcher `Bash|PowerShell` point
 Requirements are identical (Windows `powershell.exe`; macOS/Linux `bash` + `perl` with `JSON::PP`
 core). **Append** the group to the existing array; don't replace the other hooks.
 
+Do not install the hook on a machine where runs commit under a commit grant
+(`../skills/brain/knowledge/run-worktree.md`, "Where `block-vcs-writes` is installed").
+
 **Windows** (exec-form, absolute `-File` path):
 
 ```jsonc
@@ -916,8 +926,7 @@ core). **Append** the group to the existing array; don't replace the other hooks
 }
 ```
 
-Reload afterwards: open `/hooks` once or restart Claude Code (a mid-session settings edit is not
-picked up until then).
+Then open `/hooks` and make sure that the hook is in the list, or restart Claude Code.
 
 ### Failure behavior
 
@@ -1295,7 +1304,7 @@ Same mechanics as the other hooks, registered under `hooks.PostToolUse` with mat
 ```
 
 Requirements match the other shell hooks (Windows `powershell.exe`; macOS/Linux `bash` + `perl`
-with `JSON::PP` core), and it fails open. Reload with `/hooks` or a restart.
+with `JSON::PP` core), and it fails open. Confirm with `/hooks`, or restart.
 
 ### Verify
 
@@ -1352,12 +1361,17 @@ For a fresh machine, copy the seven scripts for your OS into `~/.claude/hooks/`,
 whole `hooks` block below into `~/.claude/settings.json` (merge it if the file already has other
 keys). Each hook is its own group; every group runs on each matching tool call, a deny from any
 `PreToolUse` group blocks the call, and the three `PostToolUse` groups act only after the tool
-ran: two warn, one rewrites the test output the model reads. Reload with `/hooks` or a restart
+ran: two warn, one rewrites the test output the model reads. Confirm with `/hooks`, or restart
 when done.
 
 The entries of the three hooks that fail closed have `"onFailure": "block"`. Add the field only on
 Claude Code v2.1.295 or later. On macOS or Linux, run `perl -MJSON::PP -e 1` before you copy the
 scripts. If the command gives an error, install `perl` with `JSON::PP` first.
+
+The block has the group of `block-vcs-writes`. On a machine where runs commit under a commit
+grant, leave that group out. There the hook denies each stage and each commit, and the unit
+reports `blocked` (`../skills/brain/knowledge/run-worktree.md`, "Where `block-vcs-writes` is
+installed"). On a machine where no run commits, keep the group.
 
 **Windows**:
 

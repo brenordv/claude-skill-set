@@ -1,6 +1,6 @@
 # Go-to-market
 
-A launch plan that works at the $0-$1K/month budget level: pre-launch audience building, launch
+A launch plan that works at the $0-$500/month budget level: pre-launch audience building, launch
 day, and the first 90 days. Channel mechanics (best posting times, what gets removed from which
 subreddit, Product Hunt rules) shift constantly; verify current platform norms when the runtime
 has web access, and present remembered specifics as starting points to confirm.

@@ -98,6 +98,7 @@ export default UserCard;
 ```typescript
 function SearchResults() {
   const [query, setQuery] = useState('');
+  const [results, setResults] = useState<string[]>([]);
   const [isPending, startTransition] = useTransition();
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -625,7 +626,7 @@ src/
 | Premature `useMemo`/`useCallback` on everything | Profile first, optimize bottlenecks |
 | Mutate state directly | Immutable updates always |
 | Duplicate server state in client stores | Let TanStack Query manage it |
-| Define components inside other components | Define outside or use `React.memo` |
+| Define components inside other components | Define each component at the top level of the module; pass data by props |
 | Swallow errors silently with `console.log` | Surface errors to the user |
 | Use `any` type | Use `unknown` with type guards |
 | Store derived data in state | Compute it in render or `useMemo` |

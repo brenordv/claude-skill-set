@@ -57,7 +57,7 @@ For batched lookups by known `(id, partitionKey)` pairs, use
 `readMany(List<CosmosItemIdentity>, Class<T>)` on the container: it targets only the relevant
 partitions instead of fanning out like an `IN` list spanning partition keys.
 ([CosmosAsyncContainer](https://learn.microsoft.com/java/api/com.azure.cosmos.cosmosasynccontainer))
-Of this skill's languages only Java has `readMany`; elsewhere use bounded parallel point reads.
+Python has `read_items` (azure-cosmos 4.14.0 or later). `@azure/cosmos` has no such call: use bounded parallel point reads there.
 
 ## CRUD operations
 
@@ -79,7 +79,10 @@ container.readItem("1", new PartitionKey("A"), Item.class);
 ```java
 // Java
 String query = "SELECT * FROM c WHERE c.status = @status";
-CosmosPagedIterable<Item> results = container.queryItems(query, options, Item.class);
+List<SqlParameter> parameters = Collections.singletonList(new SqlParameter("@status", "active"));
+SqlQuerySpec querySpec = new SqlQuerySpec(query, parameters);
+CosmosQueryRequestOptions options = new CosmosQueryRequestOptions();
+CosmosPagedIterable<Item> results = container.queryItems(querySpec, options, Item.class);
 ```
 
 ## Error handling

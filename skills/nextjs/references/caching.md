@@ -19,10 +19,11 @@ export async function getUser(id: string) {
 }
 ```
 
-## Non-blocking post-response work
+## Non-blocking post-response work (Next.js 15.1 or later)
 
 ```tsx
 import { after } from 'next/server'
+import { headers } from 'next/headers'
 
 export async function POST(request: Request) {
   await updateDatabase(request)

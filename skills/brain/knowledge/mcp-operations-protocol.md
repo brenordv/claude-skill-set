@@ -1,6 +1,6 @@
 # Shared MCP operations protocol
 
-The custom MCP servers (`git-ops`, `text-search`, `text-edit`; `vault` and `os-doctor` where noted)
+The custom MCP servers (`git-ops`, `text-search`, `text-edit`)
 share one operating protocol. The per-server files (`git-readonly-operations.md`,
 `text-search-operations.md`, `text-edit-operations.md`, `vault-operations.md`,
 `os-doctor-operations.md`) define each server's scope, tools, and hard rules; this file holds the
@@ -9,8 +9,8 @@ with that server's parameters from the table below.
 
 ## Shared principles
 
-These are restated as ⛔ Hard Rules in each per-server file; the statement here is the common
-ground, not a replacement for those blocks.
+These are restated as ⛔ Hard Rules in the per-server files that have one; the statement here is
+the common ground, not a replacement for those blocks.
 
 - **Never shell out for an operation a server covers.** Binds in every context: main conversation,
   subagents, review panels, workflow stages. One-liners included.
@@ -66,6 +66,7 @@ easy.
 Subagents don't inherit knowledge-file discipline on their own; the dispatcher carries it to them.
 Every subagent prompt includes, verbatim, the "Dispatch restatement" block of each per-server file
 whose territory the subagent may touch (git-ops and text-search always; text-edit when it may edit
-files; vault when it may touch the vault), plus the machine-privacy restatement. The canonical
-texts live in the per-server files; the "Subagent dispatch protocol" note at the top of
+files; vault when it may touch the vault), plus the machine-privacy restatement. A directive
+to a fork carries no restatement (`task-workflows.md`, "Subagent dispatch protocol"). The
+canonical texts live in the per-server files; the "Subagent dispatch protocol" note at the top of
 `task-workflows.md` says when this fires.

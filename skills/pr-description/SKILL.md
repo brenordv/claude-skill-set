@@ -177,7 +177,7 @@ projects)".
 ## Example output
 
 > [!TIP]
-> TL;DR: Adds a new campaign balance endpoint that returns how many entries (or points/cash) a member has earned in a campaign, backed by scroll-paginated point transfer fetching and a shared paginated result abstraction.
+> TL;DR: Adds a new campaign balance endpoint that returns how many entries (or points/cash) a member has earned in a campaign.
 
 # Summary of changes
 - New `GET /campaign/{campaignId}/balance/{walletType}` endpoint in `CampaignController`, and tests for the new behavior.
@@ -194,7 +194,7 @@ projects)".
 <summary>Details</summary>
 
 1. **Main Change**:  New `GET /campaign/{campaignId}/balance/{walletType}` endpoint
-    - The endpoint gives the balance of the member for one wallet type in a campaign. It supports `entries`, `points`, and `cash`, and maps each one to its internal OpenLoyalty wallet code. It returns `0` if the member has no transfers.
+    - The endpoint gives the balance of the member for one wallet type in a campaign. It supports `entries`, `points`, and `cash`, and maps each one to its internal wallet code. It returns `0` if the member has no transfers.
 
 </details>
 

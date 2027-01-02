@@ -92,8 +92,8 @@ bash tools/test-lint.sh
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/test-lint.ps1
 ```
 
-Exit 0 means every case matched. Exit 1 prints, per failed case, a reason (`exit`, `lines`, or
-`count`) with the expected and actual lines, and ends with a `test-lint: N cases, M failed`
+Exit 0 means every case matched. Exit 1 prints, per failed case, a reason (`exit` or `lines`;
+the `.ps1` also has `count`) with the expected and actual lines, and ends with a `test-lint: N cases, M failed`
 tally. Exit 2 is a setup error. CI runs the bash harness on Ubuntu and the PowerShell harness on
 the Windows job, each right after its lint.
 

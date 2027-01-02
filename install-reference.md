@@ -70,8 +70,8 @@ Walk these with the user before touching anything. Every default is changeable.
 
 Copy the chosen hook scripts (`.ps1` on Windows, `.sh` on macOS/Linux) from `hooks/` into
 `~/.claude/hooks/`, then register each under `hooks.PreToolUse` or `hooks.PostToolUse` in
-`~/.claude/settings.json`. The per-hook install sections in `hooks/README.md` and section 2 of
-`security-hardening.md` have the exact JSON for both platforms; don't improvise the shape.
+`~/.claude/settings.json`. The per-hook install sections and "Full install" in `hooks/README.md`
+have the exact JSON for both platforms; don't improvise the shape.
 Registration is a settings write, so rule 1 applies in full: backup, diff, confirm, append.
 
 When question 4 was a yes, also copy `tools/` (at minimum `test-hooks.ps1`, `test-hooks.sh`, and
@@ -218,8 +218,7 @@ second, so the 10-second `timeout` is only a backstop, and a hook killed by it l
 
 Run all of this before writing the manifest.
 
-1. Restart Claude Code, or open `/hooks` once. The settings watcher does not pick up mid-session
-   edits, so a check that fires too early only proves the config hasn't reloaded.
+1. Restart Claude Code, or open `/hooks` and confirm that each hook is in the list.
 2. `claude mcp list` shows every registered server as healthy.
 3. One read-only smoke call per registered server, because a misconfigured server can pass the
    handshake and still fail every real call: `git-ops` `git_status` (in any repo), `text-search`
