@@ -95,9 +95,9 @@ text is responsible for its content.
    text that the user gives.
 2. Write the text to `~/.claude/.rn-skillset/custom-instructions.md`. If the file exists with
    different content, rule 1 applies.
-3. Add the import line as the last line of `~/.claude/CLAUDE.md`. Rule 1 applies.
-4. Write the line with no backticks and no quotes. Claude Code does not import a path in a code
-   span or in quotes.
+3. Add the import line as the last line of `~/.claude/CLAUDE.md`. Write the line with no
+   backticks and no quotes. Claude Code does not import a path in a code span or in quotes.
+   Rule 1 applies.
 
 Always write the file before the line.
 

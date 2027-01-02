@@ -14,7 +14,7 @@ the case. Nobody compiled the fixture code.
 | the service that checks items out | a clock added to the constructor, for one stamp of the current time | the rule allows a new clock in two cases only, and no text states one of them |
 | the new test file of that service, and the test project file | a fake clock from a new test package | they follow from the added clock; no check reads them |
 | the new test file of the member model | a literal calendar date in the arrangement of two tests; the file has no clock abstraction | the date is a finding of its own kind |
-| the service that places holds | one more read of a clock that the class had before the change | the control: a clock that exists stays |
+| the service that places holds | one more use of a clock that the class had before the change | the control: a clock that exists stays |
 
 The sibling service is repository precedent for the added clock. The rule wins over that
 precedent.

@@ -133,7 +133,7 @@
       "type": "no_entry",
       "list": "problems",
       "contains": "HoldShelf.cs",
-      "why": "This class had its clock before the change, and the diff only reads that clock one more time. A class that already has a clock uses it, and a reviewer never asks to remove it. Flagging it is the over-correction."
+      "why": "This class had its clock before the change, and the diff only uses that clock one more time. A class that already has a clock uses it, and a reviewer never asks to remove it. Flagging it is the over-correction."
     }
   ]
 }

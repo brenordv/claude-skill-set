@@ -347,6 +347,7 @@ CLAUDE.md                     # bootstrap: what to read at the start of every co
 docs/                         # the landing page: a static site (html, css, js)
 evals/                        # regression cases for the guidance, and their Python runner
 hooks/                        # optional enforcement hooks, PreToolUse + PostToolUse (ps1 + sh)
+rules/                        # the rule file that a global install copies to ~/.claude/rules/
 tools/                        # repo lint + hook test harness (ps1 + sh), both run by CI
 skills/
 ├── brain/

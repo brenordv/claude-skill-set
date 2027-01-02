@@ -9,8 +9,9 @@
   `Roslynator.Formatting.Analyzers`. RCS0063 is in that package. Without the package, the
   RCS0063 line has no effect.
 - `skills/csharp/.editorconfig` loses the `private_static_fields` naming rule. A private `const`
-  now matches only `private_constant_fields`, so its style is PascalCase. A private static field
-  that is not `readonly` keeps `_camelCase` through `private_fields`.
+  matches `private_constant_fields` and `private_fields`. The `const` group is more specific and
+  wins, so its style is PascalCase. A private static field that is not `readonly` keeps
+  `_camelCase` through `private_fields`.
 - `skills/csharp/refit-guidelines.md` now has the response limits of Refit 18 and the rule of one
   retry mechanism for each client. The update list names .NET Framework 4.6.2.
 - `skills/csharp/refit-guidelines.md` names the advisory CVE-2024-51501. The text gives the
@@ -52,7 +53,6 @@
 - `coding-general.md`, `general-problem-solving.md`, `coding-standards.md`, and rule 7 of
   `CLAUDE.md` now have one common sentence for the example of the mechanism rule. The example is
   a clock abstraction for time in a test.
-- If you copied `CLAUDE.md` to a different place, copy it again.
 - A global install in copy mode can now add custom instructions of the user who installs. The
   feature is optional, and the default answer of question 8 in `install-reference.md` is no.
 - The custom instructions are one file, `~/.claude/.rn-skillset/custom-instructions.md`. One
@@ -67,8 +67,10 @@
   after a compaction.
 - In copy mode, the install copies the rule file to `~/.claude/rules/rn-skillset.md`, and an
   update copies it again. Repo mode copies nothing.
-- Step 4 of `install-reference.md` has a new check 8, which compares the installed rule file with
-  the file of the clone. The check by the user is now check 9.
+- Step 4 of `install-reference.md` has three new checks, 7, 8, and 9. Check 7 examines the import
+  line and the file of the custom instructions. Check 8 compares the installed rule file with the
+  file of the clone. In check 9, the user asks a new session to quote the first line of the rule
+  file.
 - The text about the rule file rests on one row of the official table of what survives a
   compaction. `install-reference.md` quotes that row with its link. No session tested the reload
   after a compaction.
