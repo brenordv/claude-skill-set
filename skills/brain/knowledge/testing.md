@@ -154,7 +154,8 @@ Keep each section clearly separated. One logical assertion per test (multiple `a
   a clock abstraction: when the code under test already takes the instant as a parameter, the test
   passes it, and a real-clock fallback on that parameter that no production caller uses is removed
   rather than faked around. Inject a clock only for code that must read the clock itself and has no
-  caller to hand it the instant.
+  caller to hand it the instant. A language skill can narrow this rule, and the csharp skill does
+  for code that only reads the current time.
 - Avoid dependencies on system state (file system, network, environment).
 - **Hard-coded calendar dates rot.** Arrangement data that means "recent", "last month", or
   "expired" derives from the current clock (offsets from now) or the test's fake clock, never a

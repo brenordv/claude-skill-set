@@ -82,10 +82,11 @@ With a plan in hand:
 - **Use the right skill**: the language or framework skill was read in §1, before the first edit;
   apply it throughout, including the reference file it names for the work (`testing-guidelines.md`
   for tests). Consulting it after a correction is not the same as having loaded it.
-- **A guideline's example is not an order**: when a rule names a mechanism (`TimeProvider` for code
-  that reads the clock), check what the code already offers first. If the method already takes the
-  value as a parameter, pass the parameter; adding the named mechanism beside it is the oversized
-  mechanism `coding-general.md` ⛔ Hard Rule 6 bans.
+- **A guideline's example is not an order**: when a rule names a mechanism, check what the code
+  already offers first. A mechanism that a guideline names by example (a clock abstraction for
+  time in a test) is no exception: when the code already takes the value as a parameter, the
+  parameter is the mechanism. Pass the parameter. Adding the named mechanism beside it is the
+  oversized mechanism `coding-general.md` ⛔ Hard Rule 6 bans.
 - **Keep changes minimal**: Solve only what was asked. Resist scope creep. Minimal governs what you
   touch outside the goal, never how well a stated goal is met (§2).
 - **Write tests alongside code**: Don't defer testing until the end.

@@ -52,10 +52,10 @@ yet. They bind in every context, main conversation and subagents alike, and beat
    as run only when its vault artifact exists and is named in the handoff; if the stage steps
    aren't quotable from context, re-read the workflow file before acting or claiming anything ran.
 7. **Simplest mechanism that handles the actual cases.** When an if/else or a direct call covers
-   the real inputs, use it; scaffolding for hypothetical future entries is a defect. A mechanism a
-   guideline names by example (`TimeProvider` for code that reads the clock) is no exception: when
-   the code already takes the value as a parameter, the parameter is the mechanism, and the test
-   passes it. Full rule in `skills/brain/knowledge/coding-general.md` ⛔ Hard Rules.
+   the real inputs, use it; scaffolding for hypothetical future entries is a defect. A mechanism that
+   a guideline names by example (a clock abstraction for time in a test) is no exception: when the
+   code already takes the value as a parameter, the parameter is the mechanism. The test passes
+   that parameter. Full rule in `skills/brain/knowledge/coding-general.md` ⛔ Hard Rules.
 8. **Never download and run software on your own.** A tool that is missing or the wrong version
    is a blocker to report with the exact install command for the user to run, never something to
    fix by fetching an installer, release binary, or script and executing it; global tool installs

@@ -251,9 +251,9 @@ general principle. Distilled from real review findings.
 - **A hard-coded calendar date in arrangement data is a finding.** `new DateTime(2024, 1, 15)` where
   the scenario is really "recent" or "expired" rots as real time passes and silently changes what the
   test covers. Expect clock-relative values (`DateTime.UtcNow.AddDays(-30)` or the language's
-  equivalent) or an injected fake clock; accept a fixed literal only when that exact value is the
-  behavior under test, and it's extracted to a field whose name says so (csharp Hard Rule 14; the
-  principle is language-agnostic).
+  equivalent) or the clock that the class already has; accept a fixed literal only when that
+  exact value is the behavior under test, and it's extracted to a field whose name says so
+  (csharp Hard Rule 14; the principle is language-agnostic).
 - **A clock abstraction injected into code that already takes the instant as a parameter is a
   finding.** `TimeProvider`, `IClock`, or a fake-clock seam added beside a `day`/`asOf`/`now`
   parameter the test could simply pass is the oversized mechanism of `coding-general.md` ⛔ Hard

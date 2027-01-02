@@ -62,10 +62,11 @@ silenced to get a green run is not.
    right-sized version passes the two values inside the `if` directly. Scalability
    justifies the mechanism only when the ask names the growth. A helper extracted for testability
    or clarity is not this defect; the defect is the helper whose only argument is future callers.
-   The same test applies when a guideline names the mechanism. `TimeProvider` is the shape for
-   code that must read the clock itself; when the method under test already takes the instant as
-   a parameter, the test passes the parameter, a real-clock fallback on it that no production
-   caller uses gets removed, and no clock abstraction is added. A guideline's example illustrates
+   The same test applies when a guideline names the mechanism. A mechanism that a guideline names
+   by example (a clock abstraction for time in a test) is no exception: when the code already
+   takes the value as a parameter, the parameter is the mechanism. The test passes the parameter,
+   a real-clock fallback on it that no production caller uses gets removed, and no clock
+   abstraction is added. A guideline's example illustrates
    its intent; it is never an order to add that mechanism to code that already meets the intent
    another way.
 7. **Acquiring and running software is the machine owner's act, never yours.** When a tool the
