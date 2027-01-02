@@ -377,6 +377,15 @@ install.
 The repo is the source of truth. After you update the clone, say "follow install-reference.md"
 again to update the install.
 
+## Customization
+
+A global install can add custom instructions of your own, for example the guardrails of a
+company. The custom instructions are one markdown file, and one import line in the global
+`CLAUDE.md` loads it. They win over each rule of the skill set, and you are responsible for their
+content. Hooks stay in force. The install asks before it adds them, and the default answer is no.
+[`install-reference.md`](install-reference.md#custom-instructions) has the steps and the way to
+turn them off.
+
 ## Making things easier with Claude Code
 
 Claude Code asks for permission each time the agent reads a knowledge file or calls an MCP tool.
