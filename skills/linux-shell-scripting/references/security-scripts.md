@@ -7,7 +7,7 @@ set -euo pipefail
 length=${1:-16}
 
 # Generate a random password
-password=$(openssl rand -base64 48 | tr -dc 'a-zA-Z0-9!@#$%^&*' | head -c"$length")
+password=$(openssl rand -base64 48 | tr -dc 'a-zA-Z0-9' | head -c"$length")
 echo "Generated password: $password"
 ```
 

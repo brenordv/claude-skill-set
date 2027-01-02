@@ -61,7 +61,7 @@ eslint . --ext .js,.jsx,.ts,.tsx --format json > eslint-security.json
 ```json
 {
   "plugins": ["eslint-plugin-security", "eslint-plugin-no-secrets"],
-  "extends": ["plugin:security/recommended"],
+  "extends": ["plugin:security/recommended-legacy"],
   "rules": {
     "security/detect-object-injection": "error",
     "security/detect-non-literal-fs-filename": "error",

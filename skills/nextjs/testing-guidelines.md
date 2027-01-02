@@ -114,16 +114,18 @@ it('should show fallback then content', async () => {
 ## Testing error.tsx and not-found.tsx
 
 ```typescript
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import ErrorBoundary from './error';
 import NotFound from './not-found';
 
-it('should render error UI with reset button', () => {
+it('should render error UI with reset button', async () => {
+  const user = userEvent.setup();
   const mockReset = vi.fn();
   render(<ErrorBoundary error={new Error('Something failed')} reset={mockReset} />);
 
   expect(screen.getByText(/something went wrong/i)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: /try again/i }));
+  await user.click(screen.getByRole('button', { name: /try again/i }));
   expect(mockReset).toHaveBeenCalled();
 });
 
