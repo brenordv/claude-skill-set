@@ -133,11 +133,14 @@ Credential handling is tested on the outgoing request, never on an interface sig
 nowhere in the URL. A `DelegatingHandler` is driven alone: give it a capturing inner handler and
 send through `new HttpMessageInvoker(new FunctionKeyHandler(options) { InnerHandler = capturing })`.
 A header set in `ConfigureHttpClient` is driven through the project's own registration extension:
-call it on a `ServiceCollection`, swap the primary handler for the capturing one with
+call it on a `ServiceCollection`, then, after the registration call, swap the primary handler for
+the capturing one with
 `services.ConfigureAll<HttpClientFactoryOptions>(o => o.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = capturing))`
 ([HttpMessageHandlerBuilderActions](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.http.httpclientfactoryoptions.httpmessagehandlerbuilderactions)),
 resolve the Refit interface, and call it. That asserts what your registration produces, which is
-your code rather than framework wiring.
+your code rather than framework wiring. A test on Refit 18.3.0 confirmed the swap for
+`AddRefitGeneratedClient<T>` without a key. That test did not cover a keyed client or
+`AddRefitClient`.
 
 ### Test naming convention
 
